@@ -303,6 +303,11 @@ main{padding:26px 30px 48px;max-width:1500px}
 .fchip{align-self:flex-start;margin-top:2px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff;background:var(--fc);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcores{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.lcores button{width:32px;height:32px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px transparent;cursor:pointer}.lcores button.on{box-shadow:0 0 0 2px currentColor}
 [hidden]{display:none!important}
+.cfm{position:fixed;inset:0;z-index:1000;background:rgba(20,12,35,.45);display:grid;place-items:center;padding:20px}
+.cfmbox{background:#fff;color:#2a1f3a;border-radius:20px;padding:26px 24px 20px;width:min(360px,100%);text-align:center;box-shadow:0 20px 50px rgba(20,12,35,.3);font-family:inherit}
+.cfmbox h3{margin:0 0 8px;font-size:19px;color:#2a1f3a}.cfmbox p{margin:0 0 4px;color:#6b6280;font-size:14px}
+.cfmbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.cfmbtns button{font:inherit;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;border:2px solid #e5e0ee}
+.cfmnao{background:#fff;color:#2a1f3a}.cfmsim{background:#e11d48;border-color:#e11d48!important;color:#fff}
 @media(max-width:640px){.folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
 .adm-row{display:grid;grid-template-columns:minmax(0,2.2fr) 1fr 1fr .5fr .5fr 1fr;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
@@ -509,7 +514,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207234137';
+const BUILD = '20261207234226';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1049,6 +1054,16 @@ function fillGrid() {
 
 // ===== Modal =====
 function showModal(html) { const m = $('#modal'); m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; }
+// pergunta simples de Sim ou Não, com fundo branco
+function confirma(titulo, texto = '') {
+  return new Promise(res => {
+    document.querySelector('.cfm')?.remove();
+    const d = document.createElement('div'); d.className = 'cfm'; d.innerHTML = `<div class="cfmbox" role="alertdialog" aria-modal="true"><h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}<div class="cfmbtns"><button type="button" class="cfmnao">Não</button><button type="button" class="cfmsim">Sim</button></div></div>`;
+    const fim = v => { d.remove(); document.removeEventListener('keydown', tec, true); res(v); }, tec = e => { if (e.key === 'Escape') { e.stopPropagation(); fim(false); } };
+    d.querySelector('.cfmsim').onclick = () => fim(true); d.querySelector('.cfmnao').onclick = () => fim(false); d.onclick = e => { if (e.target === d) fim(false); };
+    document.addEventListener('keydown', tec, true); document.body.append(d); d.querySelector('.cfmnao').focus();
+  });
+}
 function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; m.onpaste = null; }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
@@ -3401,7 +3416,7 @@ document.addEventListener('click', async e => {
     case 'wl-pag-menos': { const b = wlBoard(), np = wlPags(b); if (np < 2) return; const i0 = (np - 1) * wlPP(b); if (Object.keys(b.slots || {}).some(k => +k >= i0 && b.slots[k]) && !armed(document.querySelector('[data-act="wl-pag-menos"]'), 'A última página tem PCs. Clique de novo para tirar')) return; for (const k in b.slots || {}) if (+k >= i0) delete b.slots[k]; b.pags = np - 1; wlSalva(); render(); return; }
     case 'wl-auto': { const b = wlBoard(), q = state.cards.filter(c => c.estado === 'quero').reverse(), usados = new Set(Object.values(b.slots || {})); b.slots ||= {}; let k = 0; for (let i = 0; i < wlTot(b); i++) { if (b.slots[i] && cardById(b.slots[i])) continue; while (k < q.length && usados.has(q[k].id)) k++; if (k < q.length) { if (b.textos) delete b.textos[i]; b.slots[i] = q[k].id; usados.add(q[k++].id); } } wlSalva(); return render(); }
     case 'wl-limpar': { const b = wlBoard(); b.slots = {}; wlSalva(); return render(); }
-    case 'wl-excluir': { if (!armed(A('[data-act]'), 'Clique de novo para excluir')) return; state.settings.wlBoards = wlBoards().filter(x => x.id !== state.wlBoard); state.wlBoard = null; wlSalva(); return render(); }
+    case 'wl-excluir': { const bb = wlBoard(); if (!await confirma(`Apagar a wishlist “${bb?.nome || 'my wishlist'}”?`, 'Os PCs continuam na sua wishlist. Só esta montagem é apagada.')) return; state.settings.wlBoards = wlBoards().filter(x => x.id !== state.wlBoard); state.wlBoard = null; wlSalva(); return render(); }
     case 'vcopiar': { const u = $('#s-vurl').value; navigator.clipboard?.writeText(u).then(() => toast('Link copiado!'), () => { $('#s-vurl').select(); toast('Selecionei o link: é só copiar'); }); return; }
     case 'vavulso': { const aba = state.vaba || 'wts'; state.vNovo = true; return openCard(null, { estado: 'vitrine', repasse: aba === 'rep' ? 0 : null, venda: aba === 'wts' ? 0 : null, troca: aba === 'wtt', tags: aba === 'wtb' ? ['wtb'] : [] }); }
     case 'cpasta-nova': return cPastaNome({ id: uid(), nome: '', pai: state.cdir || null, created_at: new Date().toISOString() });
