@@ -464,6 +464,7 @@ input[type=color]{padding:3px;height:42px}
 .wlgot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.92);color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .wlslot.got .wlgot{background:var(--accent);color:#fff;bottom:50%;transform:translate(-50%,50%);font-size:12px;padding:6px 14px}
 .wlslot .wln{z-index:1}
+.wlbar{margin-bottom:14px}
 .wlcell{display:flex;flex-direction:column;gap:4px}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(11px * var(--wt,1));padding:3px 4px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
@@ -494,7 +495,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207230637';
+const BUILD = '20261207230753';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2215,7 +2216,7 @@ function viewMontarWl() {
   state.wlBoard = b.id;
   const quero = state.cards.filter(c => c.estado === 'quero'), q = norm(state.wlq || '');
   return `<div class="btabs">${wlBoards().map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-wlb="${x.id}">${esc(x.nome || 'wishlist')}</button>`).join('')}<button class="btn sm soft" data-act="wl-novo">${ic('plus', 16)} Nova</button></div>
-    <div class="card wlopts">
+    ${!state.wlEdit ? `<div class="row wlbar"><button class="btn soft" data-act="wl-editar">${ic('pen', 16)} Editar wishlist</button><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button></div>` : `<div class="card wlopts">
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
       <label>Vagas (digite o número)<input type="text" inputmode="numeric" id="wl-vagas" value="${b.vagas}" autocomplete="off"></label>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -2231,8 +2232,8 @@ function viewMontarWl() {
       <div class="full"><small class="muted">Cor do fundo</small><div class="bcores">${BCORES.map(c => `<button type="button" data-wlcor="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" id="wl-cor" value="${b.cor}"></label></div></div>
       <div class="full"><small class="muted">Estampa</small><div class="seg">${BESTILOS.map(([k, l]) => `<button type="button" data-wlest="${k}" class="${(b.estilo || 'lisa') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <div class="full"><small class="muted">Enfeites fofos</small><div class="seg">${ENFEITES.map(([k, l, i]) => `<button type="button" data-wlenf="${k}" class="${(b.enfeites || []).includes(k) ? 'on' : ''}">${ic(i, 13)} ${l}</button>`).join('')}</div></div>
-      <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button></div>
-    </div>
+      <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button><button class="btn pri sm" data-act="wl-pronto">${ic('check', 15)} Concluir</button></div>
+    </div>`}
     <div class="bwrap">
       <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}${b.fundo?.url ? `background-image:linear-gradient(rgba(255,255,255,${b.fundo.veil ?? .3}),rgba(255,255,255,${b.fundo.veil ?? .3})),url('${esc(b.fundo.url)}');background-size:cover;background-position:center` : ''}">
         <div class="wltit">${(b.enfeites || []).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.enfeites || []).slice(2, 4).concat((b.enfeites || []).slice(0, 1)).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}</div>
@@ -3257,7 +3258,9 @@ document.addEventListener('click', async e => {
     case 'baixar-binder': return openBaixarBinder();
     case 'vadd': return openVitrineAdd();
     case 'vaddceg': return openVitrineAddCeg();
-    case 'wl-novo': novoWlBoard(); state.wlTab = 'montar'; return render();
+    case 'wl-novo': novoWlBoard(); state.wlTab = 'montar'; state.wlEdit = true; return render();
+    case 'wl-editar': state.wlEdit = true; return render();
+    case 'wl-pronto': state.wlEdit = false; render(); return toast('Wishlist salva');
     case 'wl-baixar': return wlBaixar();
     case 'wl-fundo': { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const b = wlBoard(), r = await store.putFile(await shrink(f, 1800, .86), 'jpg'); if (b.fundo?.path) store.dropFile(b.fundo.path); b.fundo = { ...(b.fundo || {}), url: r.url, path: r.path }; wlSalva(); render(); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; return inp.click(); }
     case 'wl-semfundo': { const b = wlBoard(); if (b.fundo?.path) store.dropFile(b.fundo.path); delete b.fundo; wlSalva(); return render(); }
@@ -3317,7 +3320,7 @@ document.addEventListener('click', async e => {
   let x;
   if ((x = A('[data-cdir]'))) { state.cdir = x.dataset.cdir || null; state.membro = ''; return fillGrid(); }
   if ((x = A('[data-wltab]'))) { state.wlTab = x.dataset.wltab; return render(); }
-  if ((x = A('[data-wlb]'))) { state.wlBoard = x.dataset.wlb; state.wlPick = null; return render(); }
+  if ((x = A('[data-wlb]'))) { state.wlBoard = x.dataset.wlb; state.wlPick = null; state.wlEdit = false; return render(); }
   if ((x = A('[data-wlgot]'))) { const b = wlBoard(), i = x.dataset.wlgot; b.tenho ||= {}; if (b.tenho[i]) delete b.tenho[i]; else b.tenho[i] = true; wlSalva(); return render(); }
   if ((x = A('[data-wltira]'))) { const b = wlBoard(); delete b.slots[x.dataset.wltira]; if (b.tenho) delete b.tenho[x.dataset.wltira]; wlSalva(); return render(); }
   if ((x = A('[data-wlct]'))) { wlBoard()[x.dataset.wlct] = x.dataset.c; wlSalva(); return render(); }
