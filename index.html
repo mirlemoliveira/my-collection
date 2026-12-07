@@ -389,6 +389,11 @@ input[type=color]{padding:3px;height:42px}
 .cand .okdot{position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:2px solid #fff}
 .more{flex:none;width:72px;aspect-ratio:2/3;border-radius:8px;border:1px dashed var(--line);background:none;font-size:12px;color:var(--muted)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+.tcw{position:relative}.tghost{opacity:.35}
+.fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
+.tbar{margin:10px 0 4px}.tcw .tcard{width:100%;height:100%}
+.tcact{position:absolute;top:14px;right:14px;display:flex;gap:6px}.tcact .iconbtn{width:32px;height:32px;background:var(--card);box-shadow:var(--sh)}
 .tcard{border:0;padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px}
 .tcard img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:10px;display:block;background:var(--soft)}
 .tcard span{font-size:12px;color:var(--muted)}
@@ -571,7 +576,7 @@ async function boot() {
     } else { await Local.init(); store = Local; }
     const lists = await Promise.all(TABLES.map(t => store.list(t)));
     TABLES.forEach((t, i) => state[t] = lists[i]);
-    state.settings = await store.getSettings();
+    state.settings = await store.getSettings(); applyTplPrefs();
     state.cards.forEach(c => { c.tags ||= []; });
     state.binders.forEach(b => { b.slots ||= {}; });
     state.cegs.forEach(c => { c.arquivos ||= []; });
@@ -1458,6 +1463,87 @@ const FS = { T: [], tById: {}, sess: null, mu: null, P: null, loading: null, rea
 const b64u = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const tkey = (t, j) => t + '_' + j;
 const tplName = id => FS.tById[id]?.name || id;
+const tplOcultos = () => new Set(state.settings.tplOcultos || []);
+const tplsVis = () => { const h = tplOcultos(); return (FS.T || []).filter(t => !h.has(t.id)); };
+function applyTplPrefs() { const n = state.settings.tplNomes || {}; for (const t of FS.T || []) { t.nome0 ??= t.name; t.name = n[t.id] || t.nome0; } }
+function renameTpl(id) {
+  const t = FS.tById[id]; if (!t) return;
+  showModal(`<h2>Renomear template</h2>
+    <div class="fields"><label class="full">Nome<input id="t-nome" value="${esc(t.name)}"></label>
+      <p class="full note" style="margin:0">Nome original: ${esc(t.nome0 || t.name)}. A troca vale só para a sua conta.</p></div>
+    <div class="actions">${state.settings.tplNomes?.[id] ? '<button class="btn ghost" id="t-orig">Voltar ao original</button>' : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="t-save">Salvar</button></div>`);
+  $('#t-nome').select();
+  const done = nome => { const m = { ...(state.settings.tplNomes || {}) }; if (nome && nome !== t.nome0) m[id] = nome; else delete m[id]; state.settings.tplNomes = m; applyTplPrefs(); saveSettingsSoon(); closeModal(); fsTplFill(); toast('Nome salvo'); };
+  $('#t-save').onclick = () => done($('#t-nome').value.trim());
+  $('#t-orig') && ($('#t-orig').onclick = () => done(''));
+}
+function hideTpl(id, btn) {
+  if (!armed(btn, 'Clique de novo para apagar')) return;
+  state.settings.tplOcultos = [...tplOcultos().add(id)]; saveSettingsSoon();
+  if (FS.curT === id) FS.curT = null; fsTplFill(); scrollTo(0, 0); toast('Template apagado. Dá para trazer de volta no fim da lista.');
+}
+// Pastas de templates (por pessoa, nas configurações da conta)
+const tpPastas = () => state.settings.tplPastas || [];
+const tpPasta = id => id ? tpPastas().find(f => f.id === id) : null;
+const tpDe = tid => { const f = (state.settings.tplEm || {})[tid]; return tpPasta(f) ? f : null; };
+function tpConta(fid) { let n = tplsVis().filter(t => tpDe(t.id) === fid).length; for (const f of tpPastas()) if (f.pai === fid) n += tpConta(f.id); return n; }
+function tpItens(dir) {
+  const ord = state.settings.tplOrd || {}, base = new Map(FS.T.map((t, i) => [t.id, i]));
+  const its = [...tpPastas().filter(f => (f.pai || null) === dir).map((f, i) => ({ k: 'f:' + f.id, f, d: -1e6 + i })),
+    ...tplsVis().filter(t => tpDe(t.id) === dir).map(t => ({ k: 't:' + t.id, t, d: base.get(t.id) }))];
+  return its.sort((a, b) => (ord[a.k] ?? a.d) - (ord[b.k] ?? b.d));
+}
+const tpDesc = fid => { const out = new Set([fid]); let add = true; while (add) { add = false; for (const f of tpPastas()) if (f.pai && out.has(f.pai) && !out.has(f.id)) { out.add(f.id); add = true; } } return out; };
+function tpArvore(excluir) {
+  const linhas = [], walk = (pai, nv) => tpPastas().filter(f => (f.pai || null) === pai).forEach(f => { if (excluir?.has(f.id)) return; linhas.push([f.id, '   '.repeat(nv) + (nv ? '└ ' : '') + f.nome]); walk(f.id, nv + 1); });
+  walk(null, 0); return linhas;
+}
+function tpSalvar() { saveSettingsSoon(); fsTplFill(); }
+function tpNomePasta(f) {
+  const novo = !f.nome;
+  showModal(`<h2>${novo ? (f.pai ? 'Nova subpasta' : 'Nova pasta') : 'Renomear pasta'}</h2>
+    <div class="fields"><label class="full">Nome<input id="tp-nome" value="${esc(f.nome || '')}" placeholder="ex.: Felix, Hyunjin, era ATE…"></label>
+    ${f.pai ? `<p class="full note" style="margin:0">Dentro de: ${esc(tpPasta(f.pai)?.nome || '')}</p>` : ''}</div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="tp-ok">Salvar</button></div>`);
+  $('#tp-nome').focus();
+  $('#tp-ok').onclick = () => { const nome = $('#tp-nome').value.trim(); if (!nome) return $('#tp-nome').focus(); f.nome = nome; if (novo) state.settings.tplPastas = [...tpPastas(), f]; else state.settings.tplPastas = [...tpPastas()]; closeModal(); tpSalvar(); toast(novo ? 'Pasta criada' : 'Pasta renomeada'); };
+}
+function tpMover(kind, id) {
+  const atual = kind === 't' ? tpDe(id) : tpPasta(id)?.pai || null;
+  const ops = tpArvore(kind === 'f' ? tpDesc(id) : null);
+  const nome = kind === 't' ? FS.tById[id]?.name : tpPasta(id)?.nome;
+  showModal(`<h2>Mover "${esc(nome || '')}"</h2>
+    <div class="fields"><label class="full">Para a pasta<select id="tp-dest"><option value="">Todos os templates (fora das pastas)</option>${ops.map(([v, l]) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="tp-ok">Mover</button></div>`);
+  $('#tp-ok').onclick = () => {
+    const dest = $('#tp-dest').value || null;
+    if (kind === 't') { const m = { ...(state.settings.tplEm || {}) }; if (dest) m[id] = dest; else delete m[id]; state.settings.tplEm = m; }
+    else state.settings.tplPastas = tpPastas().map(f => f.id === id ? { ...f, pai: dest } : f);
+    const ord = { ...(state.settings.tplOrd || {}) }; delete ord[kind + ':' + id]; state.settings.tplOrd = ord;
+    closeModal(); tpSalvar(); toast('Movido');
+  };
+}
+function tpExcluir(fid, btn) {
+  const f = tpPasta(fid); if (!f) return;
+  if (!armed(btn, 'Excluir? O que está dentro sobe um nível')) return;
+  const em = { ...(state.settings.tplEm || {}) }; for (const k in em) if (em[k] === fid) { if (f.pai) em[k] = f.pai; else delete em[k]; }
+  state.settings.tplEm = em;
+  state.settings.tplPastas = tpPastas().filter(x => x.id !== fid).map(x => x.pai === fid ? { ...x, pai: f.pai || null } : x);
+  if (FS.tdir === fid) FS.tdir = f.pai || null;
+  tpSalvar(); toast('Pasta excluída. Os templates continuam aqui.');
+}
+// Arrastar para reordenar (funciona no celular segurando o cartão um instante)
+let SortableLib;
+async function tpSortable() {
+  const g = $('#tgrid'); if (!g) return;
+  try { SortableLib ||= (await import('https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/+esm')).default; } catch { return; }
+  if (!g.isConnected) return;
+  SortableLib.create(g, {
+    animation: 160, draggable: '.tcw', filter: '.tcact', preventOnFilter: false, delay: 220, delayOnTouchOnly: true, ghostClass: 'tghost',
+    onEnd: () => { const ord = { ...(state.settings.tplOrd || {}) }; [...g.children].forEach((e, i) => { if (e.dataset.key) ord[e.dataset.key] = i; }); state.settings.tplOrd = ord; saveSettingsSoon(); },
+  });
+}
+function showTpl(id) { const h = tplOcultos(); h.delete(id); state.settings.tplOcultos = [...h]; saveSettingsSoon(); fsTplFill(); toast('Template de volta'); }
 const pcName = (t, j) => FS.tById[t]?.labels?.[j] || ('nº ' + (j + 1));
 const tLabel = (t, j) => tplName(t) + ' · ' + pcName(t, j);
 const eraOf = (t, j) => { const tp = FS.tById[t]; return (tp?.eraList && tp.eraIdx && tp.eraList[tp.eraIdx[j]]) || ''; };
@@ -1497,7 +1583,7 @@ function loadCatalog() {
       const p = JSON.parse(new TextDecoder().decode(await fetchP('lib/pca.json', 'Preparando…', .35, .42)));
       FS.mu = new Float32Array(b64u(p.mu).buffer); FS.P = new Float32Array(b64u(p.P).buffer);
       const list = await fetch('templates/index.json').then(r => r.json());
-      FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t);
+      FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); applyTplPrefs();
       let i = 0;
       for (const t of FS.T) { fsSt(`Carregando templates… ${++i} de ${FS.T.length}`, .42 + .58 * i / FS.T.length); try { await loadTemplate(t); } catch { try { await loadTemplate(t); } catch { } } }
       FS.ready = true;
@@ -1579,9 +1665,9 @@ function ringHist(a) { const R = new Float32Array(31 * 46 * 3); let n = 0; for (
 function colorSig(src, sx, sy, sw, sh) { const g = grab(src, sx, sy, sw, sh, 600); const a = area(g.rgb, g.cw, g.ch, 31, 46); return { top: hsvHist(a, 31, 46, 0, .4), bot: hsvHist(a, 31, 46, .6, 1), bg: ringHist(a) }; }
 const dot108 = (A, o, B) => { let s = 0; for (let i = 0; i < 108; i++) s += A[o + i] * B[i]; return s; };
 function rank(qs, col) {
-  const out = [];
+  const out = [], hid = tplOcultos();
   for (const t of FS.T) {
-    if (!t.vec) continue; const v = t.vec, n = t.cards.length;
+    if (!t.vec || hid.has(t.id)) continue; const v = t.vec, n = t.cards.length;
     for (let j = 0; j < n; j++) {
       let best = -9; for (const q of qs) for (let k = 0; k < NV; k++) { const o = (j * NV + k) * FD; let s = 0; for (let d = 0; d < FD; d++) s += v[o + d] * q[d]; if (s > best) best = s; }
       const sc = best / 127; let f = sc;
@@ -1865,6 +1951,14 @@ async function fsClick(e) {
   }
   if ((x = A('[data-tpl]'))) { FS.curT = x.dataset.tpl; FS.flash = null; fsTplFill(); scrollTo(0, 0); return true; }
   if ((x = A('[data-tplback]'))) { FS.curT = null; fsTplFill(); return true; }
+  if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
+  if ((x = A('[data-tdir]'))) { FS.tdir = x.dataset.tdir || null; FS.curT = null; fsTplFill(); return true; }
+  if ((x = A('[data-tmove]'))) { tpMover('t', x.dataset.tmove); return true; }
+  if ((x = A('[data-tfmove]'))) { tpMover('f', x.dataset.tfmove); return true; }
+  if ((x = A('[data-tfren]'))) { const f = tpPasta(x.dataset.tfren); if (f) tpNomePasta(f); return true; }
+  if ((x = A('[data-tfdel]'))) { tpExcluir(x.dataset.tfdel, x); return true; }
+  if ((x = A('[data-tpldel]'))) { hideTpl(x.dataset.tpldel, x); return true; }
+  if ((x = A('[data-tplshow]'))) { showTpl(x.dataset.tplshow); return true; }
   if ((x = A('.hot'))) { fsHot(FS.curT, +x.dataset.j); return true; }
   return false;
 }
@@ -1887,13 +1981,30 @@ function fsTplFill() {
   const cnt = t => { let n = 0; for (let j = 0; j < t.cards.length; j++) if (colCard(tkey(t.id, j))) n++; return n; };
   const t = FS.curT && FS.tById[FS.curT];
   if (!t) {
-    const tot = FS.T.reduce((a, x) => a + x.cards.length, 0), have = FS.T.reduce((a, x) => a + cnt(x), 0);
-    el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem; tocar num PC abre as opções.</p>
-      <div class="tgrid">${FS.T.map(x => { const n = cnt(x); return `<button class="tcard card" data-tpl="${esc(x.id)}"><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy"><b>${esc(x.name)}</b><div class="bar"><i style="width:${n / x.cards.length * 100}%;--c:var(--ok)"></i></div><span>${n} de ${x.cards.length} na coleção</span></button>`; }).join('')}</div>`;
+    const vis = tplsVis(), hid = FS.T.filter(x => tplOcultos().has(x.id));
+    const tot = vis.reduce((a, x) => a + x.cards.length, 0), have = vis.reduce((a, x) => a + cnt(x), 0);
+    if (FS.tdir && !tpPasta(FS.tdir)) FS.tdir = null;
+    const dir = FS.tdir || null, items = tpItens(dir);
+    const trail = []; for (let f = tpPasta(dir); f; f = tpPasta(f.pai)) trail.unshift(f);
+    const crumbs = `<nav class="crumbs"><button data-tdir="">${ic('folder', 15)} Todos os templates</button>${trail.map(f => `<span>›</span><button data-tdir="${f.id}">${esc(f.nome)}</button>`).join('')}</nav>`;
+    const tile = it => {
+      if (it.k[0] === 'f') { const f = it.f, nt = tpConta(f.id), ns = tpPastas().filter(x => x.pai === f.id).length;
+        return `<div class="tcw" data-key="${it.k}"><button class="tcard card fcard" data-tdir="${f.id}">${ic('folder', 40)}<b>${esc(f.nome)}</b><span>${nt} template${nt === 1 ? '' : 's'}${ns ? ` · ${ns} subpasta${ns === 1 ? '' : 's'}` : ''}</span></button>
+          <div class="tcact"><button class="iconbtn" data-tfmove="${f.id}" title="Mover pasta" aria-label="Mover pasta">${ic('right', 15)}</button><button class="iconbtn" data-tfren="${f.id}" title="Renomear pasta" aria-label="Renomear pasta">${ic('pen', 15)}</button><button class="iconbtn" data-tfdel="${f.id}" title="Excluir pasta" aria-label="Excluir pasta">${ic('trash', 15)}</button></div></div>`; }
+      const x = it.t, n = cnt(x);
+      return `<div class="tcw" data-key="${it.k}"><button class="tcard card" data-tpl="${esc(x.id)}"><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><div class="bar"><i style="width:${n / x.cards.length * 100}%;--c:var(--ok)"></i></div><span>${n} de ${x.cards.length} na coleção</span></button>
+        <div class="tcact"><button class="iconbtn" data-tmove="${esc(x.id)}" title="Mover para pasta" aria-label="Mover para pasta">${ic('folder', 15)}</button><button class="iconbtn" data-tplren="${esc(x.id)}" aria-label="Renomear" title="Renomear">${ic('pen', 15)}</button><button class="iconbtn" data-tpldel="${esc(x.id)}" aria-label="Apagar" title="Apagar">${ic('trash', 15)}</button></div></div>`;
+    };
+    el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste os cartões para mudar a ordem.</p>
+      <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button></div>
+      ${items.length ? `<div class="tgrid" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
+      ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
+        <div class="row">${hid.map(x => `<button class="btn soft sm" data-tplshow="${esc(x.id)}">${ic('plus', 15)} ${esc(x.name)}</button>`).join('')}</div>` : ''}`;
+    tpSortable();
     return;
   }
   if (!t.url) needImgs([t.id]);
-  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} Todos os templates</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span></div>
+  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} ${esc(tpPasta(FS.tdir)?.nome || 'Todos os templates')}</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tplren="${esc(t.id)}">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-tpldel="${esc(t.id)}">${ic('trash', 15)} Apagar</button></div>
     <div class="legend"><span><i class="lg ok"></i> Na coleção</span><span><i class="lg want"></i> Na wishlist</span></div>
     <div class="vimg">${t.url ? `<img src="${t.url}" alt="${esc(t.name)}">` : '<p class="muted">Carregando a imagem…</p>'}${t.url ? t.cards.map(([x, y, w, h], j) => { const k = tkey(t.id, j), c = colCard(k), q = wishCard(k); return `<button class="hot ${c ? 'on' : q ? 'want' : ''} ${FS.flash === j ? 'flash' : ''}" data-j="${j}" title="${esc(tLabel(t.id, j))}" style="left:${x / t.w * 100}%;top:${y / t.h * 100}%;width:${w / t.w * 100}%;height:${h / t.h * 100}%"></button>`; }).join('') : ''}</div>`;
 }
@@ -1959,6 +2070,7 @@ document.addEventListener('click', async e => {
     case 'novo-pc': return openCard(null);
     case 'novo-quero': return openCard(null, { estado: 'quero' });
     case 'nova-lista': return openLista(false);
+    case 'tpl-nova-pasta': return tpNomePasta({ id: uid(), nome: '', pai: FS.tdir || null });
     case 'editar-lista': return openLista(true);
     case 'del-lista': return delLista(A('[data-act]'));
     case 'novo-binder': return openBinder(false);
