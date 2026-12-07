@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>my collection</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8b5cf6">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="my collection">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -294,10 +300,11 @@ main{padding:26px 30px 48px;max-width:1500px}
 [hidden]{display:none!important}
 @media(max-width:640px){.folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
-.adm-row{display:grid;grid-template-columns:minmax(0,2.4fr) 1fr 1fr .5fr .5fr;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
+.adm-row{display:grid;grid-template-columns:minmax(0,2.2fr) 1fr 1fr .5fr .5fr 1fr;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
 .adm-h{font-size:12px;color:var(--muted);border-top:0;text-transform:uppercase;letter-spacing:.04em}
 .adm-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mail em{color:var(--muted);font-style:normal;font-size:12px}
-@media (max-width:640px){.adm-row{grid-template-columns:minmax(0,1fr) auto auto}.adm-row>:nth-child(3),.adm-row>:nth-child(5){display:none}}
+@media (max-width:640px){.adm-row{grid-template-columns:minmax(0,1fr) auto auto}.adm-row>:nth-child(3),.adm-row>:nth-child(5),.adm-row>:nth-child(6){display:none}}
+.sug{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line)}.sug p{margin:4px 0 0;white-space:pre-wrap}.sug.lida{opacity:.55}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
 </style>
 
@@ -436,6 +443,16 @@ input[type=color]{padding:3px;height:42px}
 .ftam{display:flex;align-items:center;gap:12px;font-size:13px}.ftam input{flex:1;max-width:320px}.ftam b{min-width:48px}
 .corestxt{display:flex;flex-direction:column;gap:10px}.cortxt{display:flex;flex-direction:column;gap:6px}.cortxt>span{font-size:13px;font-weight:600}
 .ntstage{max-height:55vh;overflow:auto}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444}
+.termos{max-height:60vh;overflow:auto;font-size:14px;line-height:1.55}.termos h3{margin:14px 0 6px}.termos ul{padding-left:20px}
+.aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
+.sugbtn{margin-bottom:10px}
+.pc{position:relative}.pc .qtd{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;box-shadow:var(--sh)}
+.imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
+.bv{text-align:center;padding:10px 6px}.bv h2{margin:12px 0 8px}.bv p{color:var(--muted);max-width:420px;margin:0 auto}.bvic{width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft2);color:var(--accent)}
+.bvdots{display:flex;gap:6px;justify-content:center;margin-top:16px}.bvdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.bvdots i.on{background:var(--accent);width:22px;border-radius:999px}
+.vlink{padding:12px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.vlink input[readonly]{flex:1;min-width:220px}.vpv{color:var(--accent)}
+.nttabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.nttabs button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.nttabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.nttabs small{opacity:.7}
+.ntnome{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -464,7 +481,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207223614';
+const BUILD = '20261207224122';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -659,6 +676,7 @@ async function boot() {
   try {
     if (useCloud) {
       if (!Cloud.sb) await Cloud.init();
+      const pv = new URLSearchParams(location.search).get('vitrine'); if (pv) return renderVitrinePublica(pv);
       if (!Cloud.user) return renderLogin();
       store = Cloud;
     } else { await Local.init(); store = Local; }
@@ -672,6 +690,7 @@ async function boot() {
     state.ceg_itens.forEach(i => { i.valores ||= {}; i.pagos ||= {}; i.etapa ||= 'aguardando'; });
     applySettings();
     render();
+    if (store === Cloud && !state.settings.boasVindas) setTimeout(boasVindas, 400);
   } catch (e) {
     console.error(e);
     $('#main').innerHTML = `<div class="empty"><h2>Não consegui carregar</h2><p>${esc(e.message || e)}</p><button class="btn" data-act="reload">Tentar de novo</button></div>`;
@@ -826,7 +845,7 @@ function renderSide() {
     ${s.arroba ? `<span class="at">@${esc(s.arroba.replace(/^@/, ''))}</span>` : store === Cloud ? (s.mostrarEmail ? `<span class="at">${esc(Cloud.user.email)}</span>` : '') : '<span class="at">neste navegador</span>'}`;
   $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
   const t = theme();
-  $('#themebox').innerHTML = `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
+  $('#themebox').innerHTML = `<button class="btn ghost sm full sugbtn" data-act="sugestao">${ic('star', 15)} Sugestões e problemas</button>` + `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
     <div class="dots">${THEMES.filter((x, i) => i < 11 || x.id === t.id).slice(0, 12).map(x => `<button class="dot ${x.id === t.id ? 'on' : ''}" style="background:${x.accent}" data-tema="${x.id}" title="${esc(x.nome)}"></button>`).join('')}</div>`;
 }
 function top(title, sub = '', actions = '') {
@@ -914,7 +933,7 @@ function placedSet() { const s = new Set(); state.binders.forEach(b => Object.va
 function pcTile(c, placed) {
   return `<button class="pc" data-open="${c.id}">${phOf(c, 'sem foto')}
     <div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small></div>
-    ${c.estado === 'quero' ? '<i class="badge">quero</i>' : ''}${placed?.has?.(c.id) ? '<i class="badge r">no binder</i>' : ''}</button>`;
+    ${c.estado === 'quero' ? '<i class="badge">quero</i>' : ''}${placed?.has?.(c.id) ? '<i class="badge r">no binder</i>' : ''}${(c.qtd || 1) > 1 ? `<i class="qtd">×${c.qtd}</i>` : ''}</button>`;
 }
 function viewColecao() {
   const tabs = `<div class="tabs card"><button class="tab ${state.sub === 'pcs' ? 'on' : ''}" data-sub="pcs">${ic('album', 18)} Photocards</button><button class="tab ${state.sub === 'binders' ? 'on' : ''}" data-sub="binders">${ic('book', 18)} Binders</button></div>`;
@@ -1051,13 +1070,14 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
         <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option>${isNew ? '<option value="ceg">Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
+        <label id="f-qtd-l">Quantidade (cópias)<input type="number" id="f-qtd" min="1" max="99" value="${c.qtd || 1}"></label>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
       </div>
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
-  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = $('#f-estado').value !== 'tenho'; }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
+  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
@@ -1091,7 +1111,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
       }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
-      if (c.estado === 'tenho') c.pasta_id = await pastaFromForm(c.membro);
+      if (c.estado === 'tenho') { c.pasta_id = await pastaFromForm(c.membro); c.qtd = Math.max(1, Math.min(99, parseInt($('#f-qtd').value) || 1)); }
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
       else if (semFoto && !blobs.length && !link) { if (c.img_path) store.dropFile(c.img_path); c.img = ''; c.img_path = null; }
@@ -1504,7 +1524,7 @@ function cegCard(c) {
   const s = sumOf(itensOf(c.id)), p = pct(s.pago, s.total);
   const cam = itensOf(c.id).filter(i => statusOf(i).k === 'cam').length;
   return `<button class="cegc card" data-ceg="${c.id}"><div class="cover">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : esc(iniciais(c.nome) || 'CEG')}</div>
-    <div><h3>${esc(c.nome)}</h3><div class="sm muted">${s.n} ite${s.n === 1 ? 'm' : 'ns'}${cam ? ` · ${cam} a caminho` : ''}</div>
+    <div><h3>${esc(c.nome)}</h3><div class="sm muted">${s.n} ite${s.n === 1 ? 'm' : 'ns'}${cam ? ` · ${cam} a caminho` : ''}${c.prazo ? ` · prazo ${fd(c.prazo)}` : ''}</div>
     <div class="nums"><span>Total <b>${fm(s.total)}</b></span><span style="color:var(--ok)">Pago <b>${fm(s.pago)}</b></span>${s.pend ? `<span style="color:var(--warn)">Falta <b>${fm(s.pend)}</b></span>` : ''}</div>
     <div class="bar"><i style="width:${p}%"></i></div>
     <div class="row" style="margin-top:10px"><span class="sm muted">${p.toLocaleString('pt-BR')}% pago</span></div></div></button>`;
@@ -1607,8 +1627,8 @@ function viewCeg() {
   const TABS = [['todos', 'Todos', its.length], ['pend', 'Pendentes', n('pend')], ['pagos', 'Pagos', n('pagos')], ['cam', 'A caminho', n('cam')], ['rec', 'Recebidos', n('rec')]];
   const m = comOf(c);
   const title = `${m ? `<button class="back" data-com="${m.id}">${ic('left', 16)} ${esc(m.nome)}</button>` : `<button class="back" data-go="cegs">${ic('left', 16)} Minhas CEGs</button>`}<h1>CEG: ${esc(c.nome)}</h1>`;
-  const sub = `${m ? 'Comunidade ' + esc(m.nome) + ' · ' : ''}Criada em ${fd(c.created_at)}`;
-  return top(title, sub, `<button class="btn" data-act="editar-ceg">${ic('pen', 16)} Editar CEG</button><button class="btn pri" data-act="novo-item">${ic('plus', 18)} Adicionar item</button>`) +
+  const sub = `${m ? 'Comunidade ' + esc(m.nome) + ' · ' : ''}Criada em ${fd(c.created_at)}${c.prazo ? ' · Prazo de pagamento ' + fd(c.prazo) : ''}`;
+  return top(title, sub, `<button class="btn" data-act="editar-ceg">${ic('pen', 16)} Editar CEG</button><button class="btn soft" data-act="importar-planilha">${ic('file', 16)} Importar planilha</button><button class="btn pri" data-act="novo-item">${ic('plus', 18)} Adicionar item</button>`) +
     `<div class="stats">
       ${stat('receipt', '', 'Total da CEG', fm(s.total), `${s.n} ite${s.n === 1 ? 'm' : 'ns'}`)}
       ${stat('wallet', 'ok', 'Total pago', fm(s.pago), `${pf(s.pago, s.total)} do total`, pct(s.pago, s.total), 'var(--ok)')}
@@ -1671,6 +1691,44 @@ function itemRow(i) {
     <div class="cell ist"><span class="chip st ${st.cls}">${ic(st.ico, 15)} ${st.label}</span><p>${st.l1}</p>${st.l2 ? `<p>${ic(st.l2[0], 15)} ${esc(st.l2[1])}</p>` : ''}${rastreioHtml(i)}</div>
     <div class="cell iact"><button class="iconbtn" data-edititem="${i.id}" aria-label="Editar">${ic('pen', 17)}</button><button class="iconbtn" data-dup="${i.id}" aria-label="Duplicar">${ic('copy', 17)}</button><button class="iconbtn bad" data-delitem="${i.id}" aria-label="Excluir">${ic('trash', 17)}</button></div>
   </div>`;
+}
+let XLSXLib;
+const COLS_IMP = [['membro', ['membro', 'idol', 'integrante', 'artista', 'nome']], ['tipo', ['pob', 'loja', 'tipo', 'item', 'produto']], ['album', ['album', 'era']], ['versao', ['versao', 'versão', 'set', 'ver']],
+  ['obs', ['obs', 'observacao', 'observação', 'nota']], ['v_item', ['valor', 'valor do item', 'preco', 'preço', 'valor item']], ['v_frete', ['frete', 'frete inter', 'frete internacional']], ['v_taxa', ['taxa', 'taxas']], ['pago', ['pago', 'pagamento', 'status']]];
+function openImportar() {
+  const c = state.cegs.find(x => x.id === state.cegId); if (!c) return;
+  let linhas = [];
+  showModal(`<h2>Importar planilha <span class="muted sm">· ${esc(cegLabel(c))}</span></h2>
+    <div class="fields"><p class="full" style="margin:0">Envie um arquivo do Excel (.xlsx) ou CSV, ou uma planilha do Google Sheets baixada. A primeira linha precisa ter os títulos das colunas, por exemplo: <b>Membro, POB, Álbum, Versão, Valor, Frete, Taxa, Pago</b>.</p>
+      <div class="full"><button type="button" class="btn soft" id="im-esc">${ic('file', 16)} Escolher arquivo</button><input type="file" id="im-file" accept=".xlsx,.xls,.csv,.ods" hidden></div>
+      <div class="full" id="im-prev"></div></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="im-ok" disabled>Importar</button></div>`);
+  $('#im-esc').onclick = () => $('#im-file').click();
+  $('#im-file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      XLSXLib ||= await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+      const csv = /\.csv$/i.test(f.name), wb = csv ? XLSXLib.read((await f.text()).replace(/^\uFEFF/, ''), { type: 'string', raw: true }) : XLSXLib.read(await f.arrayBuffer()), sh = wb.Sheets[wb.SheetNames[0]], rows = XLSXLib.utils.sheet_to_json(sh, { header: 1, defval: '' });
+      const head = (rows[0] || []).map(h => norm(String(h)).trim()), mapa = {};
+      COLS_IMP.forEach(([k, nomes]) => { const i = head.findIndex(h => nomes.some(n => h === norm(n) || h.startsWith(norm(n)))); if (i >= 0 && !Object.values(mapa).includes(i)) mapa[k] = i; });
+      const num = v => { const x = parseFloat(String(v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(x) ? 0 : r2(x); };
+      linhas = rows.slice(1).filter(r => r.some(v => String(v).trim())).map(r => { const g = k => mapa[k] != null ? String(r[mapa[k]]).trim() : ''; const pago = /^(sim|s|x|ok|pago|yes|true|1|✓)$/i.test(g('pago'));
+        return { membro: g('membro'), tipo: g('tipo'), album: g('album'), versao: g('versao'), obs: g('obs'), valores: { item: num(g('v_item')), frete: num(g('v_frete')), taxa: num(g('v_taxa')) }, pago }; });
+      const achou = COLS_IMP.filter(([k]) => mapa[k] != null).map(([k]) => ({ membro: 'Membro', tipo: 'POB/loja', album: 'Álbum', versao: 'Versão', obs: 'Obs', v_item: 'Valor', v_frete: 'Frete', v_taxa: 'Taxa', pago: 'Pago' })[k]);
+      $('#im-prev').innerHTML = `<p class="note" style="margin:0 0 6px"><b>${linhas.length} itens</b> encontrados. Colunas reconhecidas: ${achou.join(', ') || 'nenhuma'}.</p>
+        <div class="imtab">${linhas.slice(0, 8).map(l => `<div><b>${esc(l.membro || '—')}</b> <span class="muted">${esc([l.tipo, l.album, l.versao].filter(Boolean).join(' · '))}</span> <span>${fm(l.valores.item + l.valores.frete + l.valores.taxa)}</span>${l.pago ? ' <span class="chip ok">pago</span>' : ''}</div>`).join('')}${linhas.length > 8 ? `<div class="muted">… e mais ${linhas.length - 8}</div>` : ''}</div>`;
+      $('#im-ok').disabled = !linhas.length; $('#im-ok').textContent = `Importar ${linhas.length} itens`;
+    } catch (err) { console.error(err); $('#im-prev').innerHTML = `<p class="note">Não consegui ler esse arquivo. Confira se é .xlsx ou .csv.</p>`; }
+  };
+  $('#im-ok').onclick = async () => {
+    const btn = $('#im-ok'); btn.disabled = true; let n = 0;
+    try {
+      for (const l of linhas) { const it = { id: uid(), ceg_id: c.id, membro: l.membro, tipo: l.tipo, album: l.album, versao: l.versao, obs: l.obs, img: '', img_path: null, fav: false, valores: l.valores, pagos: {}, etapa: 'aguardando', created_at: new Date(Date.now() + n).toISOString() };
+        if (l.pago) LINES.forEach(([k]) => { if (+it.valores[k]) it.pagos[k] = today(); });
+        await save('ceg_itens', it); btn.textContent = `Importando ${++n} de ${linhas.length}…`; }
+      closeModal(); render(); toast(`${n} itens importados`);
+    } catch (e) { toast('Parei no item ' + (n + 1) + ': ' + (e.message || e), 6000); btn.disabled = false; }
+  };
 }
 async function trocaBolsoItem(i) {
   if (!i.card_id) return; const v = 'i:' + i.id;
@@ -1738,6 +1796,7 @@ function openCeg(edit) {
   const ms = state.comunidades;
   showModal(`<h2>${edit ? 'Editar CEG' : 'Adicionar CEG'}</h2>
     <div class="fields"><label class="full">Nome da caixa<input id="c-nome" value="${esc(c.nome)}"></label>
+      <label class="full">Prazo de pagamento (opcional)<input type="date" id="c-prazo" value="${esc(c.prazo || '')}"></label>
       ${edit || !c.comunidade_id ? `<label class="full">Comunidade<select id="c-com"><option value="">Sem comunidade</option>${ms.map(m => `<option value="${m.id}" ${m.id === c.comunidade_id ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select></label>` : `<p class="full note" style="margin:0">Comunidade ${esc(comOf(c)?.nome || '')}</p>`}</div>
     <div class="actions">${edit ? `<button class="btn bad" id="c-del">${ic('trash', 16)} Excluir CEG</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="c-save">${edit ? 'Salvar' : 'Criar CEG'}</button></div>`);
   $('#c-nome').focus();
@@ -1751,7 +1810,7 @@ function openCeg(edit) {
     const nome = $('#c-nome').value.trim(); if (!nome) return $('#c-nome').focus();
     const btn = $('#c-save'); btn.disabled = true;
     try {
-      c.nome = nome; if ($('#c-com')) c.comunidade_id = $('#c-com').value || null;
+      c.nome = nome; c.prazo = $('#c-prazo').value || null; if ($('#c-com')) c.comunidade_id = $('#c-com').value || null;
       await save('cegs', c); closeModal(); state.cegId = c.id; state.comId = c.comunidade_id || state.comId; state.ctab = 'todos'; go('ceg');
     } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; }
   };
@@ -1857,7 +1916,7 @@ function viewPerfil() {
     return `<div class="pc vpc ${on ? 'picked' : ''}"><button class="vchk" data-vpick="${c.id}" aria-label="Marcar">${on ? ic('check', 15) : ''}</button>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div>
       ${aba === 'wts' ? `<label class="vpreco">R$<input type="number" inputmode="decimal" min="0" step="0.01" data-vpreco="${c.id}" value="${c.venda ?? ''}"></label>` : ''}
       <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
-  return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + tabs +
+  return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + vitrineLinkHtml() + tabs +
     (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn ghost sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? 'Desmarcar todos' : 'Marcar todos'}</button><span class="muted sm">Marcados entram na imagem.</span></div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
       : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p><div class="row" style="justify-content:center">${aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button></div><p class="note">Item avulso é um PC que entra só na vitrine, sem ir para a sua coleção${aba === 'wtb' ? ' nem para a wishlist' : ''}.</p></div>`);
 }
@@ -1994,9 +2053,46 @@ function viewConfig() {
     <section class="box card"><h3>Conta</h3>
       ${store === Cloud ? `<p class="emailrow">Conta: <b id="s-email" class="${s.emailVisivel ? '' : 'blur'}">${esc(Cloud.user.email)}</b><button class="iconbtn" data-act="olho" aria-label="Mostrar ou esconder o e-mail">${ic(s.emailVisivel ? 'eye' : 'eyeoff', 16)}</button></p>
         <label class="switch"><input type="checkbox" id="s-mostraremail" ${s.mostrarEmail ? 'checked' : ''}> Mostrar meu e-mail no menu</label>
-        <div class="row"><button class="btn soft" data-act="trocar-senha">${ic('pen', 15)} Alterar senha</button><button class="btn soft" data-act="trocar-email">${ic('pen', 15)} Alterar e-mail</button><button class="btn" data-act="sair">Sair</button></div>`
+        <div class="row"><button class="btn soft" data-act="trocar-senha">${ic('pen', 15)} Alterar senha</button><button class="btn soft" data-act="trocar-email">${ic('pen', 15)} Alterar e-mail</button><button class="btn" data-act="sair">Sair</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn soft sm" data-act="instalar">${ic('down', 15)} Instalar no celular</button><button class="btn ghost sm" data-act="termos">Termos de uso e privacidade</button><button class="btn bad sm" data-act="excluir-conta">${ic('trash', 15)} Excluir minha conta</button></div>`
       : '<p class="muted sm">Por enquanto tudo fica salvo só neste navegador. Quando o site estiver no ar com contas, exporte aqui e importe lá para levar tudo.</p>'}
     </section></div><div id="cfgbar" class="card"></div>`;
+}
+function openExcluirConta() {
+  showModal(`<h2>Excluir minha conta</h2>
+    <div class="fields"><p class="full" style="margin:0">Isso apaga <b>para sempre</b> todos os seus PCs, binders, wishlist, CEGs, vitrine, templates enviados e fotos, e também o seu login. Não dá para desfazer.</p>
+      <p class="full note" style="margin:0">Se quiser guardar alguma coisa, baixe antes uma cópia em Configurações → Cópia dos meus dados.</p>
+      <label class="full">Para confirmar, escreva EXCLUIR<input id="ex-conf" autocomplete="off"></label><p class="full note" id="ex-msg" style="margin:0"></p></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn bad" id="ex-ok">Excluir tudo</button></div>`);
+  $('#ex-ok').onclick = async () => {
+    if ($('#ex-conf').value.trim().toUpperCase() !== 'EXCLUIR') return $('#ex-msg').textContent = 'Escreva EXCLUIR para confirmar.';
+    const btn = $('#ex-ok'); btn.disabled = true;
+    try {
+      if (store === Cloud) {
+        btn.textContent = 'Apagando as fotos…';
+        for (let i = 0; i < 50; i++) { const { data } = await Cloud.sb.storage.from('colecao-pcs').list(Cloud.user.id, { limit: 100 }); if (!data?.length) break; await Cloud.sb.storage.from('colecao-pcs').remove(data.map(f => `${Cloud.user.id}/${f.name}`)); }
+        btn.textContent = 'Apagando os dados…';
+        const { data: r, error } = await Cloud.sb.rpc('excluir_minha_conta'); if (error) throw error;
+        closeModal(); await Cloud.sb.auth.signOut();
+        toast(r === 'conta' ? 'Sua conta foi excluída. Obrigada por ter usado o my collection!' : 'Seus dados do my collection foram apagados.', 6000);
+      } else {
+        for (const t of TABLES) for (const o of [...state[t]]) await store.remove(t, o.id);
+        await store.saveSettings({}); closeModal(); location.reload();
+      }
+    } catch (e) { toast('Não consegui excluir: ' + (e.message || e), 6000); btn.disabled = false; btn.textContent = 'Excluir tudo'; }
+  };
+}
+function openSugestao() {
+  showModal(`<h2>Sugestões e problemas</h2><div class="fields"><label class="full">Conte o que você quer sugerir ou o que deu errado<textarea id="sg-txt" rows="6"></textarea></label><p class="full note" style="margin:0">A administradora do site lê todas as mensagens.</p></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="sg-ok">Enviar</button></div>`);
+  $('#sg-txt').focus();
+  $('#sg-ok').onclick = async () => {
+    const texto = $('#sg-txt').value.trim(); if (!texto) return $('#sg-txt').focus();
+    if (store !== Cloud) return toast('Entre na sua conta para enviar.');
+    const { error } = await Cloud.sb.from('sugestoes').insert({ texto: texto.slice(0, 4000), email: Cloud.user.email });
+    if (error) return toast('Não consegui enviar: ' + error.message, 5000);
+    closeModal(); toast('Mensagem enviada. Obrigada! 💜', 4000);
+  };
 }
 function openTrocarSenha() {
   showModal(`<h2>Alterar senha</h2><div class="fields"><label class="full">Nova senha<input id="ts-1" type="password" minlength="6" autocomplete="new-password"></label><label class="full">Repita a nova senha<input id="ts-2" type="password" minlength="6" autocomplete="new-password"></label><p class="full note" id="ts-msg" style="margin:0"></p></div>
@@ -2077,6 +2173,74 @@ async function importar(file) {
   } catch (e) { console.error(e); toast('Não consegui restaurar: ' + (e.message || e), 5000); }
 }
 
+// ===== Boas-vindas =====
+const BV = [
+  ['heart', 'Bem-vinda ao my collection!', 'Aqui você organiza a sua coleção de photocards do seu jeito: o que você tem, o que procura e o que está comprando.'],
+  ['album', 'Minha coleção e binders', 'Adicione seus PCs com foto (dá para escolher várias de uma vez), organize em pastas e monte binders com 2, 4, 6 ou 9 bolsos.'],
+  ['search', 'Busca por foto', 'Em Buscar itens, mande a foto de um PC (ou de uma página do binder) e o site encontra ele nos templates. Você também pode enviar seus próprios templates.'],
+  ['bag', 'CEGs e pagamentos', 'Em Minhas CEGs você cria a comunidade, as CEGs (caixas) e os itens, e acompanha o que falta pagar e o que está a caminho.'],
+  ['tag', 'Vitrine e personalização', 'Monte imagens de Vendo, Troco e Procuro para postar, e deixe o site com a sua cara em Configurações: tema, fonte, cores e fundo.'],
+];
+function boasVindas(i = 0) {
+  const [icn, tit, txt] = BV[i], ult = i === BV.length - 1;
+  showModal(`<div class="bv"><span class="bvic">${ic(icn, 34)}</span><h2>${tit}</h2><p>${txt}</p><div class="bvdots">${BV.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="actions">${i ? `<button class="btn" id="bv-ant">Voltar</button>` : `<button class="btn ghost" id="bv-pular">Pular</button>`}<span class="sp"></span><button class="btn pri" id="bv-prox">${ult ? 'Começar' : 'Próximo'}</button></div>`);
+  const fim = () => { closeModal(); state.settings.boasVindas = true; store.saveSettings(state.settings).catch(() => { }); };
+  $('#bv-prox').onclick = () => ult ? fim() : boasVindas(i + 1);
+  $('#bv-ant') && ($('#bv-ant').onclick = () => boasVindas(i - 1));
+  $('#bv-pular') && ($('#bv-pular').onclick = fim);
+}
+// ===== App no celular =====
+let pedidoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+async function instalarApp() {
+  if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  showModal(`<h2>Instalar no celular</h2><div class="termos">${ios ? '<p>No iPhone, abra o site no <b>Safari</b>, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima) e escolha <b>"Adicionar à Tela de Início"</b>.</p>' : '<p>No Android, abra o site no <b>Chrome</b>, toque nos <b>três pontinhos</b> no canto de cima e escolha <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</p>'}<p>O ícone do my collection aparece junto com os seus apps e abre em tela cheia.</p></div><div class="actions"><span class="sp"></span><button class="btn pri" data-act="close">Entendi</button></div>`);
+}
+// ===== Vitrine pública (link para a bio) =====
+async function renderVitrinePublica(slug) {
+  $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
+  $('#main').innerHTML = '<div class="empty"><p>Carregando a vitrine…</p></div>';
+  const { data: v, error } = await Cloud.sb.rpc('vitrine_publica', { p_slug: slug });
+  if (error || !v) { $('#main').innerHTML = `<div class="empty card"><h2>Vitrine não encontrada</h2><p>Esse link não existe ou a vitrine não está pública.</p><a class="btn pri" href="${location.pathname}">Conhecer o my collection</a></div>`; return; }
+  const t = THEMES.find(x => x.id === v.tema) || THEMES[0]; document.documentElement.style.setProperty('--accent', v.accent || t.accent); document.documentElement.style.setProperty('--bg', t.bg);
+  const grade = (l, venda) => l.length ? `<div class="grid">${l.map(c => `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || ' ')}</small>${venda ? `<b class="vpv">${c.venda ? fm(c.venda) : 'a combinar'}</b>` : ''}</div></div>`).join('')}</div>` : '<p class="muted">Nada aqui no momento.</p>';
+  const quem = v.arroba ? '@' + v.arroba.replace(/^@/, '') : (v.nome || '');
+  document.title = `Vitrine ${quem}`;
+  $('#main').innerHTML = `<div class="top"><div><h1>Vitrine ${esc(quem)} ${ic('heart', 26)}</h1><p class="sub">${v.nome && v.arroba ? esc(v.nome) + ' · ' : ''}Chame na DM para comprar, trocar ou se tiver algum que eu procuro.</p></div></div>
+    <div class="sec"><h2>Vendo (WTS) <span class="chip">${v.wts.length}</span></h2></div>${grade(v.wts, true)}
+    <div class="sec"><h2>Troco (WTT) <span class="chip">${v.wtt.length}</span></h2></div>${grade(v.wtt)}
+    <div class="sec"><h2>Procuro (WTB) <span class="chip">${v.wtb.length}</span></h2></div>${grade(v.wtb)}
+    <p class="note" style="text-align:center;margin-top:30px">Feito com <a href="${location.pathname}">my collection</a> ${ic('heart', 14)}</p>`;
+}
+const slugify = x => norm(x || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+function vitrineLinkHtml() {
+  if (store !== Cloud) return '';
+  const s = state.settings, on = !!s.vitrinePublica, url = s.vitrineSlug ? `${location.origin}${location.pathname}?vitrine=${encodeURIComponent(s.vitrineSlug)}` : '';
+  return `<div class="card vlink"><label class="switch"><input type="checkbox" id="s-vpub" ${on ? 'checked' : ''}> <b>Link público da vitrine</b> <span class="muted sm">(para colocar na bio)</span></label>
+    ${on ? `<div class="row"><input id="s-vurl" readonly value="${esc(url)}"><button class="btn soft sm" data-act="vcopiar">${ic('copy', 15)} Copiar link</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Ver como os outros veem</a></div>` : '<p class="note" style="margin:4px 0 0">Ligando, qualquer pessoa com o link vê o que você vende, troca e procura (sem valores pagos, sem e-mail).</p>'}</div>`;
+}
+
+// ===== Termos de uso e privacidade =====
+const TERMOS = `<h3>Termos de uso</h3>
+<p>O my collection é um espaço gratuito para organizar a sua coleção de photocards: coleção, binders, wishlist, CEGs (compras em grupo) e vitrine. Ao criar a conta, você concorda com estes termos.</p>
+<ul><li>Use o site só para organizar a sua coleção e as suas compras. Não use para golpes, cobranças falsas ou para expor outras pessoas.</li>
+<li>As fotos e imagens que você envia (PCs, templates, fundos) continuam sendo de quem as criou. Envie apenas imagens que você pode usar e que não exponham dados pessoais de ninguém.</li>
+<li>O site não intermedeia compras, vendas ou trocas. Combinados com GOMs, compradores e vendedores são responsabilidade de cada pessoa.</li>
+<li>O site é oferecido como está, sem garantia de funcionamento contínuo. Faça de vez em quando uma cópia dos seus dados em Configurações.</li>
+<li>Contas usadas para abuso podem ser removidas.</li></ul>
+<h3>Política de privacidade</h3>
+<p><b>O que guardamos:</b> o seu e-mail (para entrar), o que você cadastra (PCs, binders, wishlist, CEGs, valores e pagamentos, vitrine), as fotos que você envia e as suas preferências de aparência.</p>
+<p><b>Para quê:</b> só para o site funcionar para você. Não vendemos nem compartilhamos os seus dados com ninguém e não usamos para propaganda.</p>
+<p><b>Quem vê:</b> os seus dados são visíveis só para você. A administradora do site vê apenas o seu e-mail, a data de cadastro, o último acesso e quantos itens e fotos a conta tem, para cuidar do site. Se você ligar o link público da vitrine, qualquer pessoa com o link vê os PCs da sua vitrine, o seu nome e o seu @.</p>
+<p><b>Onde fica:</b> os dados ficam guardados no Supabase, em servidores no Brasil (São Paulo), com acesso protegido por conta.</p>
+<p><b>Seus direitos (LGPD):</b> você pode ver e corrigir tudo no próprio site, baixar uma cópia completa em Configurações → Cópia dos meus dados e excluir a sua conta e todos os dados em Configurações → Conta → Excluir minha conta. Dúvidas: use o botão "Sugestões e problemas".</p>
+<p><b>Armazenamento no navegador:</b> o site guarda no seu navegador só o necessário para manter você conectada e lembrar a última página aberta.</p>
+<p class="muted sm">Última atualização: ${new Date(2026, 11, 7).toLocaleDateString('pt-BR')}.</p>`;
+function openTermos() { showModal(`<h2>Termos de uso e privacidade</h2><div class="termos">${TERMOS}</div><div class="actions"><span class="sp"></span><button class="btn pri" data-act="close">Entendi</button></div>`); }
+
 // ===== Login (só com Supabase) =====
 function renderLogin() {
   $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
@@ -2085,12 +2249,13 @@ function renderLogin() {
     <input id="l-email" type="email" placeholder="E-mail" required autocomplete="email">
     <input id="l-senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" autocomplete="current-password">
     <button class="btn pri full" type="submit">Entrar</button>
+    <label class="pg aceite"><input type="checkbox" id="l-aceite"> Li e aceito os <button type="button" class="link" data-act="termos">Termos de uso e a Política de privacidade</button></label>
     <button type="button" class="btn full" id="l-criar">Criar conta</button>
     <button type="button" class="btn ghost full" id="l-esqueci">Esqueci a senha</button>
     <p class="note" id="l-msg"></p></form>`;
   const em = () => $('#l-email').value.trim(), pw = () => $('#l-senha').value, say = t => { $('#l-msg').textContent = t; };
   $('#login').onsubmit = async e => { e.preventDefault(); say('Entrando…'); const { error } = await Cloud.sb.auth.signInWithPassword({ email: em(), password: pw() }); if (error) say(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message); else { $('#side').hidden = false; document.body.style.gridTemplateColumns = ''; } };
-  $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection' } } }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
+  $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); if (!$('#l-aceite').checked) return say('Para criar a conta, marque que aceita os Termos de uso e a Política de privacidade.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection', aceite_termos: new Date().toISOString() } } }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
   $('#l-esqueci').onclick = async () => { if (!em()) return say('Escreva seu e-mail primeiro.'); const { error } = await Cloud.sb.auth.resetPasswordForEmail(em(), { redirectTo: location.origin + location.pathname }); say(error ? error.message : 'Enviamos um link para trocar a senha.'); };
 }
 
@@ -2114,19 +2279,22 @@ function viewAdmin() {
 }
 async function fillAdmin() {
   const box = $('#adm'); if (!box) return;
-  const { data: d, error } = await Cloud.sb.rpc('admin_resumo');
+  const [{ data: d, error }, sg] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes')]);
   if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
-  const n = v => Number(v || 0).toLocaleString('pt-BR');
-  const dt = v => v ? new Date(v).toLocaleDateString('pt-BR') : '—';
+  const n = v => Number(v || 0).toLocaleString('pt-BR'), dt = v => v ? new Date(v).toLocaleDateString('pt-BR') : '—', sugs = sg.data || [];
   box.innerHTML = `<div class="stats">
       ${stat('user', '', 'Cadastros', n(d.total), `${n(d.confirmados)} com e-mail confirmado`)}
       ${stat('star', 'info', 'Novos em 7 dias', n(d.ult7), `${n(d.ult30)} nos últimos 30 dias`)}
       ${stat('okc', 'ok', 'Entraram em 7 dias', n(d.ativos7), 'pessoas ativas')}
       ${stat('album', 'warn', 'Photocards salvos', n(d.pcs), `${n(d.binders)} binders · ${n(d.cegs)} CEGs`)}
+      ${stat('image', '', 'Fotos guardadas', n(d.fotos), `${Number(d.mb || 0).toLocaleString('pt-BR')} MB no total`)}
+    </div>
+    <div class="card adm-list"><h3>Sugestões e problemas ${d.sugestoes ? `<span class="chip bad">${n(d.sugestoes)} nova${d.sugestoes === 1 ? '' : 's'}</span>` : ''}</h3>
+      ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${esc(x.texto)}</p></div><button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
     </div>
     <div class="card adm-list"><h3>Pessoas cadastradas</h3>
-      ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span></div>` +
-        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span></div>`).join('')
+      ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span><span>Fotos</span></div>` +
+        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span><span>${n(u.fotos)} · ${Number(u.mb || 0).toLocaleString('pt-BR')} MB</span></div>`).join('')
         : '<p class="muted">Ninguém se cadastrou ainda.</p>'}
     </div>`;
 }
@@ -2330,45 +2498,50 @@ async function preparaTemplate(bmp, cards, prog) {
   return { emb: b64e(new Uint8Array(vec.buffer)), col: b64e(col) };
 }
 function openNovoTemplate() {
-  let bmp = null, blob = null, boxes = [], sel = -1;
-  showModal(`<h2>Adicionar template</h2>
-    <div class="fields"><label class="full">Nome do template<input id="nt-nome"></label>
-      <div class="full row"><button type="button" class="btn soft" id="nt-esc">${ic('image', 16)} Escolher imagem</button><input type="file" id="nt-file" accept="image/*" hidden>
+  let fila = [], cur = 0, sel = -1;
+  showModal(`<h2>Adicionar templates</h2>
+    <div class="fields"><div class="full row"><button type="button" class="btn soft" id="nt-esc">${ic('image', 16)} Escolher imagens</button><input type="file" id="nt-file" accept="image/*" multiple hidden>
         ${Cloud.admin ? '<label class="pg"><input type="checkbox" id="nt-pub"> Mostrar para todo mundo</label>' : ''}</div>
-      <div class="full" id="nt-area"><p class="muted sm">Envie a imagem do template (aquela com vários PCs). O site encontra os cards sozinho e você confere.</p></div></div>
-    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="nt-ok" disabled>Salvar template</button></div>`);
+      <div class="full" id="nt-area"><p class="muted sm">Envie uma ou várias imagens de template (aquelas com vários PCs). O site encontra os cards sozinho e você confere cada uma.</p></div></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="nt-ok" disabled>Salvar</button></div>`);
   const draw = () => {
-    const a = $('#nt-area'); if (!bmp) return;
-    a.innerHTML = `<p class="note" style="margin:0 0 6px">${boxes.length} cards encontrados. Toque numa caixa para selecionar; arraste num espaço vazio para criar uma caixa.</p>
-      <div class="row" style="margin-bottom:6px"><button type="button" class="btn sm" id="nt-del" ${sel < 0 ? 'disabled' : ''}>Apagar caixa</button><button type="button" class="btn sm" id="nt-redo">Encontrar de novo</button><button type="button" class="btn sm ghost" id="nt-clr">Limpar tudo</button></div>
-      <div class="stage ntstage"><img src="${URL.createObjectURL(blob)}" alt=""><svg id="nt-ov" viewBox="0 0 ${bmp.width} ${bmp.height}">${boxes.map((b, i) => `<rect data-i="${i}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" class="${i === sel ? 'sel' : ''}"/>`).join('')}</svg></div>`;
-    $('#nt-ok').disabled = !boxes.length;
+    const a = $('#nt-area'); if (!fila.length) return; const it = fila[cur], boxes = it.boxes;
+    a.innerHTML = `${fila.length > 1 ? `<div class="nttabs">${fila.map((f, i) => `<button type="button" class="${i === cur ? 'on' : ''}" data-nt="${i}">${esc(f.nome || 'Template ' + (i + 1))} <small>${f.boxes.length}</small></button>`).join('')}</div>` : ''}
+      <label class="ntnome">Nome do template<input id="nt-nome" value="${esc(it.nome)}"></label>
+      <p class="note" style="margin:6px 0">${boxes.length} cards encontrados. Toque numa caixa para selecionar; arraste num espaço vazio para criar uma caixa.</p>
+      <div class="row" style="margin-bottom:6px"><button type="button" class="btn sm" id="nt-del" ${sel < 0 ? 'disabled' : ''}>Apagar caixa</button><button type="button" class="btn sm" id="nt-redo">Encontrar de novo</button><button type="button" class="btn sm ghost" id="nt-clr">Limpar caixas</button>${fila.length > 1 ? '<button type="button" class="btn sm ghost" id="nt-tira">Tirar esta imagem</button>' : ''}</div>
+      <div class="stage ntstage"><img src="${it.url}" alt=""><svg id="nt-ov" viewBox="0 0 ${it.bmp.width} ${it.bmp.height}">${boxes.map((b, i) => `<rect data-i="${i}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" class="${i === sel ? 'sel' : ''}"/>`).join('')}</svg></div>`;
+    const tot = fila.filter(f => f.boxes.length).length; $('#nt-ok').disabled = !tot; $('#nt-ok').textContent = fila.length > 1 ? `Salvar ${tot} templates` : 'Salvar template';
+    $('#nt-nome').oninput = e => { it.nome = e.target.value; };
+    $$('[data-nt]').forEach(b => b.onclick = () => { cur = +b.dataset.nt; sel = -1; draw(); });
     $('#nt-del').onclick = () => { if (sel >= 0) { boxes.splice(sel, 1); sel = -1; draw(); } };
-    $('#nt-redo').onclick = () => { boxes = detectaCards(bmp); sel = -1; draw(); };
-    $('#nt-clr').onclick = () => { boxes = []; sel = -1; draw(); };
-    const ov = $('#nt-ov'), pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * bmp.width, (e.clientY - r.top) / r.height * bmp.height]; };
+    $('#nt-redo').onclick = () => { it.boxes = detectaCards(it.bmp); sel = -1; draw(); };
+    $('#nt-clr').onclick = () => { it.boxes = []; sel = -1; draw(); };
+    $('#nt-tira') && ($('#nt-tira').onclick = () => { fila.splice(cur, 1); cur = Math.max(0, cur - 1); sel = -1; draw(); });
+    const ov = $('#nt-ov'), pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * it.bmp.width, (e.clientY - r.top) / r.height * it.bmp.height]; };
     let ini = null;
     ov.onpointerdown = e => { const r = e.target.closest('rect'); if (r) { sel = +r.dataset.i; draw(); return; } ini = pt(e); ov.setPointerCapture(e.pointerId); };
     ov.onpointerup = e => { if (!ini) return; const p = pt(e), x0 = Math.min(ini[0], p[0]), y0 = Math.min(ini[1], p[1]), w = Math.abs(p[0] - ini[0]), h = Math.abs(p[1] - ini[1]); ini = null; if (w > 10 && h > 10) { boxes.push([Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)]); sel = boxes.length - 1; } draw(); };
   };
   $('#nt-esc').onclick = () => $('#nt-file').click();
   $('#nt-file').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { blob = await shrink(f, 2600, .9); bmp = await createImageBitmap(blob); } catch { return toast('Não consegui abrir essa imagem'); }
-    if (!$('#nt-nome').value) $('#nt-nome').value = f.name.replace(/\.[^.]+$/, '');
-    boxes = detectaCards(bmp); sel = -1; draw();
+    const fs = [...e.target.files]; if (!fs.length) return; $('#nt-area').innerHTML = '<p class="muted">Procurando os cards…</p>';
+    for (const f of fs) { try { const blob = await shrink(f, 2600, .9), bmp = await createImageBitmap(blob); fila.push({ blob, bmp, url: URL.createObjectURL(blob), nome: f.name.replace(/\.[^.]+$/, ''), boxes: detectaCards(bmp) }); } catch { toast('Não consegui abrir ' + f.name); } }
+    cur = Math.max(0, fila.length - fs.length); sel = -1; draw();
   };
   $('#nt-ok').onclick = async () => {
-    const nome = $('#nt-nome').value.trim(); if (!nome) return $('#nt-nome').focus();
-    const btn = $('#nt-ok'); btn.disabled = true;
+    const btn = $('#nt-ok'), pub = !!$('#nt-pub')?.checked, lista = fila.filter(f => f.boxes.length); btn.disabled = true; let ult = null;
     try {
       btn.textContent = 'Preparando a busca…'; await loadCatalog(); if (!FS.sess) throw new Error('a busca por foto não carregou');
-      const { emb, col } = await preparaTemplate(bmp, boxes, (i, n) => { btn.textContent = `Preparando ${i} de ${n}…`; });
-      btn.textContent = 'Salvando…';
-      const r = { id: uid(), nome, meta: { w: bmp.width, h: bmp.height, cards: boxes, labels: [] }, emb, col, publico: !!$('#nt-pub')?.checked, ordem: state.tpl_usuario.length, created_at: new Date().toISOString() };
-      await setImg(r, blob); await save('tpl_usuario', r);
-      juntaTplUsuario(); applyTplPrefs(); closeModal(); FS.curT = 'u_' + r.id; fsTplFill(); scrollTo(0, 0); toast('Template adicionado!');
-    } catch (e2) { console.error(e2); toast('Não consegui salvar o template: ' + (e2.message || e2), 6000); btn.disabled = false; btn.textContent = 'Salvar template'; }
+      for (let k = 0; k < lista.length; k++) {
+        const it = lista[k], nome = (it.nome || '').trim() || 'Template ' + (state.tpl_usuario.length + 1), pre = lista.length > 1 ? `${k + 1}/${lista.length} · ` : '';
+        const { emb, col } = await preparaTemplate(it.bmp, it.boxes, (i, n) => { btn.textContent = `${pre}Preparando ${i} de ${n}…`; });
+        btn.textContent = `${pre}Salvando…`;
+        const r = { id: uid(), nome, meta: { w: it.bmp.width, h: it.bmp.height, cards: it.boxes, labels: [] }, emb, col, publico: pub, ordem: state.tpl_usuario.length, created_at: new Date().toISOString() };
+        await setImg(r, it.blob); await save('tpl_usuario', r); ult = r;
+      }
+      juntaTplUsuario(); applyTplPrefs(); closeModal(); FS.curT = lista.length === 1 ? 'u_' + ult.id : null; fsTplFill(); scrollTo(0, 0); toast(lista.length > 1 ? `${lista.length} templates adicionados!` : 'Template adicionado!');
+    } catch (e2) { console.error(e2); toast('Não consegui salvar: ' + (e2.message || e2), 6000); btn.disabled = false; btn.textContent = 'Tentar de novo'; }
   };
 }
 async function excluiTplUsuario(id, btn) {
@@ -2809,6 +2982,7 @@ async function fsClick(e) {
   if ((x = A('[data-tplback]'))) { FS.curT = null; fsTplFill(); return true; }
   if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
   if ((x = A('[data-tplhist]'))) { if (!armed(x, 'Clique de novo: some da lista de vez')) return true; state.settings.tplRemovidos = [...new Set([...(state.settings.tplRemovidos || []), ...tplNoHistorico()])]; saveSettingsSoon(); fsTplFill(); toast('Histórico apagado'); return true; }
+  if ((x = A('[data-sug]'))) { await Cloud.sb.rpc('admin_marcar_sugestao', { p_id: x.dataset.sug, p_lida: x.dataset.lida === '1' }); return fillAdmin(); }
   if ((x = A('[data-tplexc]'))) { excluiTplUsuario(x.dataset.tplexc, x); return true; }
   if ((x = A('[data-tbaixar]'))) { baixarTemplates([x.dataset.tbaixar]); return true; }
   if ((x = A('[data-tpick]'))) { const id = x.dataset.tpick; FS.tsel.has(id) ? FS.tsel.delete(id) : FS.tsel.add(id); fsTplFill(); return true; }
@@ -2920,6 +3094,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'csort') { state.csort = t.value; fillCeg(); }
   else if (t.id === 's-dark') { state.settings.dark = t.checked; saveSettingsSoon(); }
   else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseFloat(String(t.value).replace(',', '.')); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
+  else if (t.id === 's-vpub') { state.settings.vitrinePublica = t.checked; if (t.checked && !state.settings.vitrineSlug) state.settings.vitrineSlug = (slugify(state.settings.arroba || state.settings.nome) || 'vitrine') + '-' + Math.random().toString(36).slice(2, 6); store.saveSettings(state.settings).then(() => { render(); toast(t.checked ? 'Link público ligado' : 'Link público desligado'); }); }
   else if (t.id === 's-mostraremail') { state.settings.mostrarEmail = t.checked; saveSettingsSoon(); }
   else if (t.id === 's-imp' && t.files[0]) importar(t.files[0]);
   else if (t.dataset.sel) { t.checked ? state.sel.add(t.dataset.sel) : state.sel.delete(t.dataset.sel); fillCeg(); }
@@ -2948,6 +3123,7 @@ document.addEventListener('click', async e => {
     case 'editar-binder': return openBinder(true);
     case 'baixar-binder': return openBaixarBinder();
     case 'vadd': return openVitrineAdd();
+    case 'vcopiar': { const u = $('#s-vurl').value; navigator.clipboard?.writeText(u).then(() => toast('Link copiado!'), () => { $('#s-vurl').select(); toast('Selecionei o link: é só copiar'); }); return; }
     case 'vavulso': { const aba = state.vaba || 'wts'; state.vNovo = true; return openCard(null, { estado: 'vitrine', venda: aba === 'wts' ? 0 : null, troca: aba === 'wtt', tags: aba === 'wtb' ? ['wtb'] : [] }); }
     case 'cpasta-nova': return cPastaNome({ id: uid(), nome: '', pai: state.cdir || null, created_at: new Date().toISOString() });
     case 'cpasta-ren': { const f = cPasta(state.cdir); if (f) cPastaNome(f); return; }
@@ -2966,6 +3142,11 @@ document.addEventListener('click', async e => {
     case 'add-arquivo': { const inp = $('#hidfile'); inp.accept = 'application/pdf,image/*'; inp.onchange = () => { const f = inp.files[0]; inp.value = ''; addArquivo(f); }; return inp.click(); }
     case 'sair': return Cloud.sb.auth.signOut();
     case 'trocar-senha': return openTrocarSenha();
+    case 'termos': return openTermos();
+    case 'excluir-conta': return openExcluirConta();
+    case 'sugestao': return openSugestao();
+    case 'importar-planilha': return openImportar();
+    case 'instalar': return instalarApp();
     case 'trocar-email': return openTrocarEmail();
     case 'olho': state.settings.emailVisivel = !state.settings.emailVisivel; saveSettingsSoon(false); return render();
     case 'dark': state.settings.dark = !state.settings.dark; saveSettingsSoon(); if (state.view === 'config') render(); return;

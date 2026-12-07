@@ -184,3 +184,123 @@ commit;
 -- Binder: cor e estampa
 alter table colecao.binders add column if not exists cor text;
 alter table colecao.binders add column if not exists estilo text;
+-- my-collection: pacote (templates próprios, sugestões, excluir conta, repetidos, vitrine pública, uso de espaço)
+begin;
+alter table colecao.cards add column if not exists qtd int default 1;
+
+create table if not exists colecao.tpl_usuario (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null, img text, img_path text, meta jsonb, emb text, col text,
+  publico boolean default false, ordem int default 0,
+  created_at timestamptz default now()
+);
+alter table colecao.tpl_usuario enable row level security;
+drop policy if exists ver on colecao.tpl_usuario;
+drop policy if exists criar on colecao.tpl_usuario;
+drop policy if exists mudar on colecao.tpl_usuario;
+drop policy if exists apagar on colecao.tpl_usuario;
+create policy ver on colecao.tpl_usuario for select to authenticated using (publico or (select auth.uid()) = user_id);
+create policy criar on colecao.tpl_usuario for insert to authenticated with check ((select auth.uid()) = user_id and (not publico or colecao.sou_admin()));
+create policy mudar on colecao.tpl_usuario for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id and (not publico or colecao.sou_admin()));
+create policy apagar on colecao.tpl_usuario for delete to authenticated using ((select auth.uid()) = user_id);
+grant select, insert, update, delete on colecao.tpl_usuario to authenticated;
+
+create table if not exists colecao.sugestoes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  email text, texto text not null, lida boolean default false,
+  created_at timestamptz default now()
+);
+alter table colecao.sugestoes enable row level security;
+drop policy if exists dono on colecao.sugestoes;
+create policy dono on colecao.sugestoes for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert on colecao.sugestoes to authenticated;
+
+create or replace function colecao.admin_sugestoes() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'email', s.email, 'texto', s.texto, 'lida', s.lida, 'created_at', s.created_at) order by s.created_at desc) from colecao.sugestoes s), '[]'::jsonb);
+end $f$;
+create or replace function colecao.admin_marcar_sugestao(p_id uuid, p_lida boolean) returns void
+language plpgsql security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  update colecao.sugestoes set lida = p_lida where id = p_id;
+end $f$;
+
+create or replace function colecao.excluir_minha_conta() returns text
+language plpgsql security definer set search_path = '' as $f$
+declare u uuid := auth.uid(); em text; app text;
+begin
+  if u is null then raise exception 'sem login' using errcode = '42501'; end if;
+  select email, raw_user_meta_data->>'app' into em, app from auth.users where id = u;
+  delete from colecao.ceg_itens where user_id = u; delete from colecao.cegs where user_id = u; delete from colecao.comunidades where user_id = u;
+  delete from colecao.cards where user_id = u; delete from colecao.binders where user_id = u; delete from colecao.listas where user_id = u;
+  delete from colecao.pastas where user_id = u; delete from colecao.tpl_usuario where user_id = u; delete from colecao.sugestoes where user_id = u;
+  delete from colecao.perfis where id = u;
+  -- só apaga o login de contas criadas pelo my collection (nunca contas da Dazed nem de administradoras)
+  if coalesce(app, '') <> 'my-collection' or exists (select 1 from colecao.admins a where lower(a.email) = lower(em)) then return 'dados'; end if;
+  delete from auth.users where id = u;
+  return 'conta';
+end $f$;
+
+create or replace function colecao.vitrine_publica(p_slug text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+declare pid uuid; st jsonb;
+begin
+  select id, settings into pid, st from colecao.perfis where lower(settings->>'vitrineSlug') = lower(p_slug) and coalesce((settings->>'vitrinePublica')::boolean, false) limit 1;
+  if pid is null then return null; end if;
+  return jsonb_build_object(
+    'nome', st->>'nome', 'arroba', st->>'arroba', 'accent', st->>'accent', 'tema', st->>'tema',
+    'wts', coalesce((select jsonb_agg(jsonb_build_object('membro', c.membro, 'album', c.album, 'versao', c.versao, 'pob', c.pob, 'img', c.img, 'venda', c.venda) order by c.created_at desc) from colecao.cards c where c.user_id = pid and c.estado <> 'quero' and c.venda is not null), '[]'::jsonb),
+    'wtt', coalesce((select jsonb_agg(jsonb_build_object('membro', c.membro, 'album', c.album, 'versao', c.versao, 'pob', c.pob, 'img', c.img) order by c.created_at desc) from colecao.cards c where c.user_id = pid and c.estado <> 'quero' and c.troca), '[]'::jsonb),
+    'wtb', coalesce((select jsonb_agg(jsonb_build_object('membro', c.membro, 'album', c.album, 'versao', c.versao, 'pob', c.pob, 'img', c.img) order by c.created_at desc) from colecao.cards c where c.user_id = pid and (c.estado = 'quero' or (c.estado = 'vitrine' and 'wtb' = any(c.tags)))), '[]'::jsonb)
+  );
+end $f$;
+
+create or replace function colecao.admin_resumo() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+declare r jsonb;
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  with us as (
+    select u.id, u.email, u.created_at, u.last_sign_in_at, (u.email_confirmed_at is not null) as confirmado
+    from auth.users u
+    where u.raw_user_meta_data->>'app' = 'my-collection' or exists (select 1 from colecao.perfis p where p.id = u.id)
+  ), l as (
+    select us.*,
+      (select count(*) from colecao.cards c where c.user_id = us.id) as pcs,
+      (select count(*) from colecao.binders b where b.user_id = us.id) as binders,
+      (select count(*) from colecao.cegs g where g.user_id = us.id) as cegs,
+      (select count(*) from storage.objects o where o.bucket_id = 'colecao-pcs' and (storage.foldername(o.name))[1] = us.id::text) as fotos,
+      (select round(coalesce(sum((o.metadata->>'size')::bigint), 0) / 1048576.0, 1) from storage.objects o where o.bucket_id = 'colecao-pcs' and (storage.foldername(o.name))[1] = us.id::text) as mb
+    from us
+  )
+  select jsonb_build_object(
+    'total', (select count(*) from l), 'confirmados', (select count(*) from l where confirmado),
+    'ult7', (select count(*) from l where created_at > now() - interval '7 days'),
+    'ult30', (select count(*) from l where created_at > now() - interval '30 days'),
+    'ativos7', (select count(*) from l where last_sign_in_at > now() - interval '7 days'),
+    'pcs', (select coalesce(sum(pcs), 0) from l), 'binders', (select coalesce(sum(binders), 0) from l), 'cegs', (select coalesce(sum(cegs), 0) from l),
+    'fotos', (select coalesce(sum(fotos), 0) from l), 'mb', (select coalesce(sum(mb), 0) from l),
+    'sugestoes', (select count(*) from colecao.sugestoes where not lida),
+    'usuarios', coalesce((select jsonb_agg(to_jsonb(l) - 'id' order by l.created_at desc) from l), '[]'::jsonb)
+  ) into r;
+  return r;
+end $f$;
+
+revoke all on function colecao.admin_sugestoes() from public, anon;
+revoke all on function colecao.admin_marcar_sugestao(uuid, boolean) from public, anon;
+revoke all on function colecao.excluir_minha_conta() from public, anon;
+grant execute on function colecao.admin_sugestoes() to authenticated;
+grant execute on function colecao.admin_marcar_sugestao(uuid, boolean) to authenticated;
+grant execute on function colecao.excluir_minha_conta() to authenticated;
+revoke all on all tables in schema colecao from anon;
+grant usage on schema colecao to anon;
+revoke all on function colecao.vitrine_publica(text) from public;
+grant execute on function colecao.vitrine_publica(text) to anon, authenticated;
+commit;
+select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'colecao') as funcoes,
+       (select count(*) from pg_policies where schemaname = 'colecao') as regras;

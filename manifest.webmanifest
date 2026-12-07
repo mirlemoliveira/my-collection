@@ -1,0 +1,16 @@
+{
+  "name": "my collection",
+  "short_name": "my collection",
+  "description": "Sua coleção de photocards, binders, wishlist e CEGs num lugar só.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3fd",
+  "theme_color": "#8b5cf6",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
