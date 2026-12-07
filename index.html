@@ -509,7 +509,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207233655';
+const BUILD = '20261207233907';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2241,12 +2241,16 @@ function wlFundoHtml(f) {
 // layout em proporção A4 (sempre a mesma altura, as vagas se ajustam)
 const WLW = 1240, WLH = 1754, WLTOP = 185, WLBOT = 85;
 // vagas = vagas por página (até 50); pags = quantas páginas
-const wlPP = b => Math.max(1, Math.min(50, b.vagas || 1));
-const wlPags = b => Math.max(1, b.pags || Math.ceil((b.vagas || 1) / 50));
+// tamanhos que preenchem a folha A4 certinho (colunas × linhas)
+const WL_GRADES = [[4, '2 × 2'], [6, '3 × 2'], [9, '3 × 3'], [12, '4 × 3'], [16, '4 × 4'], [20, '5 × 4'], [24, '6 × 4']];
+const WL_COLS = { 4: 2, 6: 3, 9: 3, 12: 4, 16: 4, 20: 5, 24: 6 };
+function wlNorm(b) { if (WL_COLS[b.vagas]) return; const tot = Math.max(1, (b.vagas || 1) * (b.pags || Math.ceil((b.vagas || 1) / 50))); b.vagas = tot <= 24 ? WL_GRADES.find(([v]) => v >= tot)[0] : 24; b.pags = Math.max(1, Math.ceil(tot / b.vagas)); }
+const wlPP = b => { wlNorm(b); return b.vagas; };
+const wlPags = b => { wlNorm(b); return Math.max(1, b.pags || 1); };
 const wlTot = b => wlPP(b) * wlPags(b);
 function wlLayout(b) {
   const n = Math.max(1, wlPP(b)), k = b.txt || 1, areaW = WLW - 70, areaH = WLH - WLTOP - WLBOT; let best = null;
-  for (const cols of (b.cols ? [b.cols] : [1, 2, 3, 4, 5, 6, 7, 8])) {
+  for (const cols of (b.cols ? [b.cols] : [WL_COLS[n] || 4])) {
     const rows = Math.ceil(n / cols), gap = 4 + (b.gap ?? .5) * 30; let cw = (areaW - gap * (cols - 1)) / cols, fs = 0, eraH = 0, capH = 0;
     for (let it = 0; it < 3; it++) { fs = Math.max(17, Math.min(32, cw / 6)) * k; eraH = b.mEra !== false ? fs * .95 + 8 : 0; capH = (b.nomes ? fs + 6 : 0) + (b.mPob !== false ? fs * .95 + 8 : 0); cw = Math.min((areaW - gap * (cols - 1)) / cols, ((areaH - gap * (rows - 1)) / rows - eraH - capH) * 55 / 85); }
     if (!best || cw > best.cw) best = { cols, rows, cw, ch: cw * 85 / 55, gap, fs, eraH, capH };
@@ -2266,8 +2270,7 @@ function viewMontarWl() {
   return `<div class="btabs">${wlBoards().map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-wlb="${x.id}">${esc(x.nome || 'wishlist')}</button>`).join('')}<button class="btn sm soft" data-act="wl-novo">${ic('plus', 16)} Nova</button></div>
     ${!state.wlEdit ? `<div class="row wlbar"><button class="btn soft" data-act="wl-editar">${ic('pen', 16)} Editar wishlist</button><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button></div>` : `<div class="card wlopts">
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
-      <label>Vagas por página (até 50)<input type="text" inputmode="numeric" id="wl-vagas" value="${wlPP(b)}" autocomplete="off"></label>
-      ${wlPP(b) > 20 ? `<p class="full note" style="margin:0">Com ${wlPP(b)} vagas numa página, as fotos e os nomes ficam pequenos. Para ficar bem visível, use até 20 vagas por página e toque em “Adicionar página”.</p>` : ''}
+      <label>Vagas por página<select id="wl-vagas">${WL_GRADES.map(([n, g]) => `<option value="${n}" ${wlPP(b) === n ? 'selected' : ''}>${n} vagas (${g})</option>`).join('')}</select></label>
       <div class="full row"><small class="muted">Páginas: <b>${wlPags(b)}</b></small><button type="button" class="btn soft sm" data-act="wl-pag-mais">${ic('plus', 15)} Adicionar página</button>${wlPags(b) > 1 ? `<button type="button" class="btn ghost sm" data-act="wl-pag-menos">${ic('trash', 15)} Tirar a última página</button>` : ''}</div>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="full"><small class="muted">Textos de cada vaga</small><div class="seg"><label class="pg"><input type="checkbox" id="wl-mera" ${b.mEra !== false ? 'checked' : ''}> Era em cima</label><label class="pg"><input type="checkbox" id="wl-mpob" ${b.mPob !== false ? 'checked' : ''}> Photocard embaixo</label><label class="pg"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Nome do membro</label></div></div>
@@ -3339,7 +3342,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'wl-vagas') { const b = wlBoard(); const ant = wlPP(b), nv = Math.max(1, Math.min(50, parseInt(t.value) || 1)); if (parseInt(t.value) > 50) toast('O limite é 50 vagas por página. Use “Adicionar página” para ter mais.'); const nov = {}, nt = {}, ntx = {}; for (const k in b.slots || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nov[pg * nv + j] = b.slots[k]; } for (const k in b.tenho || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nt[pg * nv + j] = b.tenho[k]; } for (const k in b.textos || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) ntx[pg * nv + j] = b.textos[k]; } b.slots = nov; b.tenho = nt; b.textos = ntx; b.pags = wlPags(b); b.vagas = nv; wlSalva(); render(); return; }
+  if (t.id === 'wl-vagas') { const b = wlBoard(); const ant = wlPP(b), nv = WL_COLS[parseInt(t.value)] ? parseInt(t.value) : 12; const nov = {}, nt = {}, ntx = {}; for (const k in b.slots || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nov[pg * nv + j] = b.slots[k]; } for (const k in b.tenho || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nt[pg * nv + j] = b.tenho[k]; } for (const k in b.textos || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) ntx[pg * nv + j] = b.textos[k]; } b.slots = nov; b.tenho = nt; b.textos = ntx; b.pags = wlPags(b); b.vagas = nv; wlSalva(); render(); return; }
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
   else if (t.id === 'pm') { state.pm = t.value; fillPanel(); }
   else if (t.id === 'phide') { state.hide = t.checked; fillPanel(); }
