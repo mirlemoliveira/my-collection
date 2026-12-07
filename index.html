@@ -90,7 +90,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 }
 </style>
 <aside class="side" id="side">
-  <div class="logo"><b id="logo">my collection</b><small id="logosub">seu espaço de colecionador</small></div>
+  <div class="logo"><b id="logo">my collection</b><small id="logosub">seu cantinho de collector</small></div>
   <div class="me" id="me"></div>
   <nav class="navl" id="nav"></nav>
   <div class="theme" id="themebox"></div>
@@ -389,6 +389,7 @@ input[type=color]{padding:3px;height:42px}
 .cand .okdot{position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:2px solid #fff}
 .more{flex:none;width:72px;aspect-ratio:2/3;border-radius:8px;border:1px dashed var(--line);background:none;font-size:12px;color:var(--muted)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+.top h1 .hi{color:var(--accent);vertical-align:-3px}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -616,7 +617,7 @@ function applySettings() {
   const nome = s.titulo || 'my collection';
   $('#logo').innerHTML = `${esc(nome)} ${ic('heart', 22)}`;
   $('#mlogo').textContent = nome;
-  $('#logosub').textContent = s.subtitulo || 'seu espaço de colecionador';
+  $('#logosub').textContent = s.subtitulo || 'seu cantinho de collector';
   document.title = nome;
 }
 const avatarHtml = () => state.settings.avatar ? `<img src="${esc(state.settings.avatar)}" alt="">` : esc((state.settings.nome || 'Eu').trim().slice(0, 1).toUpperCase());
@@ -666,7 +667,7 @@ const navList = () => store === Cloud && Cloud.admin ? [...NAV, ['admin', 'chart
 function renderSide() {
   const s = state.settings, active = state.view === 'ceg' ? 'cegs' : state.view;
   $('#me').innerHTML = `<button class="avatar" data-go="config" aria-label="Trocar foto">${avatarHtml()}</button>
-    <b>${esc(s.nome || 'Colecionador(a)')}</b>
+    <b>${esc(s.nome || 'Collector')}</b>
     <span class="at">${s.arroba ? '@' + esc(s.arroba.replace(/^@/, '')) : store === Cloud ? esc(Cloud.user.email) : 'neste navegador'}</span>
     <button class="btn soft sm full" data-go="config">Editar perfil ${ic('right', 16)}</button>`;
   $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
@@ -705,7 +706,7 @@ function viewInicio() {
   const andamento = state.cegs.filter(c => c.status !== 'finalizada').length;
   const quero = state.cards.filter(c => c.estado === 'quero').length;
   const recent = [...state.cards].reverse().slice(0, 8);
-  return top(`Olá, ${esc(s.nome || 'colecionador(a)')}`, 'Seu resumo de hoje: o que pagar, o que está chegando e o que entrou na coleção.',
+  return top(`<h1>Olá, ${esc(s.nome || 'collector')} <span class="hi">${ic('heart', 26)}</span></h1>`, 'Que bom te ver por aqui! Olha só o que está chegando, o que falta pagar e as novidades da sua coleção.',
     `<button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button>`) +
     `<div class="stats">
       ${stat('album', '', 'PCs na coleção', state.cards.filter(c => c.estado !== 'quero').length, `${state.binders.length} binder${state.binders.length === 1 ? '' : 's'}`)}
@@ -1347,7 +1348,7 @@ function viewConfig() {
     </section>
     <section class="box card"><h3>Nome do site</h3>
       <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
-      <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu espaço de colecionador')}"></label>
+      <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
     </section>
     <section class="box card"><h3>Backup</h3>
       <p class="muted sm">${state.cards.length} PCs, ${state.binders.length} binders, ${state.cegs.length} CEGs e ${state.ceg_itens.length} itens de CEG.</p>
