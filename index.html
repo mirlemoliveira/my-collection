@@ -456,11 +456,11 @@ input[type=color]{padding:3px;height:42px}
 .nttabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.nttabs button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.nttabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.nttabs small{opacity:.7}
 .ntnome{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .wlopts{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px;margin-bottom:14px}.wlopts label{display:flex;flex-direction:column;gap:4px;font-size:13px}.wlopts .full{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}.wlopts .full.row{flex-direction:row;flex-wrap:wrap;align-items:center}
-.wlboard{display:block;padding:22px;width:auto;max-width:640px}.wltit{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:800;font-size:28px;margin:4px 0 16px;text-shadow:0 1px 3px rgba(0,0,0,.2)}
+.wlboard{display:block;padding:22px;width:auto;max-width:640px}.wltit{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--wct,#fff);font-weight:800;font-size:28px;margin:4px 0 16px;text-shadow:0 1px 3px rgba(0,0,0,.2)}
 .wlgrid{display:grid;gap:12px}.wlslot{position:relative;aspect-ratio:55/85;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(30,20,50,.15);overflow:hidden;display:grid;place-items:center;cursor:pointer}
 .wlslot img{width:100%;height:100%;object-fit:cover}.wlslot .vz{display:flex;flex-direction:column;align-items:center;color:var(--bc);opacity:.8}.wlslot .vz small{color:#b4abc7;font-weight:700}.wlslot.pick{outline:3px solid var(--accent);outline-offset:2px}
 .wlslot .wln{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:11px;padding:10px 4px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wlcell{display:flex;flex-direction:column;gap:4px}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(11px * var(--wt,1));padding:3px 4px;color:#3b2a4d;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
+.wlcell{display:flex;flex-direction:column;gap:4px}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(11px * var(--wt,1));padding:3px 4px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
@@ -490,7 +490,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207230333';
+const BUILD = '20261207230525';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2216,6 +2216,9 @@ function viewMontarWl() {
       <label>Vagas (digite o número)<input type="text" inputmode="numeric" id="wl-vagas" value="${b.vagas}" autocomplete="off"></label>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="full"><small class="muted">Textos de cada vaga</small><div class="seg"><label class="pg"><input type="checkbox" id="wl-mera" ${b.mEra !== false ? 'checked' : ''}> Era em cima</label><label class="pg"><input type="checkbox" id="wl-mpob" ${b.mPob !== false ? 'checked' : ''}> POB embaixo</label><label class="pg"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Nome do membro</label></div></div>
+      <label>Fonte<select id="wl-fonte"><option value="">A mesma do site</option>${FONTES.map(([id, fam, desc]) => `<option value="${id}" ${b.fonte === id ? 'selected' : ''}>${fam} · ${desc}</option>`).join('')}</select></label>
+      <div class="full"><small class="muted">Cor do título</small><div class="bcores">${['#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a', '#7f1d1d'].map(c => `<button type="button" data-wlct="corTit" data-c="${c}" class="${b.corTit === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corTit" value="${b.corTit || '#ffffff'}"></label></div></div>
+      <div class="full"><small class="muted">Cor dos textos (era, POB e nomes)</small><div class="bcores">${['#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a', '#7f1d1d'].map(c => `<button type="button" data-wlct="corTxt" data-c="${c}" class="${b.corTxt === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corTxt" value="${b.corTxt || '#3b2a4d'}"></label></div></div>
       <label>Tamanho dos textos<input type="range" id="wl-txt" min="0.6" max="1.5" step="0.05" value="${b.txt || 1}"></label>
       <label>Tamanho das vagas<input type="range" id="wl-gap" min="0" max="1" step="0.05" value="${b.gap ?? .5}"></label>
       <div class="full"><small class="muted">Foto de fundo</small><div class="row"><button type="button" class="btn soft sm" data-act="wl-fundo">${ic('image', 15)} ${b.fundo?.url ? 'Trocar foto' : 'Escolher foto'}</button>${b.fundo?.url ? `<button type="button" class="btn ghost sm" data-act="wl-semfundo">Tirar foto</button>` : ''}</div>
@@ -2227,7 +2230,7 @@ function viewMontarWl() {
       <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button></div>
     </div>
     <div class="bwrap">
-      <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fundo?.url ? `background-image:linear-gradient(rgba(255,255,255,${b.fundo.veil ?? .3}),rgba(255,255,255,${b.fundo.veil ?? .3})),url('${esc(b.fundo.url)}');background-size:cover;background-position:center` : ''}">
+      <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}${b.fundo?.url ? `background-image:linear-gradient(rgba(255,255,255,${b.fundo.veil ?? .3}),rgba(255,255,255,${b.fundo.veil ?? .3})),url('${esc(b.fundo.url)}');background-size:cover;background-position:center` : ''}">
         <div class="wltit">${(b.enfeites || []).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.enfeites || []).slice(2, 4).concat((b.enfeites || []).slice(0, 1)).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}</div>
         <div class="wlgrid" style="grid-template-columns:repeat(${wlCols(b)},1fr);gap:${6 + (b.gap ?? .5) * 24}px">${Array.from({ length: b.vagas }, (_, i) => { const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
           return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''}" data-wlslot="${i}">${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="POB" aria-label="POB da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>
@@ -2239,19 +2242,21 @@ function viewMontarWl() {
     </div>`;
 }
 async function wlCanvas(b) {
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', font = getComputedStyle(document.body).fontFamily, s = state.settings;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', s = state.settings;
+  if (b.fonte) { carregaFonte(fonteOf(b.fonte)[1]); try { await document.fonts.load(`700 30px "${fonteOf(b.fonte)[1]}"`); } catch { } }
+  const font = b.fonte ? `"${fonteOf(b.fonte)[1]}", sans-serif` : getComputedStyle(document.body).fontFamily;
   const k = b.txt || 1, cols = wlCols(b), rows = Math.ceil(b.vagas / cols), W = 1080, pad = 70, gap = 10 + (b.gap ?? .5) * 40, cw = (W - pad * 2 - gap * (cols - 1)) / cols, ch = cw * 85 / 55, fs = Math.max(14, Math.min(30, cw / 7)) * k, eraH = b.mEra !== false ? fs + 12 : 0, capH = (b.nomes ? fs + 10 : 0) + (b.mPob !== false ? fs + 10 : 0);
   const H = Math.round(250 + rows * (eraH + ch + capH) + (rows - 1) * gap + 130);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.fillStyle = b.cor; x.fillRect(0, 0, W, H); estampa(x, b.estilo || 'lisa', 0, 0, W, H, b.cor);
   if (b.fundo?.url) { const im = await loadImgCORS(b.fundo.url); if (im) { desenhaFundo(x, { img: im, modo: b.fundo.modo, zoom: b.fundo.zoom, blur: b.fundo.blur }, W, H); x.fillStyle = `rgba(255,255,255,${b.fundo.veil ?? .3})`; x.fillRect(0, 0, W, H); } }
-  const ink = claro(b.cor) ? '#3b2a4d' : '#ffffff';
+  const ink = b.corTxt || (claro(b.cor) ? '#3b2a4d' : '#ffffff'), tink = b.corTit || (claro(b.cor) ? '#3b2a4d' : '#ffffff');
   // enfeites espalhados
   let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; const enf = b.enfeites || [];
   x.fillStyle = claro(b.cor) ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.35)';
   for (let k = 0; enf.length && k < 46; k++) { const t = enf[k % enf.length], px = rnd() * W, py = rnd() * H, sz = 12 + rnd() * 20; if (t === 'coracoes') heart(x, px, py, sz); else if (t === 'estrelas') star(x, px, py, sz * .5); else if (t === 'brilhos') { star(x, px, py, sz * .35); } else if (t === 'lacos') { x.beginPath(); x.ellipse(px - sz * .4, py, sz * .4, sz * .25, -.4, 0, 7); x.ellipse(px + sz * .4, py, sz * .4, sz * .25, .4, 0, 7); x.fill(); } else if (t === 'nuvens') { x.beginPath(); x.arc(px, py, sz * .4, 0, 7); x.arc(px + sz * .45, py - sz * .15, sz * .45, 0, 7); x.arc(px + sz * .9, py, sz * .35, 0, 7); x.fill(); } else if (t === 'flores') { for (let a = 0; a < 5; a++) { x.beginPath(); x.arc(px + Math.cos(a * 1.26) * sz * .3, py + Math.sin(a * 1.26) * sz * .3, sz * .22, 0, 7); x.fill(); } } }
   // título
-  x.textAlign = 'center'; x.fillStyle = ink; x.font = `800 72px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 150);
+  x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 72px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 150);
   const tw = x.measureText(tit).width; x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 98, 36); heart(x, W / 2 + tw / 2 + 50, 98, 36);
   const falhou = [];
   for (let i = 0; i < b.vagas; i++) {
@@ -3199,6 +3204,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'wl-fonte') { wlBoard().fonte = t.value; if (t.value) carregaFonte(fonteOf(t.value)[1]); wlSalva(); render(); return; }
   if (t.id === 'wl-vagas') { const b = wlBoard(); b.vagas = Math.max(1, Math.min(60, parseInt(t.value) || 1)); for (const k in b.slots || {}) if (+k >= b.vagas) delete b.slots[k]; wlSalva(); render(); return; }
   if (t.id === 'estado') { state.estado = t.value; fillGrid(); }
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
@@ -3209,6 +3215,7 @@ document.addEventListener('change', async e => {
   else if (t.dataset?.vrep) { const id = t.dataset.vrep, v = parseFloat(String(t.value).replace(',', '.')), val = isNaN(v) ? 0 : r2(v); const o = id.startsWith('i:') ? state.ceg_itens.find(y => y.id === id.slice(2)) : state.cards.find(y => y.id === id); o.repasse = val; clearTimeout(t._t); t._t = setTimeout(() => save(id.startsWith('i:') ? 'ceg_itens' : 'cards', o), 500); }
   else if (t.dataset?.vrepceg) { const c = state.cards.find(y => y.id === t.dataset.vrepceg); c.repasse_ceg = t.value.trim(); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseFloat(String(t.value).replace(',', '.')); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
+  else if (t.dataset?.wlctl) { wlBoard()[t.dataset.wlctl] = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.setProperty(t.dataset.wlctl === 'corTit' ? '--wct' : '--wcx', t.value); }
   else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
   else if (t.id === 'wl-txt') { wlBoard().txt = +t.value; $('.wlboard')?.style.setProperty('--wt', t.value); wlSalva(); }
   else if (t.id === 'wl-gap') { wlBoard().gap = +t.value; const g = $('.wlgrid'); if (g) g.style.gap = (6 + t.value * 24) + 'px'; wlSalva(); }
@@ -3307,6 +3314,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-wltab]'))) { state.wlTab = x.dataset.wltab; return render(); }
   if ((x = A('[data-wlb]'))) { state.wlBoard = x.dataset.wlb; state.wlPick = null; return render(); }
   if ((x = A('[data-wltira]'))) { const b = wlBoard(); delete b.slots[x.dataset.wltira]; wlSalva(); return render(); }
+  if ((x = A('[data-wlct]'))) { wlBoard()[x.dataset.wlct] = x.dataset.c; wlSalva(); return render(); }
   if ((x = A('[data-wlfm]'))) { wlBoard().fundo.modo = x.dataset.wlfm; wlSalva(); return render(); }
   if ((x = A('[data-wlcor]'))) { wlBoard().cor = x.dataset.wlcor; wlSalva(); return render(); }
   if ((x = A('[data-wlest]'))) { wlBoard().estilo = x.dataset.wlest; wlSalva(); return render(); }
