@@ -432,6 +432,7 @@ input[type=color]{padding:3px;height:42px}
 .pocket .x.ed{left:4px;right:auto}
 .gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .vermais{margin-top:8px}
+.ftam{display:flex;align-items:center;gap:10px}.ftam .iconbtn{width:44px;font-weight:800}.ftam b{min-width:52px;text-align:center}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -460,7 +461,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207221628';
+const BUILD = '20261207221835';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -661,7 +662,7 @@ async function boot() {
     $('#main').innerHTML = `<div class="empty"><h2>Não consegui carregar</h2><p>${esc(e.message || e)}</p><button class="btn" data-act="reload">Tentar de novo</button></div>`;
   }
 }
-async function save(t, o) { if (t === 'cards' && o.estado !== 'quero' && o.pasta_id === undefined) o.pasta_id = pastaAuto(o.membro); const i = state[t].findIndex(x => x.id === o.id); if (i >= 0) state[t][i] = o; else state[t].push(o); await store.save(t, o); }
+async function save(t, o) { if (t === 'cards' && ehMeu(o) && o.pasta_id === undefined) o.pasta_id = pastaAuto(o.membro); const i = state[t].findIndex(x => x.id === o.id); if (i >= 0) state[t][i] = o; else state[t].push(o); await store.save(t, o); }
 async function removeRow(t, id) { state[t] = state[t].filter(x => x.id !== id); await store.remove(t, id); }
 async function setImg(o, blob, field = 'img', pathField = 'img_path') {
   const old = o[pathField]; const r = await store.putFile(blob, 'jpg');
@@ -734,7 +735,7 @@ function applySettings() {
   const nome = s.titulo || 'my collection';
   const lg = LOGOS.find(l => l[0] === (s.logoIcone || 'heart')) || LOGOS[0];
   $('#logo').innerHTML = `${esc(nome)} ${lg[0] === 'nenhum' ? '' : ic(lg[0], 22)}`;
-  const z = { P: .9, M: 1, G: 1.1, GG: 1.1 }[s.fonteTam || 'M'] || 1; $('#main').style.zoom = z; $('#side').style.zoom = z; $('#modal').style.zoom = z;
+  const z = s.fonteZoom || ({ P: .9, M: 1, G: 1.1, GG: 1.1 }[s.fonteTam || 'M'] || 1); $('#main').style.zoom = z; $('#side').style.zoom = z; $('#modal').style.zoom = z;
   $('#mlogo').textContent = nome;
   $('#logosub').textContent = s.subtitulo || 'seu cantinho de collector';
   document.title = nome;
@@ -849,7 +850,7 @@ function viewInicio() {
   return top(`<h1>Olá, ${esc(s.nome || 'collector')} <span class="hi">${ic('heart', 26)}</span></h1>`, 'Que bom te ver por aqui! Olha só o que está chegando, o que falta pagar e as novidades da sua coleção.',
     `<button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button>`) +
     `<div class="stats">
-      ${stat('album', '', 'PCs na coleção', state.cards.filter(c => c.estado !== 'quero').length, `${state.binders.length} binder${state.binders.length === 1 ? '' : 's'}`, undefined, undefined, 'colecao')}
+      ${stat('album', '', 'PCs na coleção', state.cards.filter(c => ehMeu(c)).length, `${state.binders.length} binder${state.binders.length === 1 ? '' : 's'}`, undefined, undefined, 'colecao')}
       ${stat('heart', 'bad', 'Wishlist', quero, 'PCs que você quer', undefined, undefined, 'wishlist')}
       ${stat('bag', 'info', 'CEGs em andamento', andamento, `${state.cegs.length} no total`, undefined, undefined, 'cegs')}
       ${stat('alert', 'warn', 'Falta pagar', fm(sm.pend), `${pend_.length} ite${pend_.length === 1 ? 'm' : 'ns'} pendente${pend_.length === 1 ? '' : 's'}`, pct(sm.pago, sm.total), 'var(--warn)', 'pendentes')}
@@ -880,7 +881,7 @@ function miniItem(i) {
 }
 
 // ===== Coleção =====
-const membros = () => [...new Set(state.cards.map(c => c.membro).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const membros = () => [...new Set(state.cards.filter(c => c.estado !== 'vitrine').map(c => c.membro).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const distinct = (list, k) => [...new Set(list.map(c => c[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const textOf = c => norm([c.membro, c.album, c.versao, c.pob, c.tipo, c.nome, c.obs, c.rastreio, (c.tags || []).join(' ')].join(' '));
 function matches(c, q, membro, estado) {
@@ -932,7 +933,7 @@ async function pastaFromForm(membro) {
 function cPastasHtml() {
   if (state.cdir && !cPasta(state.cdir)) state.cdir = null;
   const dir = state.cdir, trail = []; for (let f = cPasta(dir); f; f = cPasta(f.pai)) trail.unshift(f);
-  const tem = state.cards.filter(c => c.estado !== 'quero');
+  const tem = state.cards.filter(c => ehMeu(c));
   const conta = id => { const ds = cDesc(id); return tem.filter(c => ds.has(c.pasta_id)).length; };
   const thumbs = id => { const ds = cDesc(id), l = tem.filter(c => ds.has(c.pasta_id) && c.img).slice(-4).reverse(); return `<div class="th">${l.map(c => `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(c.img)}" alt="">`).join('') || '<i></i><i></i><i></i>'}</div>`; };
   const filhas = cFilhas(dir);
@@ -955,7 +956,7 @@ function cPastaNome(f) {
     f.nome = nome; f.cor ||= LCORES[state.pastas.length % LCORES.length];
     try {
       await save('pastas', f);
-      if ($('#cp-mover')?.checked) { const m = norm(nome).trim(); for (const c of state.cards) if (c.estado !== 'quero' && !c.pasta_id && norm(c.membro || '').trim() === m) { c.pasta_id = f.id; await save('cards', c); } }
+      if ($('#cp-mover')?.checked) { const m = norm(nome).trim(); for (const c of state.cards) if (ehMeu(c) && !c.pasta_id && norm(c.membro || '').trim() === m) { c.pasta_id = f.id; await save('cards', c); } }
       closeModal(); if (novo) state.cdir = f.id; render(); toast(novo ? 'Pasta criada' : 'Pasta renomeada');
     } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); }
   };
@@ -972,13 +973,13 @@ function fillGrid() {
   $('#estado').value = state.estado; $('#ordem').value = state.ordem;
   const ds = state.cdir && cPasta(state.cdir) ? cDesc(state.cdir) : null;
   if ($('#cpastas')) $('#cpastas').innerHTML = cPastasHtml();
-  const base = state.cards.filter(c => matches(c, state.q, '', state.estado) && (!ds || ds.has(c.pasta_id)));
+  const base = state.cards.filter(c => c.estado !== 'vitrine' && matches(c, state.q, '', state.estado) && (!ds || ds.has(c.pasta_id)));
   const count = m => base.filter(c => c.membro === m).length;
   $('#chips').innerHTML = `<button data-membro="" class="${state.membro ? '' : 'on'}">Todos<small>${base.length}</small></button>` +
     membros().map(m => `<button data-membro="${esc(m)}" class="${state.membro === m ? 'on' : ''}">${esc(m)}<small>${count(m)}</small></button>`).join('');
   const list = sorted(base.filter(c => !state.membro || c.membro === state.membro));
   const placed = placedSet(), nm = membros().length;
-  $('#stats').textContent = `${list.length} de ${state.cards.length} PCs · ${nm} ${nm === 1 ? 'membro' : 'membros'}`;
+  $('#stats').textContent = `${list.length} de ${state.cards.filter(c => c.estado !== 'vitrine').length} PCs · ${nm} ${nm === 1 ? 'membro' : 'membros'}`;
   $('#grid').innerHTML = list.length ? list.map(c => pcTile(c, placed)).join('') : '<p class="muted">Nada encontrado com essa busca.</p>';
 }
 
@@ -1021,7 +1022,7 @@ function openCard(id, preset = {}, presetBlob = null) {
   const others = (c.tags || []).filter(t => !QUICK_TAGS.includes(t)).join(', ');
   const f = (k, label) => `<label>${label}<input id="f-${k}" list="dl-${k}" value="${esc(c[k])}">${dl(k, distinct(state.cards, k))}</label>`;
   const isLink = c.img && !c.img.startsWith('data:') && !c.img_path;
-  showModal(`<h2>${isNew ? (c.estado === 'quero' ? 'Adicionar à wishlist' : c.estado === 'ceg' ? 'Adicionar a uma CEG' : 'Adicionar PC') : 'Editar PC'}</h2>
+  showModal(`<h2>${isNew ? (c.estado === 'quero' ? 'Adicionar à wishlist' : c.estado === 'ceg' ? 'Adicionar a uma CEG' : c.estado === 'vitrine' ? 'Item avulso na vitrine' : 'Adicionar PC') : 'Editar PC'}</h2>
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${c.img ? imgTag(c) : `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`}</button>
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
@@ -1032,7 +1033,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
         ${f('membro', 'Membro')}${f('album', 'Álbum / era')}${f('versao', 'Set / versão')}${f('pob', 'POB / loja')}
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
-        <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option>${isNew ? '<option value="ceg">Em CEG</option>' : ''}</select></label>
+        <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option>${isNew ? '<option value="ceg">Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
@@ -1115,6 +1116,7 @@ const LAYOUT = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3] };
 const curBinder = () => state.binders.find(b => b.id === state.binderId) || state.binders[0];
 const perView = () => matchMedia('(max-width:760px)').matches ? 1 : 2;
 const cardById = id => state.cards.find(c => c.id === id);
+const ehMeu = c => c.estado !== 'quero' && c.estado !== 'vitrine';
 // o que está num bolso: PC da coleção, PC da wishlist (ainda não tenho) ou item de CEG (a caminho)
 function slotObj(v) {
   if (!v) return null;
@@ -1150,7 +1152,7 @@ function viewBinder() {
 function panelCards(b) {
   const inB = new Set(Object.values(b.slots)), f = state.pfil || 'tenho';
   if (f === 'cam') return state.ceg_itens.filter(i => cegOf(i) && pend(i) <= 0 && tot(i) > 0 && i.etapa !== 'recebido' && matches(i, state.pq, state.pm, '') && !(state.hide && inB.has('i:' + i.id))).map(i => ({ id: 'i:' + i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }));
-  return sorted(state.cards.filter(c => (f === 'falta' ? c.estado === 'quero' : c.estado !== 'quero') && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f }));
+  return sorted(state.cards.filter(c => (f === 'falta' ? c.estado === 'quero' : ehMeu(c)) && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f }));
 }
 function fillBinder() {
   const b = curBinder(); if (!b || !$('#spread')) return;
@@ -1383,7 +1385,7 @@ const AVISO_TPL = 'Os PCs dos templates só são encontrados pela POB, loja ou e
 function fillBusca() {
   const el = $('#bres'); if (!el) return;
   if (!norm(state.bq)) { el.innerHTML = '<div class="empty"><p>Digite algo para buscar.</p></div>'; return; }
-  const cs = state.cards.filter(c => matches(c, state.bq, '', '')), its = state.ceg_itens.filter(i => cegOf(i) && matches(i, state.bq, '', ''));
+  const cs = state.cards.filter(c => c.estado !== 'vitrine' && matches(c, state.bq, '', '')), its = state.ceg_itens.filter(i => cegOf(i) && matches(i, state.bq, '', ''));
   const placed = placedSet(); ensureTplMeta(); const hits = FS.metaOk ? tplHits(state.bq) : [];
   el.innerHTML = `<div class="sec"><h2>Na coleção <span class="chip">${cs.length}</span></h2></div>
     ${cs.length ? `<div class="grid">${cs.map(c => pcTile(c, placed)).join('')}</div>` : '<p class="muted">Nenhum PC da coleção encontrado.</p>'}
@@ -1807,7 +1809,7 @@ function viewStats() {
   const porCeg = state.cegs.map(c => [cegLabel(c), sumOf(itensOf(c.id)).total]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const pm = {}; its.forEach(i => { const k = i.membro || 'Sem membro'; pm[k] = (pm[k] || 0) + tot(i); });
   const porMembroG = Object.entries(pm).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  const cm = {}; state.cards.filter(c => c.estado !== 'quero').forEach(c => { const k = c.membro || 'Sem membro'; cm[k] = (cm[k] || 0) + 1; });
+  const cm = {}; state.cards.filter(c => ehMeu(c)).forEach(c => { const k = c.membro || 'Sem membro'; cm[k] = (cm[k] || 0) + 1; });
   const colMembro = Object.entries(cm).sort((a, b) => b[1] - a[1]);
   const media = its.length ? s.total / its.length : 0;
   return top('Estatísticas', 'Quanto você investiu e como está sua coleção.') +
@@ -1815,7 +1817,7 @@ function viewStats() {
       ${stat('wallet', 'ok', 'Total já pago', fm(s.pago), `em ${state.cegs.length} CEG${state.cegs.length === 1 ? '' : 's'}`)}
       ${stat('alert', 'warn', 'Ainda falta pagar', fm(s.pend), `${s.nPend} ite${s.nPend === 1 ? 'm' : 'ns'}`)}
       ${stat('receipt', '', 'Média por PC', fm(media), 'item + frete + taxa')}
-      ${stat('album', 'info', 'PCs na coleção', state.cards.filter(c => c.estado !== 'quero').length, `${colMembro.length} membros`)}
+      ${stat('album', 'info', 'PCs na coleção', state.cards.filter(c => ehMeu(c)).length, `${colMembro.length} membros`)}
     </div>
     <div class="cols2">
       <section class="box card"><h3>Pagamentos por mês</h3>${hbars(porMes, fm)}</section>
@@ -1828,7 +1830,7 @@ function viewStats() {
 // ===== Perfil público =====
 // ===== Minha vitrine: Vendo (WTS), Troco (WTT), Procuro (WTB) =====
 const VABAS = [['wts', 'Vendo', 'WTS'], ['wtt', 'Troco', 'WTT'], ['wtb', 'Procuro', 'WTB']];
-const vItens = aba => aba === 'wts' ? state.cards.filter(c => c.estado !== 'quero' && c.venda != null) : aba === 'wtt' ? state.cards.filter(c => c.estado !== 'quero' && c.troca) : state.cards.filter(c => c.estado === 'quero');
+const vItens = aba => aba === 'wts' ? state.cards.filter(c => c.estado !== 'quero' && c.venda != null) : aba === 'wtt' ? state.cards.filter(c => c.estado !== 'quero' && c.troca) : state.cards.filter(c => c.estado === 'quero' || (c.estado === 'vitrine' && (c.tags || []).includes('wtb')));
 const vSel = aba => { state.vsel ||= {}; if (!state.vsel[aba]) state.vsel[aba] = new Set(aba === 'wtb' ? [] : vItens(aba).map(c => c.id)); return state.vsel[aba]; };
 const pcDesc = c => [c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · ');
 function viewPerfil() {
@@ -1838,13 +1840,13 @@ function viewPerfil() {
   const tile = c => { const on = sel.has(c.id);
     return `<div class="pc vpc ${on ? 'picked' : ''}"><button class="vchk" data-vpick="${c.id}" aria-label="Marcar">${on ? ic('check', 15) : ''}</button>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div>
       ${aba === 'wts' ? `<label class="vpreco">R$<input type="number" inputmode="decimal" min="0" step="0.01" data-vpreco="${c.id}" value="${c.venda ?? ''}"></label>` : ''}
-      <div class="row">${aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
-  return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `${aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + tabs +
+      <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
+  return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + tabs +
     (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn ghost sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? 'Desmarcar todos' : 'Marcar todos'}</button><span class="muted sm">Marcados entram na imagem.</span></div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
-      : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p>${aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}</div>`);
+      : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p><div class="row" style="justify-content:center">${aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button></div><p class="note">Item avulso é um PC que entra só na vitrine, sem ir para a sua coleção${aba === 'wtb' ? ' nem para a wishlist' : ''}.</p></div>`);
 }
 function openVitrineAdd() {
-  const aba = state.vaba || 'wts', ja = new Set(vItens(aba).map(c => c.id)), list = state.cards.filter(c => c.estado !== 'quero');
+  const aba = state.vaba || 'wts', ja = new Set(vItens(aba).map(c => c.id)), list = state.cards.filter(c => ehMeu(c));
   const escolhidos = new Set();
   showModal(`<h2>${aba === 'wts' ? 'O que você quer vender?' : 'O que você quer trocar?'}</h2>
     <label class="search">${ic('search', 18)}<input id="va-q" type="search" placeholder="Buscar…"></label>
@@ -1955,7 +1957,7 @@ function viewConfig() {
     </section>
     <section class="box card"><h3>Fonte</h3>
       <p class="note" style="margin:0 0 6px">Tamanho do texto</p>
-      <div class="seg">${[['P', 'Pequeno'], ['M', 'Normal'], ['G', 'Grande']].map(([k, l]) => `<button type="button" data-ftam="${k}" class="${(s.fonteTam || 'M') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="ftam"><button type="button" class="iconbtn" data-fzoom="-1" aria-label="Diminuir a fonte">A−</button><b>${Math.round((s.fonteZoom || ({ P: .9, M: 1, G: 1.1, GG: 1.1 }[s.fonteTam || 'M'] || 1)) * 100)}%</b><button type="button" class="iconbtn" data-fzoom="1" aria-label="Aumentar a fonte">A+</button>${(s.fonteZoom || 1) !== 1 ? '<button type="button" class="btn ghost sm" data-fzoom="0">Voltar ao normal</button>' : ''}</div>
       <p class="note" style="margin:10px 0 6px">Estilo da letra</p>
       <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
       <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
@@ -2224,7 +2226,7 @@ const hairCode = v => HMAP[String(v || '').toLowerCase().trim()] || '';
 const etok = v => String(v || '').toUpperCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\bGHP?\.?\s*(\d)/g, 'GOLDEN HOUR PART $1').replace(/\bZF\.?\s*(\d)?/g, 'ZERO FEVER PART $1').replace(/\bTW\b/g, 'THE WORLD').replace(/\bIYFE?\b/g, 'IN YOUR FANTASY').replace(/\bPT\b/g, 'PART').replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 function eraMatch(q, era) { const a = etok(q); if (!a.length) return true; const b = etok(era); return a.every(x => b.some(y => y === x || (x.length > 2 && y.startsWith(x)))); }
 const eraNames = () => { const s = new Set(); for (const t of FS.T) for (const e of (t.eraList || [])) if (e) s.add(e); return [...s].sort(); };
-const colCard = k => state.cards.find(c => c.cat === k && c.estado !== 'quero');
+const colCard = k => state.cards.find(c => c.cat === k && ehMeu(c));
 const wishCard = k => state.cards.find(c => c.cat === k && c.estado === 'quero');
 
 function catMsg() { const v = tplsVis(), n = v.reduce((a, t) => a + (t.cards || []).length, 0); return v.length ? `${v.length} template${v.length === 1 ? '' : 's'} · ${n.toLocaleString('pt-BR')} photocards no catálogo` : 'Nenhum template na sua lista. Traga de volta em Templates para usar a busca por foto.'; }
@@ -2832,6 +2834,7 @@ document.addEventListener('click', async e => {
     case 'editar-binder': return openBinder(true);
     case 'baixar-binder': return openBaixarBinder();
     case 'vadd': return openVitrineAdd();
+    case 'vavulso': { const aba = state.vaba || 'wts'; state.vNovo = true; return openCard(null, { estado: 'vitrine', venda: aba === 'wts' ? 0 : null, troca: aba === 'wtt', tags: aba === 'wtb' ? ['wtb'] : [] }); }
     case 'cpasta-nova': return cPastaNome({ id: uid(), nome: '', pai: state.cdir || null, created_at: new Date().toISOString() });
     case 'cpasta-ren': { const f = cPasta(state.cdir); if (f) cPastaNome(f); return; }
     case 'cpasta-del': return cPastaExcluir(A('[data-act]'));
@@ -2880,10 +2883,10 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-vaba]'))) { state.vaba = x.dataset.vaba; return render(); }
   if ((x = A('[data-vpick]'))) { const sel = vSel(state.vaba || 'wts'), id = x.dataset.vpick; sel.has(id) ? sel.delete(id) : sel.add(id); return render(); }
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
-  if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
+  if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if (c.estado === 'vitrine') { if (!armed(x)) return; await deleteCard(c.id); return render(); } if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
   if ((x = A('[data-vfeito]'))) { const c = state.cards.find(y => y.id === x.dataset.vfeito); if (!armed(x, 'Clique de novo: sai da coleção')) return; await deleteCard(c.id); render(); return toast((state.vaba || 'wts') === 'wts' ? 'Vendido! Saiu da coleção' : 'Trocado! Saiu da coleção'); }
   if ((x = A('[data-bgmodo]'))) { state.settings.bgModo = x.dataset.bgmodo; saveSettingsSoon(false); $$('[data-bgmodo]').forEach(y => y.classList.toggle('on', y === x)); return; }
-  if ((x = A('[data-ftam]'))) { state.settings.fonteTam = x.dataset.ftam; saveSettingsSoon(); return render(); }
+  if ((x = A('[data-fzoom]'))) { const d = +x.dataset.fzoom, cur = state.settings.fonteZoom || 1; state.settings.fonteZoom = d === 0 ? 1 : Math.min(1.2, Math.max(.85, Math.round((cur + d * .05) * 100) / 100)); saveSettingsSoon(); return render(); }
   if ((x = A('[data-logo]'))) { state.settings.logoIcone = x.dataset.logo; saveSettingsSoon(); return render(); }
   if ((x = A('[data-fonte]'))) { state.settings.fonte = x.dataset.fonte; saveSettingsSoon(); return render(); }
   if ((x = A('[data-tema]'))) { state.settings.tema = x.dataset.tema; delete state.settings.accent; saveSettingsSoon(); if (state.view === 'config') render(); return; }
