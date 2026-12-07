@@ -518,7 +518,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207235636';
+const BUILD = '20261207235747';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -902,7 +902,11 @@ function render() {
   const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, comunidade: viewComunidade, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, admin: viewAdmin };
   if (state.view === 'ceg' && !state.cegs.some(c => c.id === state.cegId)) state.view = 'cegs';
   if (state.view === 'comunidade' && !state.comunidades.some(m => m.id === state.comId)) state.view = 'cegs';
+  // mesma página: mantém a rolagem onde a pessoa estava
+  const mesma = render.ult === state.view + '|' + (state.sub || '') + '|' + (state.wlTab || ''), sy = scrollY, mainSy = $('#main').scrollTop;
   $('#main').innerHTML = (V[state.view] || viewInicio)();
+  render.ult = state.view + '|' + (state.sub || '') + '|' + (state.wlTab || '');
+  if (mesma) { if (Math.abs(scrollY - sy) > 2) scrollTo({ top: sy, behavior: 'instant' }); if (mainSy) $('#main').scrollTop = mainSy; requestAnimationFrame(() => { if (Math.abs(scrollY - sy) > 2) scrollTo({ top: sy, behavior: 'instant' }); }); }
   if (state.view === 'colecao') state.sub === 'binders' ? fillBinder() : fillGrid();
   if (state.view === 'ceg') fillCeg();
   if (state.view === 'admin') fillAdmin();
