@@ -464,7 +464,8 @@ input[type=color]{padding:3px;height:42px}
 .wlgot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.92);color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .wlslot.got .wlgot{background:var(--accent);color:#fff;bottom:50%;transform:translate(-50%,50%);font-size:12px;padding:6px 14px}
 .wlslot .wln{z-index:1}
-.wlbar{margin-bottom:14px}
+.wlbar{margin-bottom:14px}.wlslot.over{outline:3px dashed var(--accent);outline-offset:2px}
+.wlboard{position:relative;overflow:hidden}.wlboard>*:not(.wlbg){position:relative;z-index:1}.wlbg{position:absolute;inset:0;z-index:0}.wlbg .bgi{position:absolute;inset:0}.wlbg.dupla .bgi{inset:0 50% 0 0}.wlbg.dupla .bgi+.bgi{inset:0 0 0 50%}.wlveil{position:absolute;inset:0;background:#fff}
 .wlcell{display:flex;flex-direction:column;gap:4px}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(11px * var(--wt,1));padding:3px 4px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
@@ -495,7 +496,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207230753';
+const BUILD = '20261207231016';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2206,6 +2207,12 @@ async function importar(file) {
 const ENFEITES = [['coracoes', 'Coraçõezinhos', 'heart'], ['estrelas', 'Estrelinhas', 'estrela'], ['brilhos', 'Brilhos', 'brilho'], ['lacos', 'Laços', 'laco'], ['nuvens', 'Nuvens', 'nuvem'], ['flores', 'Flores', 'flor']];
 const wlBoards = () => state.settings.wlBoards || [];
 const wlBoard = () => wlBoards().find(b => b.id === state.wlBoard) || wlBoards()[0];
+function wlFundoHtml(f) {
+  const modo = f.modo || 'preencher', z = f.zoom || 1, url = String(f.url).replace(/'/g, '%27');
+  const size = modo === 'preencher' ? (z === 1 ? 'cover' : `${z * 100}% auto`) : modo === 'repetir' ? `${25 * z}% auto` : (z === 1 ? 'contain' : `${z * 100}% auto`);
+  const st = `background-image:url('${url}');background-size:${size};background-position:center;background-repeat:${modo === 'repetir' ? 'repeat' : 'no-repeat'}`;
+  return `<div class="wlbg ${modo === 'dupla' ? 'dupla' : ''}" style="${f.blur ? `filter:blur(${f.blur}px);inset:-20px` : ''}">${modo === 'dupla' ? `<div class="bgi" style="${st}"></div><div class="bgi" style="${st}"></div>` : `<div class="bgi" style="${st}"></div>`}<div class="wlveil" style="opacity:${f.veil ?? .3}"></div></div>`;
+}
 const wlTxt = (b, i, c) => ({ era: b.textos?.[i]?.era ?? c?.album ?? '', pob: b.textos?.[i]?.pob ?? c?.pob ?? '' });
 const wlCols = b => b.cols || Math.min(6, Math.max(1, Math.ceil(Math.sqrt(b.vagas * 0.8))));
 function wlSalva() { state.settings.wlBoards = [...wlBoards()]; saveSettingsSoon(false); }
@@ -2235,15 +2242,15 @@ function viewMontarWl() {
       <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button><button class="btn pri sm" data-act="wl-pronto">${ic('check', 15)} Concluir</button></div>
     </div>`}
     <div class="bwrap">
-      <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}${b.fundo?.url ? `background-image:linear-gradient(rgba(255,255,255,${b.fundo.veil ?? .3}),rgba(255,255,255,${b.fundo.veil ?? .3})),url('${esc(b.fundo.url)}');background-size:cover;background-position:center` : ''}">
+      <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
         <div class="wltit">${(b.enfeites || []).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.enfeites || []).slice(2, 4).concat((b.enfeites || []).slice(0, 1)).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}</div>
         <div class="wlgrid" style="grid-template-columns:repeat(${wlCols(b)},1fr);gap:${6 + (b.gap ?? .5) * 24}px">${Array.from({ length: b.vagas }, (_, i) => { const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
-          return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}">${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>
+          return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>
       </div></div>
       <aside class="panel card"><h3>Sua wishlist</h3>
         <label class="search">${ic('search', 18)}<input id="wl-q" type="search" placeholder="Buscar…" value="${esc(state.wlq || '')}"></label>
-        <div class="plist">${quero.filter(c => !q || textOf(c).includes(q)).reverse().map(c => `<button class="pcard ${state.wlPick?.card === c.id ? 'pick' : ''} ${Object.values(b.slots || {}).includes(c.id) ? 'in' : ''}" data-wlcard="${c.id}">${phOf(c)}<small>${esc(c.membro || '')}</small></button>`).join('') || '<p class="note">Sua wishlist está vazia. Adicione PCs primeiro.</p>'}</div>
-        <p class="note">Toque num PC e depois numa vaga (ou o contrário).</p></aside>
+        <div class="plist">${quero.filter(c => !q || textOf(c).includes(q)).reverse().map(c => `<div role="button" tabindex="0" class="pcard ${state.wlPick?.card === c.id ? 'pick' : ''} ${Object.values(b.slots || {}).includes(c.id) ? 'in' : ''}" data-wlcard="${c.id}" draggable="true">${phOf(c)}<small>${esc(c.membro || '')}</small></div>`).join('') || '<p class="note">Sua wishlist está vazia. Adicione PCs primeiro.</p>'}</div>
+        <p class="note">Arraste um PC para uma vaga, ou toque no PC e depois na vaga. Dá para arrastar de uma vaga para outra para trocar de lugar.</p></aside>
     </div>`;
 }
 async function wlCanvas(b) {
@@ -2290,6 +2297,21 @@ async function wlBaixar() {
   $('#wldown').onclick = async () => { const f = await arq(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); toast('Imagem baixada'); };
   $('#wlshare') && ($('#wlshare').onclick = async () => { const f = await arq(); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); } catch { } });
 }
+
+// arrastar na wishlist montada
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest?.('[data-wlcard]'), sl = e.target.closest?.('.wlslot[draggable]');
+  if (c) e.dataTransfer.setData('text/plain', 'wlc:' + c.dataset.wlcard); else if (sl) e.dataTransfer.setData('text/plain', 'wls:' + sl.dataset.wlslot);
+});
+document.addEventListener('dragover', e => { const sl = e.target.closest?.('.wlslot'); if (sl) { e.preventDefault(); sl.classList.add('over'); } });
+document.addEventListener('dragleave', e => e.target.closest?.('.wlslot')?.classList.remove('over'));
+document.addEventListener('drop', e => {
+  const sl = e.target.closest?.('.wlslot'); if (!sl) return; e.preventDefault(); sl.classList.remove('over');
+  const d = e.dataTransfer.getData('text/plain'), b = wlBoard(); if (!b || !d.startsWith('wl')) return; const i = sl.dataset.wlslot; b.slots ||= {}; b.textos ||= {}; b.tenho ||= {};
+  if (d.startsWith('wlc:')) { const id = d.slice(4); for (const k in b.slots) if (b.slots[k] === id) delete b.slots[k]; b.slots[i] = id; delete b.textos[i]; delete b.tenho[i]; }
+  else { const j = d.slice(4); if (j === i) return; for (const o of [b.slots, b.textos, b.tenho]) { const a = o[j], c2 = o[i]; if (c2 !== undefined) o[j] = c2; else delete o[j]; if (a !== undefined) o[i] = a; else delete o[i]; } }
+  state.wlPick = null; wlSalva(); render();
+});
 
 // ===== Boas-vindas =====
 const BV = [
@@ -3225,7 +3247,7 @@ document.addEventListener('change', async e => {
   else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
   else if (t.id === 'wl-txt') { wlBoard().txt = +t.value; $('.wlboard')?.style.setProperty('--wt', t.value); wlSalva(); }
   else if (t.id === 'wl-gap') { wlBoard().gap = +t.value; const g = $('.wlgrid'); if (g) g.style.gap = (6 + t.value * 24) + 'px'; wlSalva(); }
-  else if (t.dataset?.wlfk) { wlBoard().fundo[t.dataset.wlfk] = +t.value; wlSalva(); if (t.dataset.wlfk === 'veil') { clearTimeout(t._t); t._t = setTimeout(render, 200); } }
+  else if (t.dataset?.wlfk) { const f = wlBoard().fundo; f[t.dataset.wlfk] = +t.value; wlSalva(); const old = $('.wlboard .wlbg'); if (old) old.outerHTML = wlFundoHtml(f); }
   else if (t.id === 'wl-nome') { wlBoard().nome = t.value; wlSalva(); const tt = $('.wltit span'); if (tt) tt.textContent = t.value || 'my wishlist'; $$('[data-wlb]').forEach(b2 => { if (b2.dataset.wlb === state.wlBoard) b2.textContent = t.value || 'wishlist'; }); }
   else if (t.id === 'wl-q') { state.wlq = t.value; clearTimeout(t._t); t._t = setTimeout(() => { render(); const q2 = $('#wl-q'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } }, 250); }
   else if (t.id === 's-vpub') { state.settings.vitrinePublica = t.checked; if (t.checked && !state.settings.vitrineSlug) state.settings.vitrineSlug = (slugify(state.settings.arroba || state.settings.nome) || 'vitrine') + '-' + Math.random().toString(36).slice(2, 6); store.saveSettings(state.settings).then(() => { render(); toast(t.checked ? 'Link público ligado' : 'Link público desligado'); }); }
