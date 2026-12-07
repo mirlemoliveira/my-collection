@@ -145,3 +145,20 @@ grant select, insert, update, delete on colecao.listas to authenticated;
 alter table colecao.cards add column if not exists lista_id uuid references colecao.listas on delete set null;
 create index if not exists cards_lista_idx on colecao.cards(lista_id);
 commit;
+
+-- Comunidades (as CEGs ficam dentro delas) e rastreio dos itens
+begin;
+create table if not exists colecao.comunidades (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null, goms jsonb default '[]'::jsonb,
+  created_at timestamptz default now()
+);
+alter table colecao.comunidades enable row level security;
+create policy dono on colecao.comunidades for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert, update, delete on colecao.comunidades to authenticated;
+alter table colecao.cegs add column if not exists comunidade_id uuid references colecao.comunidades on delete set null;
+create index if not exists cegs_comunidade_idx on colecao.cegs(comunidade_id);
+alter table colecao.ceg_itens add column if not exists transportadora text;
+alter table colecao.ceg_itens add column if not exists rastreio text;
+commit;

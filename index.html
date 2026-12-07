@@ -394,6 +394,11 @@ input[type=color]{padding:3px;height:42px}
 .photobtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photobtns .btn{flex:1;justify-content:center}
 .stat.link{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat.link:hover{transform:translateY(-3px)}
 .convite{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:0}
+.gomrow{display:flex;align-items:center;gap:6px;margin-top:6px}.gomrow input{flex:1}.at-pre{color:var(--muted);font-weight:700}
+.rastro{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-top:4px}.rastro b{color:inherit;font-weight:700;letter-spacing:.02em}
+.link{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.cxgrp{margin-top:14px}.cxgrp:first-of-type{margin-top:4px}.cxh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{display:flex;flex-direction:column;gap:6px}@media(max-width:640px){.two{grid-template-columns:1fr}}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -502,15 +507,16 @@ const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
   cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'created_at'],
-  cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'created_at'],
-  ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'created_at'],
+  comunidades: ['id', 'nome', 'goms', 'created_at'],
+  cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
+  ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'transportadora', 'rastreio', 'created_at'],
 };
 const TABLES = Object.keys(KEYS);
 
 // ===== Armazenamento local (IndexedDB) =====
 function openIDB() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('colecao-pc', 3);
+    const r = indexedDB.open('colecao-pc', 4);
     r.onupgradeneeded = () => { for (const s of [...TABLES, 'kv']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
@@ -563,7 +569,7 @@ const Cloud = {
 
 // ===== Estado =====
 const state = {
-  listas: [], cards: [], binders: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
+  listas: [], cards: [], binders: [], comunidades: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
   view: 'inicio', sub: 'pcs', q: '', membro: '', estado: '', ordem: 'recentes',
   binderId: null, page: 0, pq: '', pm: '', hide: false, pick: null,
   cegId: null, ctab: 'todos', cq: '', csort: 'recentes', sel: new Set(), bq: '', bmode: 'foto',
@@ -585,6 +591,7 @@ async function boot() {
     state.cards.forEach(c => { c.tags ||= []; });
     state.binders.forEach(b => { b.slots ||= {}; });
     state.cegs.forEach(c => { c.arquivos ||= []; });
+    state.comunidades.forEach(m => { m.goms ||= []; });
     state.ceg_itens.forEach(i => { i.valores ||= {}; i.pagos ||= {}; i.etapa ||= 'aguardando'; });
     applySettings();
     render();
@@ -633,6 +640,24 @@ const pago = i => r2(LINES.reduce((s, [k]) => s + (i.pagos?.[k] ? +i.valores?.[k
 const pend = i => r2(tot(i) - pago(i));
 const itensOf = id => state.ceg_itens.filter(i => i.ceg_id === id);
 const cegOf = i => state.cegs.find(c => c.id === i.ceg_id);
+const comOf = c => c && state.comunidades.find(m => m.id === c.comunidade_id);
+const cegLabel = c => c ? (comOf(c) ? comOf(c).nome + ' · ' : '') + c.nome : '';
+const cegsDaCom = id => state.cegs.filter(c => c.comunidade_id === id);
+const itensDaCom = id => { const ids = new Set(cegsDaCom(id).map(c => c.id)); return state.ceg_itens.filter(i => ids.has(i.ceg_id)); };
+const gomsTxt = m => (m?.goms || []).filter(Boolean).map(g => '@' + g.replace(/^@/, '')).join(' · ');
+// Rastreio
+const ehCorreios = v => /^[A-Z]{2}\d{9}[A-Z]{2}$/i.test((v || '').replace(/\s/g, ''));
+const TRANSP = [['', '—'], ['correios', 'Correios'], ['jadlog', 'Jadlog'], ['outra', 'Outra']];
+const transpNome = k => (TRANSP.find(t => t[0] === k) || [, ''])[1];
+const RASTREIO_URL = { correios: 'https://rastreamento.correios.com.br/app/index.php', jadlog: 'https://www.jadlog.com.br/tracking' };
+async function rastrear(i) {
+  const cod = (i.rastreio || '').trim(); if (!cod) return;
+  try { await navigator.clipboard.writeText(cod); } catch { }
+  const url = RASTREIO_URL[i.transportadora];
+  if (url) { window.open(url, '_blank', 'noopener'); toast(`Código ${cod} copiado: é só colar no site da ${transpNome(i.transportadora)}`, 5000); }
+  else toast(`Código ${cod} copiado`);
+}
+const rastreioHtml = i => i.rastreio ? `<span class="rastro">${ic('truck', 14)} ${esc(transpNome(i.transportadora) || 'Rastreio')}: <b>${esc(i.rastreio)}</b> <button class="link" data-rastrear="${i.id}">Rastrear</button></span>` : '';
 function sumOf(list) {
   const total = r2(list.reduce((s, i) => s + tot(i), 0)), pg = r2(list.reduce((s, i) => s + pago(i), 0));
   const nPend = list.filter(i => pend(i) > 0).length;
@@ -640,6 +665,7 @@ function sumOf(list) {
 }
 const pendItems = () => state.ceg_itens.filter(i => pend(i) > 0 && cegOf(i)).sort((a, b) => (cegOf(a).prazo || '9999').localeCompare(cegOf(b).prazo || '9999'));
 function statusOf(i) {
+  if (tot(i) <= 0 && (!i.etapa || i.etapa === 'aguardando')) return { k: 'novo', cls: 'gray', ico: 'pen', label: 'Sem valor', l1: 'Coloque o valor do item', l2: null };
   if (pend(i) > 0) return { k: 'pend', cls: 'warn', ico: 'star', label: 'Pendente', l1: 'Aguardando pagamento', l2: cegOf(i)?.prazo ? [ 'cal', 'Prazo: ' + fd(cegOf(i).prazo) ] : null };
   if (i.etapa === 'recebido') return { k: 'rec', cls: 'ok', ico: 'okc', label: 'Recebido', l1: 'Item recebido', l2: ['okc', 'Recebido em: ' + fd(i.recebido_em)] };
   if (i.etapa === 'a_caminho') return { k: 'cam', cls: 'info', ico: 'truck', label: 'A caminho', l1: 'Aguardando recebimento', l2: ['truck', 'Enviado em: ' + fd(i.enviado_em)] };
@@ -669,7 +695,7 @@ const NAV = [
 ];
 const navList = () => store === Cloud && Cloud.admin ? [...NAV, ['admin', 'chart', 'Administração', 'Cadastros no site']] : NAV;
 function renderSide() {
-  const s = state.settings, active = state.view === 'ceg' ? 'cegs' : state.view;
+  const s = state.settings, active = ['ceg', 'comunidade'].includes(state.view) ? 'cegs' : state.view;
   $('#me').innerHTML = `<button class="avatar" data-go="config" aria-label="Trocar foto">${avatarHtml()}</button>
     ${s.nome ? `<b>${esc(s.nome)}</b>` : `<button class="convite" data-go="config">Qual é o seu nome? ${ic('pen', 14)}</button>`}
     ${s.arroba ? `<span class="at">@${esc(s.arroba.replace(/^@/, ''))}</span>` : store === Cloud ? (s.mostrarEmail ? `<span class="at">${esc(Cloud.user.email)}</span>` : '') : '<span class="at">neste navegador</span>'}
@@ -691,10 +717,11 @@ const imgTag = (o, cls = '') => o.img ? `<img class="${cls}" loading="lazy" refe
 const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro || 'PC'))}</div>`;
 
 function render() {
-  try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, bmode: state.bmode, wl: state.wl })); } catch { }
+  try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl })); } catch { }
   renderSide();
-  const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, admin: viewAdmin };
+  const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, comunidade: viewComunidade, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, admin: viewAdmin };
   if (state.view === 'ceg' && !state.cegs.some(c => c.id === state.cegId)) state.view = 'cegs';
+  if (state.view === 'comunidade' && !state.comunidades.some(m => m.id === state.comId)) state.view = 'cegs';
   $('#main').innerHTML = (V[state.view] || viewInicio)();
   if (state.view === 'colecao') state.sub === 'binders' ? fillBinder() : fillGrid();
   if (state.view === 'ceg') fillCeg();
@@ -733,7 +760,7 @@ function viewInicio() {
 function remHtml(i) {
   const c = cegOf(i), [cls, txt] = dueText(c.prazo);
   const unpaid = LINES.filter(([k]) => !i.pagos?.[k] && +i.valores?.[k]);
-  return `<div class="rem ${cls}"><div class="h">${phOf(i)}<div><b>${esc(i.membro || 'Item')}${i.tipo ? ' – ' + esc(i.tipo) : ''}</b><div class="sm muted">${esc(c.nome)}</div></div></div>
+  return `<div class="rem ${cls}"><div class="h">${phOf(i)}<div><b>${esc(i.membro || 'Item')}${i.tipo ? ' – ' + esc(i.tipo) : ''}</b><div class="sm muted">${esc(cegLabel(c))}</div></div></div>
     ${unpaid.map(([k, l]) => `<div class="kv"><span>${l}</span><b>${fm(i.valores[k])}</b></div>`).join('')}
     <div class="kv"><span>Total a pagar</span><b>${fm(pend(i))}</b></div>
     <div class="due">${txt}</div>
@@ -741,13 +768,13 @@ function remHtml(i) {
 }
 function miniItem(i) {
   const st = statusOf(i), c = cegOf(i);
-  return `<button class="mini-row card" data-goitem="${i.id}">${phOf(i)}<span><b>${esc(i.membro || 'Item')}${i.tipo ? ' · ' + esc(i.tipo) : ''}</b><small>${esc(c?.nome || '')}${st.l2 ? ' · ' + esc(st.l2[1]) : ''}</small></span><span class="chip ${st.cls}">${st.label}</span></button>`;
+  return `<button class="mini-row card" data-goitem="${i.id}">${phOf(i)}<span><b>${esc(i.membro || 'Item')}${i.tipo ? ' · ' + esc(i.tipo) : ''}</b><small>${esc(cegLabel(c))}${st.l2 ? ' · ' + esc(st.l2[1]) : ''}</small></span><span class="chip ${st.cls}">${st.label}</span></button>`;
 }
 
 // ===== Coleção =====
 const membros = () => [...new Set(state.cards.map(c => c.membro).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const distinct = (list, k) => [...new Set(list.map(c => c[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-const textOf = c => norm([c.membro, c.album, c.versao, c.pob, c.tipo, c.nome, c.obs, (c.tags || []).join(' ')].join(' '));
+const textOf = c => norm([c.membro, c.album, c.versao, c.pob, c.tipo, c.nome, c.obs, c.rastreio, (c.tags || []).join(' ')].join(' '));
 function matches(c, q, membro, estado) {
   const ws = norm(q).split(/\s+/).filter(Boolean);
   return (!membro || c.membro === membro) && (!estado || c.estado === estado) && ws.every(w => textOf(c).includes(w));
@@ -830,7 +857,7 @@ function openCard(id, preset = {}, presetBlob = null) {
   const others = (c.tags || []).filter(t => !QUICK_TAGS.includes(t)).join(', ');
   const f = (k, label) => `<label>${label}<input id="f-${k}" list="dl-${k}" value="${esc(c[k])}">${dl(k, distinct(state.cards, k))}</label>`;
   const isLink = c.img && !c.img.startsWith('data:') && !c.img_path;
-  showModal(`<h2>${isNew ? (c.estado === 'quero' ? 'Adicionar à wishlist' : 'Adicionar PC') : 'Editar PC'}</h2>
+  showModal(`<h2>${isNew ? (c.estado === 'quero' ? 'Adicionar à wishlist' : c.estado === 'ceg' ? 'Adicionar a uma CEG' : 'Adicionar PC') : 'Editar PC'}</h2>
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${c.img ? imgTag(c) : `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`}</button>
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
@@ -841,13 +868,14 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
         ${f('membro', 'Membro')}${f('album', 'Álbum / era')}${f('versao', 'Set / versão')}${f('pob', 'POB / loja')}
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
-        <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option></select></label>
+        <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option>${isNew ? '<option value="ceg">Em CEG</option>' : ''}</select></label>
+        <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
       </div>
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
-  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; }; $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova');
+  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; }; $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
@@ -862,6 +890,17 @@ function openCard(id, preset = {}, presetBlob = null) {
     try {
       for (const k of ['membro', 'album', 'versao', 'pob', 'nome']) c[k] = $('#f-' + k).value.trim();
       c.estado = $('#f-estado').value;
+      if (c.estado === 'ceg') {
+        const cegId = await cegFromPick('f'), link = $('#f-link').value.trim(), fotos = blobs.length ? blobs : [null];
+        let n = 0;
+        for (const b of fotos) {
+          const it = { id: uid(), ceg_id: cegId, membro: c.membro, tipo: c.pob, album: c.album, versao: c.versao, obs: c.nome, img: '', img_path: null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', cat: c.cat || null, created_at: new Date(Date.now() + n++).toISOString() };
+          if (b) await setImg(it, b); else if (link) it.img = link;
+          await save('ceg_itens', it);
+        }
+        const cg = state.cegs.find(x => x.id === cegId);
+        closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
+      }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
@@ -1073,27 +1112,113 @@ async function delLista(btn) {
 // ===== CEGs: lista =====
 function viewCegs() {
   const all = sumOf(state.ceg_itens.filter(cegOf));
-  const pend_ = pendItems();
-  return top('Minhas CEGs', 'Organize suas compras, pagamentos e acompanhe cada item das suas CEGs.', `<button class="btn pri" data-act="nova-ceg">${ic('plus', 18)} Nova CEG</button>`) +
+  const pend_ = pendItems(), soltas = state.cegs.filter(c => !comOf(c));
+  return top('Minhas CEGs', 'Suas comunidades, CEGs e pagamentos, tudo organizado.', `<button class="btn pri" data-act="nova-com">${ic('plus', 18)} Adicionar comunidade</button>`) +
     `<div class="wr"><div>
       <div class="stats">
         ${stat('wallet', '', 'Total em CEGs', fm(all.total), `${all.n} ite${all.n === 1 ? 'm' : 'ns'}`)}
         ${stat('okc', 'ok', 'Total pago', fm(all.pago), `${pf(all.pago, all.total)} do total`, pct(all.pago, all.total), 'var(--ok)')}
         ${stat('alert', 'warn', 'Pendente', fm(all.pend), `${pf(all.pend, all.total)} do total`, pct(all.pend, all.total), 'var(--warn)')}
       </div>
-      ${state.cegs.length ? `<div class="cegs">${[...state.cegs].reverse().map(cegCard).join('')}</div>`
-      : `<div class="empty card"><h2>Nenhuma CEG ainda</h2><p>Cadastre as compras em grupo que você participa, de qualquer GOM, e acompanhe pagamentos e entregas.</p><button class="btn pri" data-act="nova-ceg">${ic('plus', 18)} Nova CEG</button></div>`}
+      ${state.comunidades.length ? `<div class="cegs">${[...state.comunidades].reverse().map(comCard).join('')}</div>`
+      : `<div class="empty card"><h2>Nenhuma comunidade ainda</h2><p>Adicione a comunidade em que você participa das CEGs. Dentro dela você cria cada CEG (a caixa) e coloca os itens.</p><button class="btn pri" data-act="nova-com">${ic('plus', 18)} Adicionar comunidade</button></div>`}
+      ${soltas.length ? `<div class="sec"><h2>CEGs sem comunidade <span class="chip gray">${soltas.length}</span></h2></div><div class="cegs">${soltas.slice().reverse().map(cegCard).join('')}</div>` : ''}
     </div>
     <aside class="rail"><section class="box card" id="pendbox"><h3>Lembretes <span class="chip bad">${pend_.length} pendência${pend_.length === 1 ? '' : 's'}</span></h3>${pend_.length ? `<div class="list">${pend_.slice(0, 4).map(remHtml).join('')}</div>` : '<p class="muted sm">Nada para pagar agora.</p>'}</section></aside></div>`;
 }
-function cegCard(c) {
-  const s = sumOf(itensOf(c.id)), p = pct(s.pago, s.total);
-  const ini = c.nome.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  return `<button class="cegc card" data-ceg="${c.id}"><div class="cover">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : esc(ini || 'CEG')}</div>
-    <div><h3>${esc(c.nome)}</h3><div class="sm muted">${c.gom ? 'por @' + esc(c.gom.replace(/^@/, '')) : 'GOM não informada'}${c.prazo ? ' · prazo ' + fd(c.prazo) : ''}</div>
+const iniciais = n => (n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+function comCard(m) {
+  const s = sumOf(itensDaCom(m.id)), p = pct(s.pago, s.total), nc = cegsDaCom(m.id).length;
+  return `<button class="cegc card" data-com="${m.id}"><div class="cover">${esc(iniciais(m.nome) || 'C')}</div>
+    <div><h3>${esc(m.nome)}</h3><div class="sm muted">${gomsTxt(m) ? 'GOM: ' + esc(gomsTxt(m)) : 'GOM não informada'}</div>
     <div class="nums"><span>Total <b>${fm(s.total)}</b></span><span style="color:var(--ok)">Pago <b>${fm(s.pago)}</b></span>${s.pend ? `<span style="color:var(--warn)">Falta <b>${fm(s.pend)}</b></span>` : ''}</div>
     <div class="bar"><i style="width:${p}%"></i></div>
-    <div class="row" style="margin-top:10px"><span class="chip ${c.status === 'finalizada' ? 'gray' : ''}">${c.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}</span><span class="sm muted">${s.n} ite${s.n === 1 ? 'm' : 'ns'} · ${p.toLocaleString('pt-BR')}% pago</span></div></div></button>`;
+    <div class="row" style="margin-top:10px"><span class="chip">${nc} CEG${nc === 1 ? '' : 's'}</span><span class="sm muted">${s.n} ite${s.n === 1 ? 'm' : 'ns'} · ${p.toLocaleString('pt-BR')}% pago</span></div></div></button>`;
+}
+function cegCard(c) {
+  const s = sumOf(itensOf(c.id)), p = pct(s.pago, s.total);
+  const cam = itensOf(c.id).filter(i => statusOf(i).k === 'cam').length;
+  return `<button class="cegc card" data-ceg="${c.id}"><div class="cover">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : esc(iniciais(c.nome) || 'CEG')}</div>
+    <div><h3>${esc(c.nome)}</h3><div class="sm muted">${s.n} ite${s.n === 1 ? 'm' : 'ns'}${cam ? ` · ${cam} a caminho` : ''}</div>
+    <div class="nums"><span>Total <b>${fm(s.total)}</b></span><span style="color:var(--ok)">Pago <b>${fm(s.pago)}</b></span>${s.pend ? `<span style="color:var(--warn)">Falta <b>${fm(s.pend)}</b></span>` : ''}</div>
+    <div class="bar"><i style="width:${p}%"></i></div>
+    <div class="row" style="margin-top:10px"><span class="sm muted">${p.toLocaleString('pt-BR')}% pago</span></div></div></button>`;
+}
+function viewComunidade() {
+  const m = state.comunidades.find(x => x.id === state.comId), cs = cegsDaCom(m.id), s = sumOf(itensDaCom(m.id));
+  const title = `<button class="back" data-go="cegs">${ic('left', 16)} Minhas CEGs</button><h1>Comunidade ${esc(m.nome)}</h1>`;
+  return top(title, gomsTxt(m) ? 'GOM: ' + esc(gomsTxt(m)) : '', `<button class="btn" data-act="editar-com">${ic('pen', 16)} Editar comunidade</button><button class="btn pri" data-act="nova-ceg">${ic('plus', 18)} Adicionar CEG</button>`) +
+    `<div class="stats">
+      ${stat('bag', 'info', 'CEGs', cs.length, `${s.n} ite${s.n === 1 ? 'm' : 'ns'} no total`)}
+      ${stat('wallet', '', 'Total', fm(s.total), '')}
+      ${stat('okc', 'ok', 'Pago', fm(s.pago), `${pf(s.pago, s.total)} do total`, pct(s.pago, s.total), 'var(--ok)')}
+      ${stat('alert', 'warn', 'Pendente', fm(s.pend), `${s.nPend} ite${s.nPend === 1 ? 'm' : 'ns'}`, pct(s.pend, s.total), 'var(--warn)')}
+    </div>
+    ${cs.length ? `<div class="cegs">${cs.slice().reverse().map(cegCard).join('')}</div>`
+      : `<div class="empty card"><h2>Nenhuma CEG nesta comunidade</h2><p>Crie uma CEG para cada caixa (por exemplo, Filipinas 3) e coloque os itens dentro dela.</p><button class="btn pri" data-act="nova-ceg">${ic('plus', 18)} Adicionar CEG</button></div>`}`;
+}
+function openCom(edit) {
+  const m = edit ? structuredClone(state.comunidades.find(x => x.id === state.comId)) : { id: uid(), nome: '', goms: [''], created_at: new Date().toISOString() };
+  if (!m.goms.length) m.goms = [''];
+  const gomRow = (g, k) => `<div class="gomrow"><span class="at-pre">@</span><input class="gomin" value="${esc((g || '').replace(/^@/, ''))}" aria-label="GOM ${k + 1}">${k ? `<button type="button" class="iconbtn" data-gomdel aria-label="Tirar GOM">${ic('x', 15)}</button>` : ''}</div>`;
+  showModal(`<h2>${edit ? 'Editar comunidade' : 'Adicionar comunidade'}</h2>
+    <div class="fields"><label class="full">Nome da comunidade<input id="m-nome" value="${esc(m.nome)}"></label>
+      <div class="full"><small class="muted">GOM</small><div id="m-goms">${m.goms.map(gomRow).join('')}</div>
+      <button type="button" class="btn soft sm" id="m-gomadd" style="margin-top:8px">${ic('plus', 15)} Adicionar outra GOM</button></div></div>
+    <div class="actions">${edit ? `<button class="btn bad" id="m-del">${ic('trash', 16)} Excluir comunidade</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="m-save">${edit ? 'Salvar' : 'Criar'}</button></div>`);
+  $('#m-nome').focus();
+  $('#m-gomadd').onclick = () => { $('#m-goms').insertAdjacentHTML('beforeend', gomRow('', $$('#m-goms .gomrow').length)); $$('#m-goms .gomin').at(-1).focus(); };
+  $('#m-goms').onclick = e => { const b = e.target.closest('[data-gomdel]'); if (b) b.closest('.gomrow').remove(); };
+  if (edit) $('#m-del').onclick = async e => {
+    const cs = cegsDaCom(m.id);
+    if (!armed(e.currentTarget, cs.length ? `Clique de novo: apaga a comunidade e as ${cs.length} CEGs dela` : 'Clique de novo para excluir')) return;
+    closeModal();
+    for (const c of cs) await apagarCeg(c);
+    await removeRow('comunidades', m.id); go('cegs'); toast('Comunidade excluída. Os PCs que já estavam na coleção continuam lá.');
+  };
+  $('#m-save').onclick = async () => {
+    const nome = $('#m-nome').value.trim(); if (!nome) return $('#m-nome').focus();
+    m.nome = nome; m.goms = $$('#m-goms .gomin').map(x => x.value.trim().replace(/^@/, '')).filter(Boolean);
+    try { await save('comunidades', m); closeModal(); state.comId = m.id; go('comunidade'); toast(edit ? 'Comunidade salva' : 'Comunidade criada'); }
+    catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); }
+  };
+}
+// Escolher comunidade e CEG (cria na hora se precisar)
+function cegPickHtml(pre) {
+  return `<label>Comunidade<select id="${pre}-com"></select><input id="${pre}-com-nova" placeholder="nome da comunidade" hidden></label>
+    <label>CEG (caixa)<select id="${pre}-ceg"></select><input id="${pre}-ceg-nova" placeholder="nome da caixa" hidden></label>`;
+}
+function wireCegPick(pre, cegId) {
+  const sc = $('#' + pre + '-com'), sg = $('#' + pre + '-ceg'), nc = $('#' + pre + '-com-nova'), ng = $('#' + pre + '-ceg-nova'); if (!sc) return;
+  const c0 = cegId && state.cegs.find(c => c.id === cegId);
+  sc.innerHTML = state.comunidades.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join('') + (state.cegs.some(c => !comOf(c)) ? '<option value="">Sem comunidade</option>' : '') + '<option value="__nova">+ Nova comunidade…</option>';
+  sc.value = c0 ? (c0.comunidade_id || '') : state.comunidades.some(m => m.id === state.comId) ? state.comId : (state.comunidades.at(-1)?.id ?? '__nova');
+  const fillG = () => {
+    const cs = sc.value === '__nova' ? [] : state.cegs.filter(c => (c.comunidade_id || '') === sc.value);
+    sg.innerHTML = cs.slice().reverse().map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('') + '<option value="__nova">+ Nova CEG…</option>';
+    if (c0 && cs.includes(c0)) sg.value = c0.id; else if (cs.some(c => c.id === state.cegId)) sg.value = state.cegId;
+    nc.hidden = sc.value !== '__nova'; ng.hidden = sg.value !== '__nova';
+  };
+  sc.onchange = () => { fillG(); if (!nc.hidden) nc.focus(); }; sg.onchange = () => { ng.hidden = sg.value !== '__nova'; if (!ng.hidden) ng.focus(); };
+  fillG();
+}
+async function cegFromPick(pre) {
+  let com = $('#' + pre + '-com').value, ceg = $('#' + pre + '-ceg').value;
+  if (com === '__nova') {
+    const nome = $('#' + pre + '-com-nova').value.trim(); if (!nome) throw new Error('Escreva o nome da comunidade');
+    const m = { id: uid(), nome, goms: [], created_at: new Date().toISOString() }; await save('comunidades', m); com = m.id;
+  }
+  if (ceg === '__nova') {
+    const nome = $('#' + pre + '-ceg-nova').value.trim(); if (!nome) throw new Error('Escreva o nome da caixa');
+    const c = { id: uid(), nome, gom: '', status: 'andamento', prazo: null, notas: '', capa: '', capa_path: null, arquivos: [], comunidade_id: com || null, created_at: new Date().toISOString() };
+    await save('cegs', c); ceg = c.id;
+  }
+  return ceg;
+}
+async function apagarCeg(c) {
+  for (const i of itensOf(c.id)) { await removeRow('ceg_itens', i.id); if (i.img_path && !i.card_id) store.dropFile(i.img_path); }
+  (c.arquivos || []).forEach(f => store.dropFile(f.path)); store.dropFile(c.capa_path);
+  await removeRow('cegs', c.id);
 }
 
 // ===== CEG: detalhe =====
@@ -1101,7 +1226,7 @@ function cegFiltered(c) {
   let list = itensOf(c.id).filter(i => matches(i, state.cq, '', ''));
   const t = state.ctab;
   if (t === 'pend') list = list.filter(i => pend(i) > 0);
-  if (t === 'pagos') list = list.filter(i => pend(i) <= 0);
+  if (t === 'pagos') list = list.filter(i => pend(i) <= 0 && tot(i) > 0);
   if (t === 'cam') list = list.filter(i => pend(i) <= 0 && i.etapa === 'a_caminho');
   if (t === 'rec') list = list.filter(i => pend(i) <= 0 && i.etapa === 'recebido');
   if (state.csort === 'membro') list.sort((a, b) => (a.membro || '').localeCompare(b.membro || ''));
@@ -1113,10 +1238,11 @@ function cegFiltered(c) {
 function viewCeg() {
   const c = state.cegs.find(x => x.id === state.cegId);
   const its = itensOf(c.id), s = sumOf(its);
-  const n = k => its.filter(i => k === 'pend' ? pend(i) > 0 : k === 'pagos' ? pend(i) <= 0 : k === 'cam' ? pend(i) <= 0 && i.etapa === 'a_caminho' : pend(i) <= 0 && i.etapa === 'recebido').length;
+  const n = k => its.filter(i => k === 'pend' ? pend(i) > 0 : k === 'pagos' ? pend(i) <= 0 && tot(i) > 0 : k === 'cam' ? pend(i) <= 0 && i.etapa === 'a_caminho' : pend(i) <= 0 && i.etapa === 'recebido').length;
   const TABS = [['todos', 'Todos', its.length], ['pend', 'Pendentes', n('pend')], ['pagos', 'Pagos', n('pagos')], ['cam', 'A caminho', n('cam')], ['rec', 'Recebidos', n('rec')]];
-  const title = `<button class="back" data-go="cegs">${ic('left', 16)} Minhas CEGs</button><h1>CEG: ${esc(c.nome)} <span class="chip ${c.status === 'finalizada' ? 'gray' : ''}">${c.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}</span></h1>`;
-  const sub = `Criada em ${fd(c.created_at)}${c.gom ? ' · Organizada por @' + esc(c.gom.replace(/^@/, '')) : ''}${c.prazo ? ' · Prazo de pagamento ' + fd(c.prazo) : ''}`;
+  const m = comOf(c);
+  const title = `${m ? `<button class="back" data-com="${m.id}">${ic('left', 16)} ${esc(m.nome)}</button>` : `<button class="back" data-go="cegs">${ic('left', 16)} Minhas CEGs</button>`}<h1>CEG: ${esc(c.nome)}</h1>`;
+  const sub = `${m ? 'Comunidade ' + esc(m.nome) + ' · ' : ''}Criada em ${fd(c.created_at)}`;
   return top(title, sub, `<button class="btn" data-act="editar-ceg">${ic('pen', 16)} Editar CEG</button><button class="btn pri" data-act="novo-item">${ic('plus', 18)} Adicionar item</button>`) +
     `<div class="stats">
       ${stat('receipt', '', 'Total da CEG', fm(s.total), `${s.n} ite${s.n === 1 ? 'm' : 'ns'}`)}
@@ -1135,6 +1261,7 @@ function viewCeg() {
         <button class="btn ok sm" data-bulk="pago">${ic('wallet', 16)} Marcar como pago</button>
         <button class="btn info sm" data-bulk="cam">${ic('truck', 16)} Marcar como a caminho</button>
         <button class="btn soft sm" data-bulk="rec">${ic('check', 16)} Marcar como recebido</button>
+        <button class="btn soft sm" data-bulk="rastreio">${ic('truck', 16)} Colocar rastreio</button>
         <button class="btn bad sm" data-bulk="del">${ic('trash', 16)} Excluir selecionados</button></div>` : ''}
     </div>
     <aside class="rail" id="crail"></aside></div>`;
@@ -1176,7 +1303,7 @@ function itemRow(i) {
     <div class="cell ival">${LINES.map(([k, l]) => `<div class="vl"><span>${k === 'item' ? 'Valor do item' : l}</span><b>${fm(i.valores[k])}</b></div>`).join('')}<div class="vl tot"><span>Total</span><span>${fm(tot(i))}</span></div></div>
     <div class="cell ipay">${LINES.map(([k, l]) => { const ok = !!i.pagos[k]; return `<div class="pl"><i class="d ${ok ? 'ok' : ''}"></i><span>${l}</span><button class="pay ${ok ? 'ok' : 'warn'}" data-pay="${i.id}:${k}" title="${ok ? 'Pago em ' + fd(i.pagos[k]) + '. Clique para desmarcar' : 'Clique para marcar como pago'}">${ok ? 'Pago' : 'Pendente'}</button><span class="v">${fm(i.valores[k])}</span></div>`; }).join('')}
       <div class="topay ${p <= 0 ? 'zero' : ''}"><span>Total a pagar</span><b>${fm(Math.max(0, p))}</b></div></div>
-    <div class="cell ist"><span class="chip st ${st.cls}">${ic(st.ico, 15)} ${st.label}</span><p>${st.l1}</p>${st.l2 ? `<p>${ic(st.l2[0], 15)} ${esc(st.l2[1])}</p>` : ''}</div>
+    <div class="cell ist"><span class="chip st ${st.cls}">${ic(st.ico, 15)} ${st.label}</span><p>${st.l1}</p>${st.l2 ? `<p>${ic(st.l2[0], 15)} ${esc(st.l2[1])}</p>` : ''}${rastreioHtml(i)}</div>
     <div class="cell iact"><button class="iconbtn" data-edititem="${i.id}" aria-label="Editar">${ic('pen', 17)}</button><button class="iconbtn" data-dup="${i.id}" aria-label="Duplicar">${ic('copy', 17)}</button><button class="iconbtn bad" data-delitem="${i.id}" aria-label="Excluir">${ic('trash', 17)}</button></div>
   </div>`;
 }
@@ -1199,29 +1326,35 @@ function openItem(id, preset = {}, presetBlob = null) {
   const i = src ? structuredClone(src) : { id: uid(), ceg_id: c.id, membro: '', tipo: '', album: '', versao: '', obs: '', img: '', img_path: null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', created_at: new Date().toISOString(), ...preset };
   let blobs = presetBlob ? [presetBlob] : [];
   const all = state.ceg_itens.concat(state.cards.map(x => ({ ...x, tipo: x.pob })));
-  const f = (k, label, ph = '') => `<label>${label}<input id="i-${k}" list="dl-${k}" value="${esc(i[k])}" placeholder="${ph}">${dl(k, distinct(all, k))}</label>`;
-  showModal(`<h2>${src ? 'Editar item' : 'Adicionar item'} <span class="muted sm">· ${esc(c.nome)}</span></h2>
+  const f = (k, label) => `<label>${label}<input id="i-${k}" list="dl-${k}" value="${esc(i[k])}">${dl(k, distinct(all, k))}</label>`;
+  showModal(`<h2>${src ? 'Editar item' : 'Adicionar item'} <span class="muted sm">· ${esc(cegLabel(c))}</span></h2>
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${i.img ? imgTag(i) : `${ic('image', 28)}<span>Foto do PC (opcional)</span>`}</button><input type="file" id="file" accept="image/*" hidden>
         <p class="note">${src ? '' : 'Várias fotos de uma vez criam um item para cada foto, com os mesmos valores.'}</p></div>
       <div class="fields">
-        ${f('membro', 'Membro')}${f('tipo', 'POB / loja', 'ex.: Weverse POB')}${f('album', 'Álbum / era', 'ex.: ROMANCE: UNTOLD')}${f('versao', 'Versão', 'ex.: Blue')}
+        ${f('membro', 'Membro')}${f('tipo', 'POB / loja')}${f('album', 'Álbum / era')}${f('versao', 'Versão')}
         <label class="full">Observação<input id="i-obs" value="${esc(i.obs)}"></label>
         <fieldset><legend>Valores e pagamentos (R$)</legend>
           ${LINES.map(([k, l]) => `<div style="display:flex;flex-direction:column;gap:6px"><label>${k === 'item' ? 'Valor do item' : l}<input type="number" inputmode="decimal" step="0.01" min="0" id="v-${k}" value="${i.valores[k] ?? ''}" placeholder="0,00"></label>
             <label class="pg"><input type="checkbox" id="p-${k}" ${i.pagos[k] ? 'checked' : ''}> Pago</label></div>`).join('')}
         </fieldset>
         <label>Etapa<select id="i-etapa"><option value="aguardando">Aguardando envio</option><option value="a_caminho">A caminho</option><option value="recebido">Recebido (vai para a coleção)</option></select></label>
+        <fieldset><legend>Entrega</legend>
+          <label>Transportadora<select id="i-transp">${TRANSP.map(([k, l]) => `<option value="${k}" ${k === (i.transportadora || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label>Código de rastreio<input id="i-rastreio" value="${esc(i.rastreio || '')}" autocomplete="off"></label>
+        </fieldset>
       </div>
     </div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="isave">Salvar</button></div>`);
   $('#i-etapa').value = i.etapa;
+  $('#i-rastreio').oninput = e => { const v = e.target.value.trim(); if (ehCorreios(v)) $('#i-transp').value = 'correios'; if (v && $('#i-etapa').value === 'aguardando') $('#i-etapa').value = 'a_caminho'; };
   photoPicker($('#drop'), $('#file'), { multiple: !src, onFiles: b => { blobs = b; } });
   if (presetBlob) $('#drop').innerHTML = `<img src="${URL.createObjectURL(presetBlob)}" alt="">`;
   $('#isave').onclick = async () => {
     const btn = $('#isave'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
       for (const k of ['membro', 'tipo', 'album', 'versao', 'obs']) i[k] = $('#i-' + k).value.trim();
+      i.rastreio = $('#i-rastreio').value.replace(/\s/g, '').toUpperCase() || null; i.transportadora = $('#i-transp').value || (ehCorreios(i.rastreio) ? 'correios' : null);
       LINES.forEach(([k]) => { const v = parseFloat(String($('#v-' + k).value).replace(',', '.')); i.valores[k] = isNaN(v) ? 0 : r2(v); const ck = $('#p-' + k).checked; i.pagos[k] = ck ? (i.pagos[k] || today()) : null; });
       const et = $('#i-etapa').value;
       const finish = async x => { if (et === 'aguardando') x.etapa = 'aguardando'; else await setEtapa(x, et === 'a_caminho' ? 'a_caminho' : 'recebido'); await save('ceg_itens', x); };
@@ -1232,36 +1365,25 @@ function openItem(id, preset = {}, presetBlob = null) {
   };
 }
 function openCeg(edit) {
-  const c = edit ? structuredClone(state.cegs.find(x => x.id === state.cegId)) : { id: uid(), nome: '', gom: '', status: 'andamento', prazo: '', notas: '', capa: '', capa_path: null, arquivos: [], created_at: new Date().toISOString() };
-  let blob = null;
-  showModal(`<h2>${edit ? 'Editar CEG' : 'Nova CEG'}</h2>
-    <div class="edit">
-      <div><button type="button" class="drop sq" id="drop">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : `${ic('image', 28)}<span>Capa (opcional)</span>`}</button><input type="file" id="file" accept="image/*" hidden></div>
-      <div class="fields">
-        <label class="full">Nome da CEG<input id="c-nome" value="${esc(c.nome)}"></label>
-        <label>GOM (@)<input id="c-gom" value="${esc(c.gom)}"></label>
-        <label>Prazo de pagamento<input type="date" id="c-prazo" value="${esc(c.prazo || '')}"></label>
-        <label>Situação<select id="c-status"><option value="andamento">Em andamento</option><option value="finalizada">Finalizada</option></select></label>
-        <label class="full">Notas<textarea id="c-notas" placeholder="Uma nota por linha">${esc(c.notas || '')}</textarea></label>
-      </div>
-    </div>
+  const c = edit ? structuredClone(state.cegs.find(x => x.id === state.cegId)) : { id: uid(), nome: '', gom: '', status: 'andamento', prazo: null, notas: '', capa: '', capa_path: null, arquivos: [], comunidade_id: state.view === 'comunidade' ? state.comId : (state.comunidades.find(m => m.id === state.comId)?.id || null), created_at: new Date().toISOString() };
+  const ms = state.comunidades;
+  showModal(`<h2>${edit ? 'Editar CEG' : 'Adicionar CEG'}</h2>
+    <div class="fields"><label class="full">Nome da caixa<input id="c-nome" value="${esc(c.nome)}"></label>
+      ${edit || !c.comunidade_id ? `<label class="full">Comunidade<select id="c-com"><option value="">Sem comunidade</option>${ms.map(m => `<option value="${m.id}" ${m.id === c.comunidade_id ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select></label>` : `<p class="full note" style="margin:0">Comunidade ${esc(comOf(c)?.nome || '')}</p>`}</div>
     <div class="actions">${edit ? `<button class="btn bad" id="c-del">${ic('trash', 16)} Excluir CEG</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="c-save">${edit ? 'Salvar' : 'Criar CEG'}</button></div>`);
-  $('#c-status').value = c.status || 'andamento';
-  photoPicker($('#drop'), $('#file'), { multiple: false, onFiles: b => { blob = b[0]; } });
+  $('#c-nome').focus();
   if (edit) $('#c-del').onclick = async e => {
     if (!armed(e.currentTarget, 'Clique de novo: apaga a CEG e os itens dela')) return;
-    closeModal();
-    for (const i of itensOf(c.id)) { await removeRow('ceg_itens', i.id); if (i.img_path && !i.card_id) store.dropFile(i.img_path); }
-    c.arquivos.forEach(f => store.dropFile(f.path)); store.dropFile(c.capa_path);
-    await removeRow('cegs', c.id); go('cegs'); toast('CEG excluída. Os PCs que já estavam na coleção continuam lá.');
+    closeModal(); const m = comOf(c); await apagarCeg(c);
+    if (m) { state.comId = m.id; go('comunidade'); } else go('cegs');
+    toast('CEG excluída. Os PCs que já estavam na coleção continuam lá.');
   };
   $('#c-save').onclick = async () => {
-    const nome = $('#c-nome').value.trim(); if (!nome) return toast('Dê um nome para a CEG');
+    const nome = $('#c-nome').value.trim(); if (!nome) return $('#c-nome').focus();
     const btn = $('#c-save'); btn.disabled = true;
     try {
-      Object.assign(c, { nome, gom: $('#c-gom').value.trim().replace(/^@/, ''), prazo: $('#c-prazo').value, status: $('#c-status').value, notas: $('#c-notas').value });
-      if (blob) await setImg(c, blob, 'capa', 'capa_path');
-      await save('cegs', c); closeModal(); state.cegId = c.id; state.ctab = 'todos'; go('ceg');
+      c.nome = nome; if ($('#c-com')) c.comunidade_id = $('#c-com').value || null;
+      await save('cegs', c); closeModal(); state.cegId = c.id; state.comId = c.comunidade_id || state.comId; state.ctab = 'todos'; go('ceg');
     } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; }
   };
 }
@@ -1285,15 +1407,39 @@ async function addArquivo(file) {
 
 // ===== A caminho =====
 function viewCaminho() {
-  const its = state.ceg_itens.filter(cegOf);
-  const cam = its.filter(i => statusOf(i).k === 'cam'), esp = its.filter(i => statusOf(i).k === 'pago');
-  const row = (i, btn) => `<div class="mini-row card">${phOf(i)}<span><b>${esc(i.membro || 'Item')}${i.tipo ? ' · ' + esc(i.tipo) : ''}</b><small>${esc(cegOf(i).nome)}${i.enviado_em && i.etapa === 'a_caminho' ? ' · enviado em ' + fd(i.enviado_em) : ''}</small></span>${btn(i)}</div>`;
+  const its = state.ceg_itens.filter(cegOf), f = state.camf || '';
+  const filt = i => !f || (f === 'sem' ? !i.rastreio : f === 'com' ? !!i.rastreio : i.transportadora === f);
+  const cam = its.filter(i => statusOf(i).k === 'cam' && filt(i)), esp = its.filter(i => statusOf(i).k === 'pago' && filt(i));
+  const grupos = list => { const g = new Map(); for (const i of list) { const k = i.ceg_id; if (!g.has(k)) g.set(k, []); g.get(k).push(i); } return [...g.entries()]; };
+  const row = (i, btn) => `<div class="mini-row card">${phOf(i)}<span><b>${esc(i.membro || 'Item')}${i.tipo ? ' · ' + esc(i.tipo) : ''}</b><small>${i.enviado_em && i.etapa === 'a_caminho' ? 'enviado em ' + fd(i.enviado_em) : ''}</small>${rastreioHtml(i)}</span>${btn(i)}</div>`;
+  const bloco = (list, kind) => grupos(list).map(([cid, l]) => { const c = state.cegs.find(x => x.id === cid);
+    return `<div class="cxgrp"><div class="cxh"><b>${esc(cegLabel(c))}</b><span class="chip ${kind === 'cam' ? 'info' : 'ok'}">${l.length}</span><span class="sp" style="flex:1"></span>
+      ${kind === 'cam' ? `<button class="btn ok sm" data-cxrec="${cid}">${ic('check', 15)} Recebi a caixa toda</button>` : `<button class="btn info sm" data-cxcam="${cid}">${ic('truck', 15)} Caixa enviada</button>`}
+      <button class="btn soft sm" data-cxrast="${cid}:${kind}">${ic('truck', 15)} Rastreio da caixa</button></div>
+      <div class="list">${l.map(i => row(i, x => kind === 'cam' ? `<button class="btn ok sm" data-rec="${x.id}">${ic('check', 16)} Recebi</button>` : `<button class="btn info sm" data-cam="${x.id}">${ic('truck', 16)} Foi enviado</button>`)).join('')}</div></div>`; }).join('');
+  const FIL = [['', 'Todos'], ['correios', 'Correios'], ['jadlog', 'Jadlog'], ['com', 'Com rastreio'], ['sem', 'Sem rastreio']];
   return top('A caminho', 'Itens já pagos que estão vindo até você.') +
-    `<div class="cols2"><section class="box card"><h3>Em trânsito <span class="chip info">${cam.length}</span></h3>
-      ${cam.length ? `<div class="list">${cam.map(i => row(i, x => `<button class="btn ok sm" data-rec="${x.id}">${ic('check', 16)} Recebi</button>`)).join('')}</div>` : '<p class="muted">Nenhum item em trânsito.</p>'}</section>
+    `<div class="row" style="margin-bottom:14px">${FIL.map(([k, l]) => `<button class="btn sm ${f === k ? 'pri' : 'soft'}" data-camf="${k}">${l}</button>`).join('')}</div>
+    <div class="cols2"><section class="box card"><h3>Em trânsito <span class="chip info">${cam.length}</span></h3>
+      ${cam.length ? bloco(cam, 'cam') : '<p class="muted">Nenhum item em trânsito.</p>'}</section>
     <section class="box card"><h3>Pagos, aguardando envio da GOM <span class="chip ok">${esp.length}</span></h3>
-      ${esp.length ? `<div class="list">${esp.map(i => row(i, x => `<button class="btn info sm" data-cam="${x.id}">${ic('truck', 16)} Foi enviado</button>`)).join('')}</div>` : '<p class="muted">Nenhum item esperando envio.</p>'}</section></div>
+      ${esp.length ? bloco(esp, 'esp') : '<p class="muted">Nenhum item esperando envio.</p>'}</section></div>
     <p class="note">Ao marcar "Recebi", o PC entra na sua coleção automaticamente. Se ele estava na wishlist, sai de lá.</p>`;
+}
+function openRastreio(ids) {
+  const its = ids.map(id => state.ceg_itens.find(i => i.id === id)).filter(Boolean); if (!its.length) return;
+  const um = its[0];
+  showModal(`<h2>Rastreio de ${its.length} ite${its.length === 1 ? 'm' : 'ns'}</h2>
+    <div class="fields"><label>Transportadora<select id="r-transp">${TRANSP.map(([k, l]) => `<option value="${k}" ${k === (um.transportadora || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>Código de rastreio<input id="r-cod" value="${esc(um.rastreio || '')}" autocomplete="off"></label>
+      <label class="full pg"><input type="checkbox" id="r-cam" checked> Marcar como a caminho</label></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="r-ok">Salvar</button></div>`);
+  $('#r-cod').focus(); $('#r-cod').oninput = e => { if (ehCorreios(e.target.value.trim())) $('#r-transp').value = 'correios'; };
+  $('#r-ok').onclick = async () => {
+    const cod = $('#r-cod').value.replace(/\s/g, '').toUpperCase() || null, tr = $('#r-transp').value || (ehCorreios(cod) ? 'correios' : null), cam = $('#r-cam').checked;
+    for (const i of its) { i.rastreio = cod; i.transportadora = tr; if (cam && pend(i) <= 0 && i.etapa === 'aguardando') await setEtapa(i, 'a_caminho'); else await save('ceg_itens', i); }
+    closeModal(); state.sel.clear(); render(); toast('Rastreio salvo');
+  };
 }
 
 // ===== Estatísticas =====
@@ -1307,7 +1453,7 @@ function viewStats() {
   its.forEach(i => LINES.forEach(([k]) => { const d = i.pagos[k]; if (d && d !== true) { const m = d.slice(0, 7); meses[m] = (meses[m] || 0) + (+i.valores[k] || 0); } }));
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const porMes = Object.keys(meses).sort().slice(-12).map(m => [`${MES[+m.slice(5) - 1]}/${m.slice(2, 4)}`, r2(meses[m])]);
-  const porCeg = state.cegs.map(c => [c.nome, sumOf(itensOf(c.id)).total]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const porCeg = state.cegs.map(c => [cegLabel(c), sumOf(itensOf(c.id)).total]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const pm = {}; its.forEach(i => { const k = i.membro || 'Sem membro'; pm[k] = (pm[k] || 0) + tot(i); });
   const porMembroG = Object.entries(pm).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const cm = {}; state.cards.filter(c => c.estado !== 'quero').forEach(c => { const k = c.membro || 'Sem membro'; cm[k] = (cm[k] || 0) + 1; });
@@ -1972,17 +2118,7 @@ async function fsClick(e) {
   if ((x = A('.hot'))) { fsHot(FS.curT, +x.dataset.j); return true; }
   return false;
 }
-function fsToCeg(r) {
-  if (!state.cegs.length) { toast('Crie uma CEG primeiro em Minhas CEGs'); return; }
-  const open = state.cegs.filter(c => c.status !== 'finalizada'), list = (open.length ? open : state.cegs).slice().reverse();
-  showModal(`<h2>Adicionar a qual CEG?</h2><div class="fields"><label class="full">CEG<select id="fs-ceg">${list.map(c => `<option value="${c.id}">${esc(c.nome)}${c.gom ? ' · @' + esc(c.gom) : ''}</option>`).join('')}</select></label></div>
-    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="fs-go">Continuar</button></div>`);
-  $('#fs-go').onclick = () => {
-    state.cegId = $('#fs-ceg').value; closeModal();
-    const p = fsPreset(r, 'tenho');
-    openItem(null, { membro: p.membro, tipo: p.pob, album: p.album, versao: '', obs: '', cat: p.cat }, r.cropBlob);
-  };
-}
+function fsToCeg(r) { openCard(null, fsPreset(r, 'ceg'), r.cropBlob); }
 // aba Templates
 function viewTpl() { return `<div id="fstpl"></div>`; }
 function fsTplFill() {
@@ -2026,7 +2162,7 @@ async function fsHot(tid, j) {
         <p class="full" style="margin:0">${c ? '<span class="chip ok">Está na sua coleção</span>' : q ? '<span class="chip bad">Está na sua wishlist</span>' : '<span class="chip gray">Você ainda não tem</span>'}</p>
         ${c ? '' : `<label class="full">Membro<input id="h-membro" list="dl-hm">${dl('hm', membros())}</label>`}
         ${c || q ? '' : `<label class="full">Pasta da wishlist (se for "Quero")${listaSelect(wlAtual(), 'h-lista')}<input id="h-lista-nova" placeholder="nome da nova pasta" hidden></label>`}</div></div>
-    <div class="actions">${c ? `<button class="btn" data-open="${c.id}">${ic('pen', 16)} Ver na coleção</button>` : `<button class="btn ok" id="h-tenho">${ic('check', 16)} Tenho</button>${q ? '' : `<button class="btn" id="h-quero">${ic('heart', 16)} Quero</button>`}`}<span class="sp"></span><button class="btn" data-act="close">Fechar</button></div>`);
+    <div class="actions">${c ? `<button class="btn" data-open="${c.id}">${ic('pen', 16)} Ver na coleção</button>` : `<button class="btn ok" id="h-tenho">${ic('check', 16)} Tenho</button>${q ? '' : `<button class="btn" id="h-quero">${ic('heart', 16)} Quero</button>`}<button class="btn" id="h-ceg">${ic('bag', 16)} Em CEG</button>`}<span class="sp"></span><button class="btn" data-act="close">Fechar</button></div>`);
   const mk = async estado => {
     const membro = $('#h-membro')?.value.trim() || '';
     const base = { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k, lista_id: estado === 'quero' ? await listaFromForm('h-lista', 'h-lista-nova') : null };
@@ -2037,6 +2173,7 @@ async function fsHot(tid, j) {
   $('#h-tenho') && ($('#h-tenho').onclick = () => mk('tenho'));
   $('#h-quero') && ($('#h-quero').onclick = () => mk('quero'));
   wireListaSelect('h-lista', 'h-lista-nova');
+  $('#h-ceg') && ($('#h-ceg').onclick = async () => { const membro = $('#h-membro')?.value.trim() || ''; const blob = await tplBlob(tid, j); closeModal(); openCard(null, { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k, estado: 'ceg' }, blob); });
 }
 
 // ===== Eventos =====
@@ -2086,6 +2223,8 @@ document.addEventListener('click', async e => {
     case 'novo-binder': return openBinder(false);
     case 'editar-binder': return openBinder(true);
     case 'nova-ceg': return openCeg(false);
+    case 'nova-com': return openCom(false);
+    case 'editar-com': return openCom(true);
     case 'editar-ceg': return openCeg(true);
     case 'novo-item': return openItem(null);
     case 'notas': return openNotas();
@@ -2123,7 +2262,18 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-open]'))) return openCard(x.dataset.open);
   if ((x = A('[data-tenho]'))) { const c = state.cards.find(y => y.id === x.dataset.tenho); c.estado = 'tenho'; await save('cards', c); render(); return toast('Foi para a coleção!'); }
   if ((x = A('[data-binder]'))) { state.binderId = x.dataset.binder; state.page = 0; state.pick = null; return render(); }
-  if ((x = A('[data-ceg]'))) { state.cegId = x.dataset.ceg; state.ctab = 'todos'; state.cq = ''; return go('ceg'); }
+  if ((x = A('[data-ceg]'))) { state.cegId = x.dataset.ceg; const cc = state.cegs.find(y => y.id === state.cegId); if (cc?.comunidade_id) state.comId = cc.comunidade_id; state.ctab = 'todos'; state.cq = ''; return go('ceg'); }
+  if ((x = A('[data-com]'))) { state.comId = x.dataset.com; return go('comunidade'); }
+  if ((x = A('[data-rastrear]'))) { const it = state.ceg_itens.find(y => y.id === x.dataset.rastrear); if (it) rastrear(it); return; }
+  if ((x = A('[data-camf]'))) { state.camf = x.dataset.camf; return render(); }
+  if ((x = A('[data-cxrec]')) || (x = A('[data-cxcam]'))) {
+    const rec = !!x.dataset.cxrec, cid = x.dataset.cxrec || x.dataset.cxcam;
+    const l = state.ceg_itens.filter(i => i.ceg_id === cid && statusOf(i).k === (rec ? 'cam' : 'pago'));
+    if (!armed(x, rec ? `Clique de novo: recebi os ${l.length}` : `Clique de novo: ${l.length} a caminho`)) return;
+    for (const i of l) await setEtapa(i, rec ? 'recebido' : 'a_caminho');
+    render(); return toast(rec ? `${l.length} itens recebidos e adicionados à coleção` : 'Caixa marcada como a caminho');
+  }
+  if ((x = A('[data-cxrast]'))) { const [cid, k] = x.dataset.cxrast.split(':'); return openRastreio(state.ceg_itens.filter(i => i.ceg_id === cid && statusOf(i).k === (k === 'cam' ? 'cam' : 'pago')).map(i => i.id)); }
   if ((x = A('[data-goitem]'))) {
     const i = state.ceg_itens.find(y => y.id === x.dataset.goitem); if (!i) return;
     state.cegId = i.ceg_id; state.ctab = 'todos'; state.cq = ''; if (state.view !== 'ceg') go('ceg'); else fillCeg();
@@ -2153,6 +2303,7 @@ document.addEventListener('click', async e => {
     const ids = [...state.sel].filter(id => state.ceg_itens.some(i => i.id === id && i.ceg_id === state.cegId));
     if (!ids.length) return toast('Selecione os itens primeiro');
     const kind = x.dataset.bulk;
+    if (kind === 'rastreio') return openRastreio(ids);
     if (kind === 'del') { if (!armed(x, `Clique de novo para excluir ${ids.length}`)) return; for (const id of ids) await removeRow('ceg_itens', id); state.sel.clear(); render(); return toast(`${ids.length} itens excluídos`); }
     for (const id of ids) await setEtapa(state.ceg_itens.find(i => i.id === id), kind === 'pago' ? 'pago' : kind === 'cam' ? 'a_caminho' : 'recebido');
     state.sel.clear(); render();
