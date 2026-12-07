@@ -490,7 +490,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207230116';
+const BUILD = '20261207230333';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2213,7 +2213,7 @@ function viewMontarWl() {
   return `<div class="btabs">${wlBoards().map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-wlb="${x.id}">${esc(x.nome || 'wishlist')}</button>`).join('')}<button class="btn sm soft" data-act="wl-novo">${ic('plus', 16)} Nova</button></div>
     <div class="card wlopts">
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
-      <label>Vagas<input type="number" id="wl-vagas" min="1" max="60" value="${b.vagas}"></label>
+      <label>Vagas (digite o número)<input type="text" inputmode="numeric" id="wl-vagas" value="${b.vagas}" autocomplete="off"></label>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="full"><small class="muted">Textos de cada vaga</small><div class="seg"><label class="pg"><input type="checkbox" id="wl-mera" ${b.mEra !== false ? 'checked' : ''}> Era em cima</label><label class="pg"><input type="checkbox" id="wl-mpob" ${b.mPob !== false ? 'checked' : ''}> POB embaixo</label><label class="pg"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Nome do membro</label></div></div>
       <label>Tamanho dos textos<input type="range" id="wl-txt" min="0.6" max="1.5" step="0.05" value="${b.txt || 1}"></label>
@@ -3187,7 +3187,6 @@ document.addEventListener('input', e => {
   else if (t.id === 'fsera') FS.gEra = t.value;
   else if (['s-nome', 's-arroba', 's-titulo', 's-subtitulo'].includes(t.id)) { state.settings[t.id.slice(2)] = t.value; saveSettingsSoon(); }
   else if (t.id === 's-accent') { state.settings.accent = t.value; saveSettingsSoon(false); }
-  else if (t.id === 'wl-vagas') { const b = wlBoard(); b.vagas = Math.max(1, Math.min(60, parseInt(t.value) || 1)); for (const k in b.slots || {}) if (+k >= b.vagas) delete b.slots[k]; wlSalva(); render(); }
   else if (t.id === 'wl-cols') { wlBoard().cols = +t.value; wlSalva(); render(); }
   else if (t.id === 'wl-nomes') { wlBoard().nomes = t.checked; wlSalva(); render(); }
   else if (t.id === 'wl-mera') { wlBoard().mEra = t.checked; wlSalva(); render(); }
@@ -3200,6 +3199,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'wl-vagas') { const b = wlBoard(); b.vagas = Math.max(1, Math.min(60, parseInt(t.value) || 1)); for (const k in b.slots || {}) if (+k >= b.vagas) delete b.slots[k]; wlSalva(); render(); return; }
   if (t.id === 'estado') { state.estado = t.value; fillGrid(); }
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
   else if (t.id === 'pm') { state.pm = t.value; fillPanel(); }
