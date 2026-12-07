@@ -460,6 +460,7 @@ input[type=color]{padding:3px;height:42px}
 .wlgrid{display:grid;gap:12px}.wlslot{position:relative;aspect-ratio:55/85;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(30,20,50,.15);overflow:hidden;display:grid;place-items:center;cursor:pointer}
 .wlslot img{width:100%;height:100%;object-fit:cover}.wlslot .vz{display:flex;flex-direction:column;align-items:center;color:var(--bc);opacity:.8}.wlslot .vz small{color:#b4abc7;font-weight:700}.wlslot.pick{outline:3px solid var(--accent);outline-offset:2px}
 .wlslot .wln{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:11px;padding:10px 4px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlcell{display:flex;flex-direction:column;gap:4px}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(11px * var(--wt,1));padding:3px 4px;color:#3b2a4d;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
@@ -489,7 +490,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207225654';
+const BUILD = '20261207230116';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2200,9 +2201,10 @@ async function importar(file) {
 const ENFEITES = [['coracoes', 'Coraçõezinhos', 'heart'], ['estrelas', 'Estrelinhas', 'estrela'], ['brilhos', 'Brilhos', 'brilho'], ['lacos', 'Laços', 'laco'], ['nuvens', 'Nuvens', 'nuvem'], ['flores', 'Flores', 'flor']];
 const wlBoards = () => state.settings.wlBoards || [];
 const wlBoard = () => wlBoards().find(b => b.id === state.wlBoard) || wlBoards()[0];
+const wlTxt = (b, i, c) => ({ era: b.textos?.[i]?.era ?? c?.album ?? '', pob: b.textos?.[i]?.pob ?? c?.pob ?? '' });
 const wlCols = b => b.cols || Math.min(6, Math.max(1, Math.ceil(Math.sqrt(b.vagas * 0.8))));
 function wlSalva() { state.settings.wlBoards = [...wlBoards()]; saveSettingsSoon(false); }
-function novoWlBoard() { const b = { id: uid(), nome: 'my wishlist', vagas: 9, cols: 0, cor: '#f9a8d4', estilo: 'coracoes', enfeites: ['coracoes', 'estrelas'], nomes: true, slots: {} }; state.settings.wlBoards = [...wlBoards(), b]; state.wlBoard = b.id; wlSalva(); return b; }
+function novoWlBoard() { const b = { id: uid(), nome: 'my wishlist', vagas: 9, cols: 0, cor: '#f9a8d4', estilo: 'coracoes', enfeites: ['coracoes', 'estrelas'], nomes: false, mEra: true, mPob: true, txt: 1, gap: .5, slots: {}, textos: {} }; state.settings.wlBoards = [...wlBoards(), b]; state.wlBoard = b.id; wlSalva(); return b; }
 function viewMontarWl() {
   const b = wlBoard();
   if (!b) return `<div class="empty card"><h2>Monte a sua wishlist</h2><p>Escolha quantas vagas quer, dê um nome, coloque os PCs da sua wishlist e enfeites fofos, e baixe a imagem para postar.</p><button class="btn pri" data-act="wl-novo">${ic('plus', 18)} Criar wishlist</button></div>`;
@@ -2213,17 +2215,22 @@ function viewMontarWl() {
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
       <label>Vagas<input type="number" id="wl-vagas" min="1" max="60" value="${b.vagas}"></label>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="switch"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Mostrar membro, álbum e versão</label>
+      <div class="full"><small class="muted">Textos de cada vaga</small><div class="seg"><label class="pg"><input type="checkbox" id="wl-mera" ${b.mEra !== false ? 'checked' : ''}> Era em cima</label><label class="pg"><input type="checkbox" id="wl-mpob" ${b.mPob !== false ? 'checked' : ''}> POB embaixo</label><label class="pg"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Nome do membro</label></div></div>
+      <label>Tamanho dos textos<input type="range" id="wl-txt" min="0.6" max="1.5" step="0.05" value="${b.txt || 1}"></label>
+      <label>Tamanho das vagas<input type="range" id="wl-gap" min="0" max="1" step="0.05" value="${b.gap ?? .5}"></label>
+      <div class="full"><small class="muted">Foto de fundo</small><div class="row"><button type="button" class="btn soft sm" data-act="wl-fundo">${ic('image', 15)} ${b.fundo?.url ? 'Trocar foto' : 'Escolher foto'}</button>${b.fundo?.url ? `<button type="button" class="btn ghost sm" data-act="wl-semfundo">Tirar foto</button>` : ''}</div>
+        ${b.fundo?.url ? `<div class="seg" style="margin-top:6px">${[['preencher', 'Preencher'], ['inteira', 'Inteira'], ['dupla', '2x lado a lado'], ['repetir', 'Repetida']].map(([k, l]) => `<button type="button" data-wlfm="${k}" class="${(b.fundo.modo || 'preencher') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="sliders" style="margin-top:6px"><label>Suavizar<input type="range" data-wlfk="veil" min="0" max="0.9" step="0.05" value="${b.fundo.veil ?? .3}"></label><label>Desfocar<input type="range" data-wlfk="blur" min="0" max="20" step="1" value="${b.fundo.blur || 0}"></label><label>Tamanho<input type="range" data-wlfk="zoom" min="0.5" max="2.5" step="0.05" value="${b.fundo.zoom || 1}"></label></div>` : ''}</div>
       <div class="full"><small class="muted">Cor do fundo</small><div class="bcores">${BCORES.map(c => `<button type="button" data-wlcor="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" id="wl-cor" value="${b.cor}"></label></div></div>
       <div class="full"><small class="muted">Estampa</small><div class="seg">${BESTILOS.map(([k, l]) => `<button type="button" data-wlest="${k}" class="${(b.estilo || 'lisa') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <div class="full"><small class="muted">Enfeites fofos</small><div class="seg">${ENFEITES.map(([k, l, i]) => `<button type="button" data-wlenf="${k}" class="${(b.enfeites || []).includes(k) ? 'on' : ''}">${ic(i, 13)} ${l}</button>`).join('')}</div></div>
       <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button></div>
     </div>
     <div class="bwrap">
-      <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor}">
+      <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fundo?.url ? `background-image:linear-gradient(rgba(255,255,255,${b.fundo.veil ?? .3}),rgba(255,255,255,${b.fundo.veil ?? .3})),url('${esc(b.fundo.url)}');background-size:cover;background-position:center` : ''}">
         <div class="wltit">${(b.enfeites || []).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.enfeites || []).slice(2, 4).concat((b.enfeites || []).slice(0, 1)).slice(0, 2).map(k => ic(ENFEITES.find(e => e[0] === k)[2], 22)).join('')}</div>
-        <div class="wlgrid" style="grid-template-columns:repeat(${wlCols(b)},1fr)">${Array.from({ length: b.vagas }, (_, i) => { const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i;
-          return `<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''}" data-wlslot="${i}">${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}${c.album || c.versao ? `<small>${esc([c.album, c.versao].filter(Boolean).join(' · '))}</small>` : ''}</b>` : ''}</div>`; }).join('')}</div>
+        <div class="wlgrid" style="grid-template-columns:repeat(${wlCols(b)},1fr);gap:${6 + (b.gap ?? .5) * 24}px">${Array.from({ length: b.vagas }, (_, i) => { const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
+          return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''}" data-wlslot="${i}">${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="POB" aria-label="POB da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>
       </div></div>
       <aside class="panel card"><h3>Sua wishlist</h3>
         <label class="search">${ic('search', 18)}<input id="wl-q" type="search" placeholder="Buscar…" value="${esc(state.wlq || '')}"></label>
@@ -2233,10 +2240,11 @@ function viewMontarWl() {
 }
 async function wlCanvas(b) {
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', font = getComputedStyle(document.body).fontFamily, s = state.settings;
-  const cols = wlCols(b), rows = Math.ceil(b.vagas / cols), W = 1080, pad = 70, gap = 22, cw = (W - pad * 2 - gap * (cols - 1)) / cols, ch = cw * 85 / 55, capH = b.nomes ? 66 : 0;
-  const H = Math.round(250 + rows * (ch + capH) + (rows - 1) * gap + 130);
+  const k = b.txt || 1, cols = wlCols(b), rows = Math.ceil(b.vagas / cols), W = 1080, pad = 70, gap = 10 + (b.gap ?? .5) * 40, cw = (W - pad * 2 - gap * (cols - 1)) / cols, ch = cw * 85 / 55, fs = Math.max(14, Math.min(30, cw / 7)) * k, eraH = b.mEra !== false ? fs + 12 : 0, capH = (b.nomes ? fs + 10 : 0) + (b.mPob !== false ? fs + 10 : 0);
+  const H = Math.round(250 + rows * (eraH + ch + capH) + (rows - 1) * gap + 130);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.fillStyle = b.cor; x.fillRect(0, 0, W, H); estampa(x, b.estilo || 'lisa', 0, 0, W, H, b.cor);
+  if (b.fundo?.url) { const im = await loadImgCORS(b.fundo.url); if (im) { desenhaFundo(x, { img: im, modo: b.fundo.modo, zoom: b.fundo.zoom, blur: b.fundo.blur }, W, H); x.fillStyle = `rgba(255,255,255,${b.fundo.veil ?? .3})`; x.fillRect(0, 0, W, H); } }
   const ink = claro(b.cor) ? '#3b2a4d' : '#ffffff';
   // enfeites espalhados
   let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; const enf = b.enfeites || [];
@@ -2247,12 +2255,15 @@ async function wlCanvas(b) {
   const tw = x.measureText(tit).width; x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 98, 36); heart(x, W / 2 + tw / 2 + 50, 98, 36);
   const falhou = [];
   for (let i = 0; i < b.vagas; i++) {
-    const col = i % cols, row = Math.floor(i / cols), px = pad + col * (cw + gap), py = 220 + row * (ch + capH + gap), card = cardById(b.slots?.[i]);
+    const col = i % cols, row = Math.floor(i / cols), px = pad + col * (cw + gap), py0 = 220 + row * (eraH + ch + capH + gap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
+    const fit = t => { while (t && x.measureText(t).width > cw) t = t.slice(0, -1); return t; };
+    if (eraH && tx.era) { x.textAlign = 'center'; x.fillStyle = ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + fs * .8); }
     x.save(); x.shadowColor = 'rgba(30,20,50,.2)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, px, py, cw, ch, 16); x.fill(); x.restore();
     if (card) { const im = await loadImgCORS(card.img); if (im) { x.save(); rr(x, px + 6, py + 6, cw - 12, ch - 12, 12); x.clip(); const r = Math.max((cw - 12) / im.width, (ch - 12) / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + 6 + (cw - 12 - iw) / 2, py + 6 + (ch - 12 - ih) / 2, iw, ih); x.restore(); } else { if (card.img) falhou.push(card.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 ${Math.max(16, cw / 8)}px ${font}`; x.fillText(card.membro || 'PC', px + cw / 2, py + ch / 2); } }
     else { x.fillStyle = claro(b.cor) ? b.cor : mixHex(b.cor, '#ffffff', .6); heart(x, px + cw / 2, py + ch / 2 - cw * .14, cw * .28); x.fillStyle = '#b4abc7'; x.font = `700 ${Math.max(14, cw / 9)}px ${font}`; x.fillText(String(i + 1), px + cw / 2, py + ch / 2 + cw * .28); }
-    if (b.nomes && card) { const fit = t => { while (t && x.measureText(t).width > cw) t = t.slice(0, -1); return t; }; x.fillStyle = ink; x.font = `700 ${Math.max(16, Math.min(26, cw / 7))}px ${font}`; x.fillText(fit(card.membro || ''), px + cw / 2, py + ch + 30);
-      x.font = `500 ${Math.max(13, Math.min(19, cw / 9.5))}px ${font}`; x.globalAlpha = .85; x.fillText(fit([card.album, card.versao].filter(Boolean).join(' · ')), px + cw / 2, py + ch + 56); x.globalAlpha = 1; }
+    { let yy = py + ch + fs + 4; x.textAlign = 'center';
+      if (b.nomes && card) { x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; x.fillText(fit(card.membro || ''), px + cw / 2, yy); yy += fs + 10; }
+      if (b.mPob !== false && tx.pob) { x.fillStyle = ink; x.globalAlpha = .9; x.font = `600 ${fs * .8}px ${font}`; x.fillText(fit(tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
   }
   x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText([s.arroba ? '@' + s.arroba.replace(/^@/, '') : s.nome || '', 'WTB ♡'].filter(Boolean).join('  ·  '), 60, H - 50);
   x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('my collection', W - 96, H - 50); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 72, H - 76, 24);
@@ -3179,6 +3190,8 @@ document.addEventListener('input', e => {
   else if (t.id === 'wl-vagas') { const b = wlBoard(); b.vagas = Math.max(1, Math.min(60, parseInt(t.value) || 1)); for (const k in b.slots || {}) if (+k >= b.vagas) delete b.slots[k]; wlSalva(); render(); }
   else if (t.id === 'wl-cols') { wlBoard().cols = +t.value; wlSalva(); render(); }
   else if (t.id === 'wl-nomes') { wlBoard().nomes = t.checked; wlSalva(); render(); }
+  else if (t.id === 'wl-mera') { wlBoard().mEra = t.checked; wlSalva(); render(); }
+  else if (t.id === 'wl-mpob') { wlBoard().mPob = t.checked; wlSalva(); render(); }
   else if (t.id === 'wl-cor') { wlBoard().cor = t.value; wlSalva(); render(); }
   else if (t.dataset?.cortxtl) { state.settings[t.dataset.cortxtl] = t.value; saveSettingsSoon(false); }
   else if (t.id === 's-fzoom') { state.settings.fonteZoom = +t.value; $('#s-fzoom-v').textContent = Math.round(t.value * 100) + '%'; saveSettingsSoon(false); }
@@ -3196,6 +3209,10 @@ document.addEventListener('change', async e => {
   else if (t.dataset?.vrep) { const id = t.dataset.vrep, v = parseFloat(String(t.value).replace(',', '.')), val = isNaN(v) ? 0 : r2(v); const o = id.startsWith('i:') ? state.ceg_itens.find(y => y.id === id.slice(2)) : state.cards.find(y => y.id === id); o.repasse = val; clearTimeout(t._t); t._t = setTimeout(() => save(id.startsWith('i:') ? 'ceg_itens' : 'cards', o), 500); }
   else if (t.dataset?.vrepceg) { const c = state.cards.find(y => y.id === t.dataset.vrepceg); c.repasse_ceg = t.value.trim(); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseFloat(String(t.value).replace(',', '.')); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
+  else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
+  else if (t.id === 'wl-txt') { wlBoard().txt = +t.value; $('.wlboard')?.style.setProperty('--wt', t.value); wlSalva(); }
+  else if (t.id === 'wl-gap') { wlBoard().gap = +t.value; const g = $('.wlgrid'); if (g) g.style.gap = (6 + t.value * 24) + 'px'; wlSalva(); }
+  else if (t.dataset?.wlfk) { wlBoard().fundo[t.dataset.wlfk] = +t.value; wlSalva(); if (t.dataset.wlfk === 'veil') { clearTimeout(t._t); t._t = setTimeout(render, 200); } }
   else if (t.id === 'wl-nome') { wlBoard().nome = t.value; wlSalva(); const tt = $('.wltit span'); if (tt) tt.textContent = t.value || 'my wishlist'; $$('[data-wlb]').forEach(b2 => { if (b2.dataset.wlb === state.wlBoard) b2.textContent = t.value || 'wishlist'; }); }
   else if (t.id === 'wl-q') { state.wlq = t.value; clearTimeout(t._t); t._t = setTimeout(() => { render(); const q2 = $('#wl-q'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } }, 250); }
   else if (t.id === 's-vpub') { state.settings.vitrinePublica = t.checked; if (t.checked && !state.settings.vitrineSlug) state.settings.vitrineSlug = (slugify(state.settings.arroba || state.settings.nome) || 'vitrine') + '-' + Math.random().toString(36).slice(2, 6); store.saveSettings(state.settings).then(() => { render(); toast(t.checked ? 'Link público ligado' : 'Link público desligado'); }); }
@@ -3230,7 +3247,9 @@ document.addEventListener('click', async e => {
     case 'vaddceg': return openVitrineAddCeg();
     case 'wl-novo': novoWlBoard(); state.wlTab = 'montar'; return render();
     case 'wl-baixar': return wlBaixar();
-    case 'wl-auto': { const b = wlBoard(), q = state.cards.filter(c => c.estado === 'quero').reverse(), usados = new Set(Object.values(b.slots || {})); b.slots ||= {}; let k = 0; for (let i = 0; i < b.vagas; i++) { if (b.slots[i] && cardById(b.slots[i])) continue; while (k < q.length && usados.has(q[k].id)) k++; if (k < q.length) { b.slots[i] = q[k].id; usados.add(q[k++].id); } } wlSalva(); return render(); }
+    case 'wl-fundo': { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const b = wlBoard(), r = await store.putFile(await shrink(f, 1800, .86), 'jpg'); if (b.fundo?.path) store.dropFile(b.fundo.path); b.fundo = { ...(b.fundo || {}), url: r.url, path: r.path }; wlSalva(); render(); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; return inp.click(); }
+    case 'wl-semfundo': { const b = wlBoard(); if (b.fundo?.path) store.dropFile(b.fundo.path); delete b.fundo; wlSalva(); return render(); }
+    case 'wl-auto': { const b = wlBoard(), q = state.cards.filter(c => c.estado === 'quero').reverse(), usados = new Set(Object.values(b.slots || {})); b.slots ||= {}; let k = 0; for (let i = 0; i < b.vagas; i++) { if (b.slots[i] && cardById(b.slots[i])) continue; while (k < q.length && usados.has(q[k].id)) k++; if (k < q.length) { if (b.textos) delete b.textos[i]; b.slots[i] = q[k].id; usados.add(q[k++].id); } } wlSalva(); return render(); }
     case 'wl-limpar': { const b = wlBoard(); b.slots = {}; wlSalva(); return render(); }
     case 'wl-excluir': { if (!armed(A('[data-act]'), 'Clique de novo para excluir')) return; state.settings.wlBoards = wlBoards().filter(x => x.id !== state.wlBoard); state.wlBoard = null; wlSalva(); return render(); }
     case 'vcopiar': { const u = $('#s-vurl').value; navigator.clipboard?.writeText(u).then(() => toast('Link copiado!'), () => { $('#s-vurl').select(); toast('Selecionei o link: é só copiar'); }); return; }
@@ -3288,11 +3307,12 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-wltab]'))) { state.wlTab = x.dataset.wltab; return render(); }
   if ((x = A('[data-wlb]'))) { state.wlBoard = x.dataset.wlb; state.wlPick = null; return render(); }
   if ((x = A('[data-wltira]'))) { const b = wlBoard(); delete b.slots[x.dataset.wltira]; wlSalva(); return render(); }
+  if ((x = A('[data-wlfm]'))) { wlBoard().fundo.modo = x.dataset.wlfm; wlSalva(); return render(); }
   if ((x = A('[data-wlcor]'))) { wlBoard().cor = x.dataset.wlcor; wlSalva(); return render(); }
   if ((x = A('[data-wlest]'))) { wlBoard().estilo = x.dataset.wlest; wlSalva(); return render(); }
   if ((x = A('[data-wlenf]'))) { const b = wlBoard(), k = x.dataset.wlenf; b.enfeites = (b.enfeites || []).includes(k) ? b.enfeites.filter(y => y !== k) : [...(b.enfeites || []), k]; wlSalva(); return render(); }
-  if ((x = A('[data-wlcard]'))) { const id = x.dataset.wlcard, b = wlBoard(); if (state.wlPick?.slot != null) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === id) delete b.slots[k]; b.slots[state.wlPick.slot] = id; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.card === id ? null : { card: id }; return render(); }
-  if ((x = A('[data-wlslot]'))) { const i = +x.dataset.wlslot, b = wlBoard(); if (state.wlPick?.card) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === state.wlPick.card) delete b.slots[k]; b.slots[i] = state.wlPick.card; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.slot === i ? null : { slot: i }; return render(); }
+  if ((x = A('[data-wlcard]'))) { const id = x.dataset.wlcard, b = wlBoard(); if (state.wlPick?.slot != null) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === id) delete b.slots[k]; b.slots[state.wlPick.slot] = id; if (b.textos) delete b.textos[state.wlPick.slot]; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.card === id ? null : { card: id }; return render(); }
+  if ((x = A('[data-wlslot]'))) { const i = +x.dataset.wlslot, b = wlBoard(); if (state.wlPick?.card) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === state.wlPick.card) delete b.slots[k]; b.slots[i] = state.wlPick.card; if (b.textos) delete b.textos[i]; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.slot === i ? null : { slot: i }; return render(); }
   if ((x = A('[data-vaba]'))) { state.vaba = x.dataset.vaba; return render(); }
   if ((x = A('[data-vpick]'))) { const sel = vSel(state.vaba || 'wts'), id = x.dataset.vpick; sel.has(id) ? sel.delete(id) : sel.add(id); return render(); }
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
