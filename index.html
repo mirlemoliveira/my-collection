@@ -514,7 +514,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207234630';
+const BUILD = '20261207234749';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1054,6 +1054,15 @@ function fillGrid() {
 
 // ===== Modal =====
 function showModal(html) { const m = $('#modal'); m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; }
+// listas da wishlist (vagas, fonte): depois de clicar, as setas do teclado mudam a opção, mesmo se a lista perder o foco
+{ let alvo = null;
+  document.addEventListener('pointerdown', e => { const l = e.target.closest?.('#wl-vagas, #wl-fonte'); alvo = l ? l.id : null; }, true);
+  document.addEventListener('keydown', e => {
+    if (!alvo || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return; const el = document.getElementById(alvo); if (!el) { alvo = null; return; }
+    if (document.activeElement === el) return; const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    e.preventDefault(); const i = Math.max(0, Math.min(el.options.length - 1, el.selectedIndex + (e.key === 'ArrowDown' ? 1 : -1))); if (i === el.selectedIndex) return;
+    el.selectedIndex = i; el.dispatchEvent(new Event('change', { bubbles: true })); const n = document.getElementById(alvo); n?.focus({ preventScroll: true }); n?.options[n.selectedIndex]?.scrollIntoView({ block: 'nearest' });
+  }, true); }
 // pergunta simples de Sim ou Não, com fundo branco
 function confirma(titulo, texto = '') {
   return new Promise(res => {
