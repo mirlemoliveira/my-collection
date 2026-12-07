@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>my collection</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#8b5cf6">
@@ -129,6 +129,8 @@ main{padding:26px 30px 48px;max-width:1500px}
 .stat span{color:var(--muted);font-size:12px}
 .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .stat .bar{grid-column:1/-1;margin-top:12px}
+@media(max-width:700px){.tabs:has(.search.big){flex-wrap:wrap}.tabs .search.big{flex:1 1 100%}.tabs:has(.search.big) select{flex:1 1 auto}}
+@media(max-width:700px){.stat{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:16px 12px}.stat .ico{grid-row:auto;margin-bottom:6px}.stat b{white-space:normal}.stat .bar{width:100%}}
 .bar i{display:block;height:100%;border-radius:9px;background:var(--c,var(--accent))}
 .wr{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start}
 @media(max-width:1260px){.wr{grid-template-columns:minmax(0,1fr)}}
@@ -175,6 +177,8 @@ main{padding:26px 30px 48px;max-width:1500px}
 .cap small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{position:absolute;top:14px;left:14px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card);color:var(--accent);box-shadow:0 1px 4px #0002}
 .badge.r{left:auto;right:14px;color:var(--muted)}
+.embadge{position:absolute;top:12px;left:12px;width:26px;height:26px;border-radius:50%;background:var(--card);box-shadow:0 1px 4px #0003;display:grid;place-items:center;font-size:14px;font-style:normal;line-height:1}
+.estchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.estchips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}.estchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}.estchips small{opacity:.7;font-weight:600}.estchips .em{font-size:16px;line-height:1}
 /* binder */
 .btabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .btabs .on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -505,7 +509,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207232857';
+const BUILD = '20261207233603';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -678,7 +682,7 @@ const Cloud = {
 // ===== Estado =====
 const state = {
   listas: [], pastas: [], tpl_usuario: [], cdir: null, cards: [], binders: [], comunidades: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
-  view: 'inicio', sub: 'pcs', q: '', membro: '', estado: '', ordem: 'recentes',
+  view: 'inicio', sub: 'pcs', q: '', membro: '', estado: 'tenho', ordem: 'recentes',
   binderId: null, page: 0, pq: '', pm: '', hide: false, pick: null,
   cegId: null, ctab: 'todos', cq: '', csort: 'recentes', sel: new Set(), bq: '', bmode: 'foto',
 };
@@ -957,7 +961,7 @@ function placedSet() { const s = new Set(); state.binders.forEach(b => Object.va
 function pcTile(c, placed) {
   return `<button class="pc" data-open="${c.id}">${phOf(c, 'sem foto')}
     <div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small></div>
-    ${c.estado === 'quero' ? '<i class="badge">quero</i>' : ''}${placed?.has?.(c.id) ? '<i class="badge r">no binder</i>' : ''}${(c.qtd || 1) > 1 ? `<i class="qtd">×${c.qtd}</i>` : ''}</button>`;
+    ${c.estado !== 'vitrine' ? `<i class="embadge" title="${esc((ESTADOS.find(e => e[0] === estOf(c)) || [])[2] || '')}">${estEmoji(c)}</i>` : ''}${placed?.has?.(c.id) ? '<i class="badge r">no binder</i>' : ''}${(c.qtd || 1) > 1 ? `<i class="qtd">×${c.qtd}</i>` : ''}</button>`;
 }
 function viewColecao() {
   const tabs = `<div class="tabs card"><button class="tab ${state.sub === 'pcs' ? 'on' : ''}" data-sub="pcs">${ic('album', 18)} Photocards</button><button class="tab ${state.sub === 'binders' ? 'on' : ''}" data-sub="binders">${ic('book', 18)} Binders</button></div>`;
@@ -966,9 +970,9 @@ function viewColecao() {
   if (!state.cards.length) return head + `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Adicione o primeiro PC. Dá para escolher várias fotos de uma vez.</p><button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button></div>`;
   return head + `<div class="tabs card">
       <label class="search big">${ic('search', 18)}<input id="q" type="search" placeholder="Buscar por membro, álbum, set, POB…" value="${esc(state.q)}"></label>
-      <select id="estado"><option value="">Tenho e quero</option><option value="tenho">Só os que tenho</option><option value="quero">Só os que quero</option></select>
       <select id="ordem"><option value="recentes">Mais recentes</option><option value="membro">Por membro</option><option value="album">Por álbum</option></select>
     </div>
+    <div class="estchips" id="estchips"></div>
     <div id="cpastas"></div>
     <div class="chips" id="chips"></div>
     <p class="muted" id="stats"></p>
@@ -1029,10 +1033,11 @@ async function cPastaExcluir(btn) {
 }
 function fillGrid() {
   if (!$('#grid')) return;
-  $('#estado').value = state.estado; $('#ordem').value = state.ordem;
+  $('#ordem').value = state.ordem;
+  { const cn = k => state.cards.filter(c => c.estado !== 'vitrine' && estOf(c) === k).length; $('#estchips').innerHTML = ESTADOS.map(([k, e, l]) => `<button data-est="${k}" class="${state.estado === k ? 'on' : ''}"><span class="em">${e}</span> ${l}<small>${cn(k)}</small></button>`).join(''); }
   const ds = state.cdir && cPasta(state.cdir) ? cDesc(state.cdir) : null;
   if ($('#cpastas')) $('#cpastas').innerHTML = cPastasHtml();
-  const base = state.cards.filter(c => c.estado !== 'vitrine' && matches(c, state.q, '', state.estado) && (!ds || ds.has(c.pasta_id)));
+  const base = state.cards.filter(c => c.estado !== 'vitrine' && estOf(c) === (state.estado || 'tenho') && matches(c, state.q, '', '') && (!ds || ds.has(c.pasta_id)));
   const count = m => base.filter(c => c.membro === m).length;
   $('#chips').innerHTML = `<button data-membro="" class="${state.membro ? '' : 'on'}">Todos<small>${base.length}</small></button>` +
     membros().map(m => `<button data-membro="${esc(m)}" class="${state.membro === m ? 'on' : ''}">${esc(m)}<small>${count(m)}</small></button>`).join('');
@@ -1092,7 +1097,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
         ${f('membro', 'Membro')}${f('album', 'Álbum / era')}${f('versao', 'Set / versão')}${f('pob', 'POB / loja')}
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
-        <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option>${isNew ? '<option value="ceg">Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
+        <label>Estado<select id="f-estado"><option value="tenho">⭐ Tenho</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
         <label id="f-qtd-l">Quantidade (cópias)<input type="number" id="f-qtd" min="1" max="99" value="${c.qtd || 1}"></label>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
@@ -1101,7 +1106,7 @@ function openCard(id, preset = {}, presetBlob = null) {
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
-  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
+  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
@@ -1135,12 +1140,12 @@ function openCard(id, preset = {}, presetBlob = null) {
         closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
       }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
+      if (c.estado === 'caminho' || c.estado === 'naotenho') c.pasta_id = await pastaFromForm(c.membro);
       if (c.estado === 'tenho') { c.pasta_id = await pastaFromForm(c.membro); c.qtd = Math.max(1, Math.min(99, parseInt($('#f-qtd').value) || 1)); }
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
       else if (semFoto && !blobs.length && !link) { if (c.img_path) store.dropFile(c.img_path); c.img = ''; c.img_path = null; }
-      if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); }
-      if (c.estado === 'vitrine' && state.vsel) vSel(state.vaba || 'wts').add(c.id);
+      if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); if (c.estado === 'vitrine') vSel(state.vaba || 'wts').add(c.id); }
       else {
         let i = 0;
         for (const b of blobs) {
@@ -1177,7 +1182,11 @@ const LAYOUT = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3] };
 const curBinder = () => state.binders.find(b => b.id === state.binderId) || state.binders[0];
 const perView = () => matchMedia('(max-width:760px)').matches ? 1 : 2;
 const cardById = id => state.cards.find(c => c.id === id);
-const ehMeu = c => c.estado !== 'quero' && c.estado !== 'vitrine';
+const ehMeu = c => !['quero', 'vitrine', 'caminho', 'naotenho'].includes(c.estado);
+// marcação de cada PC na coleção, com emoji
+const ESTADOS = [['tenho', '⭐', 'Tenho'], ['caminho', '✈️', 'A caminho'], ['quero', '💗', 'Quero'], ['naotenho', '😢', 'Não tenho']];
+const estOf = c => c.estado || 'tenho';
+const estEmoji = c => (ESTADOS.find(e => e[0] === estOf(c)) || [])[1] || '';
 // o que está num bolso: PC da coleção, PC da wishlist (ainda não tenho) ou item de CEG (a caminho)
 function slotObj(v) {
   if (!v) return null;
@@ -3330,7 +3339,6 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'wl-vagas') { const b = wlBoard(); const ant = wlPP(b), nv = Math.max(1, Math.min(50, parseInt(t.value) || 1)); if (parseInt(t.value) > 50) toast('O limite é 50 vagas por página. Use “Adicionar página” para ter mais.'); const nov = {}, nt = {}, ntx = {}; for (const k in b.slots || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nov[pg * nv + j] = b.slots[k]; } for (const k in b.tenho || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nt[pg * nv + j] = b.tenho[k]; } for (const k in b.textos || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) ntx[pg * nv + j] = b.textos[k]; } b.slots = nov; b.tenho = nt; b.textos = ntx; b.pags = wlPags(b); b.vagas = nv; wlSalva(); render(); return; }
-  if (t.id === 'estado') { state.estado = t.value; fillGrid(); }
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
   else if (t.id === 'pm') { state.pm = t.value; fillPanel(); }
   else if (t.id === 'phide') { state.hide = t.checked; fillPanel(); }
@@ -3473,6 +3481,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-tema]'))) { state.settings.tema = x.dataset.tema; delete state.settings.accent; saveSettingsSoon(); if (state.view === 'config') render(); return; }
   if ((x = A('[data-wl]'))) { state.wl = x.dataset.wl; return render(); }
   if ((x = A('[data-sub]'))) { state.sub = x.dataset.sub; state.pick = null; return render(); }
+  if ((x = A('[data-est]'))) { state.estado = x.dataset.est; return fillGrid(); }
   if ((x = A('[data-membro]'))) { state.membro = x.dataset.membro; return fillGrid(); }
   if ((x = A('[data-open]'))) return openCard(x.dataset.open);
   if ((x = A('[data-tenho]'))) { const c = state.cards.find(y => y.id === x.dataset.tenho); c.estado = 'tenho'; await save('cards', c); render(); return toast('Foi para a coleção!'); }
