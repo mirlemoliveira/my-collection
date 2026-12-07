@@ -281,6 +281,16 @@ main{padding:26px 30px 48px;max-width:1500px}
 .hbar{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px}
 .hbar .bar{height:10px}
 #side[hidden]{display:none!important}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.fold{position:relative;border:0;text-align:left;padding:14px 14px 12px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit;border-top:6px solid var(--fc);transition:transform .15s}
+.fold:hover{transform:translateY(-2px)}.fold>svg{color:var(--fc)}.fold b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fold small{color:var(--muted);font-size:12px}
+.fold.on{outline:2px solid var(--fc);outline-offset:2px}
+.fold .th{display:flex;gap:4px;margin-top:6px;height:48px}.fold .th img,.fold .th i{width:34px;height:48px;border-radius:6px;object-fit:cover;background:var(--soft2);flex:none}
+.fold.add{align-items:center;justify-content:center;text-align:center;color:var(--accent);background:transparent;box-shadow:none;border:2px dashed var(--line);min-height:130px}.fold.add small{max-width:140px}
+.fchip{align-self:flex-start;margin-top:2px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff;background:var(--fc);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcores{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.lcores button{width:32px;height:32px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px transparent;cursor:pointer}.lcores button.on{box-shadow:0 0 0 2px currentColor}
+[hidden]{display:none!important}
+@media(max-width:640px){.folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
 .adm-row{display:grid;grid-template-columns:minmax(0,2.4fr) 1fr 1fr .5fr .5fr;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
 .adm-h{font-size:12px;color:var(--muted);border-top:0;text-transform:uppercase;letter-spacing:.04em}
@@ -427,6 +437,7 @@ const P = {
   home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
   album: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   search: '<circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/>',
+  folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/>',
   heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
   bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
@@ -478,7 +489,8 @@ const dataURLToBlob = async d => (await fetch(d)).blob();
 
 // ===== Tabelas =====
 const KEYS = {
-  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'created_at'],
+  listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
+  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'created_at'],
   ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'created_at'],
@@ -488,7 +500,7 @@ const TABLES = Object.keys(KEYS);
 // ===== Armazenamento local (IndexedDB) =====
 function openIDB() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('colecao-pc', 2);
+    const r = indexedDB.open('colecao-pc', 3);
     r.onupgradeneeded = () => { for (const s of [...TABLES, 'kv']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
@@ -541,7 +553,7 @@ const Cloud = {
 
 // ===== Estado =====
 const state = {
-  cards: [], binders: [], cegs: [], ceg_itens: [], settings: {},
+  listas: [], cards: [], binders: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
   view: 'inicio', sub: 'pcs', q: '', membro: '', estado: '', ordem: 'recentes',
   binderId: null, page: 0, pq: '', pm: '', hide: false, pick: null,
   cegId: null, ctab: 'todos', cq: '', csort: 'recentes', sel: new Set(), bq: '', bmode: 'foto',
@@ -669,7 +681,7 @@ const imgTag = (o, cls = '') => o.img ? `<img class="${cls}" loading="lazy" refe
 const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro || 'PC'))}</div>`;
 
 function render() {
-  try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, bmode: state.bmode })); } catch { }
+  try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, bmode: state.bmode, wl: state.wl })); } catch { }
   renderSide();
   const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, admin: viewAdmin };
   if (state.view === 'ceg' && !state.cegs.some(c => c.id === state.cegId)) state.view = 'cegs';
@@ -800,7 +812,7 @@ const dl = (k, list) => `<datalist id="dl-${k}">${list.map(v => `<option value="
 
 function openCard(id, preset = {}, presetBlob = null) {
   const isNew = !id;
-  const c = isNew ? { id: uid(), membro: state.membro || '', album: '', versao: '', pob: '', nome: '', tags: [], estado: 'tenho', img: '', img_path: null, created_at: new Date().toISOString(), ...preset }
+  const c = isNew ? { id: uid(), membro: state.membro || '', album: '', versao: '', pob: '', nome: '', tags: [], estado: 'tenho', img: '', img_path: null, lista_id: wlAtual(), created_at: new Date().toISOString(), ...preset }
     : structuredClone(state.cards.find(x => x.id === id));
   let blobs = [];
   const on = new Set((c.tags || []).filter(t => QUICK_TAGS.includes(t)));
@@ -817,12 +829,14 @@ function openCard(id, preset = {}, presetBlob = null) {
         ${f('membro', 'Membro')}${f('album', 'Álbum / era')}${f('versao', 'Set / versão')}${f('pob', 'POB / loja')}
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}" placeholder="ex.: selfie com boné"></label>
         <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option></select></label>
+        <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
         <label>Outras etiquetas<input id="f-tags" value="${esc(others)}" placeholder="separe por vírgula"></label>
         <div class="full toggles" id="qt">${QUICK_TAGS.map(t => `<button type="button" data-t="${t}" class="${on.has(t) ? 'on' : ''}">${t}</button>`).join('')}</div>
       </div>
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
+  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; }; $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova');
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; } });
   if (presetBlob) { blobs = [presetBlob]; $('#drop').innerHTML = `<img src="${URL.createObjectURL(presetBlob)}" alt="">`; $('#fnote').textContent = c.cat ? 'Dados preenchidos pelo template. Confira o membro antes de salvar.' : ''; }
   $('#f-link').oninput = e => { const v = e.target.value.trim(); if (v) { blobs = []; $('#drop').innerHTML = `<img referrerpolicy="no-referrer" src="${esc(v)}" alt="">`; } };
@@ -833,6 +847,7 @@ function openCard(id, preset = {}, presetBlob = null) {
     try {
       for (const k of ['membro', 'album', 'versao', 'pob', 'nome']) c[k] = $('#f-' + k).value.trim();
       c.estado = $('#f-estado').value;
+      if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
       c.tags = [...$$('#qt .on').map(b => b.dataset.t), ...$('#f-tags').value.split(',').map(s => s.trim()).filter(Boolean)];
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { c.img = link; c.img_path = null; }
@@ -978,13 +993,66 @@ function fillBusca() {
     ${its.length ? `<div class="list">${its.map(miniItem).join('')}</div>` : '<p class="muted">Nenhum item de CEG encontrado.</p>'}`;
 }
 
-// ===== Wishlist =====
+// ===== Wishlist (pastas criadas por cada pessoa) =====
+const LCORES = ['#8b5cf6', '#ec4899', '#3b82f6', '#0d9488', '#ea6a1f', '#eab308', '#64748b'];
+const listasOrd = () => [...state.listas].sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || (a.created_at || '').localeCompare(b.created_at || ''));
+const listaOf = c => c.lista_id && state.listas.find(l => l.id === c.lista_id);
+const wlAtual = () => state.listas.some(l => l.id === state.wl) ? state.wl : null;
+const listaSelect = (val, id = 'f-lista') => `<select id="${id}"><option value="">Sem pasta</option>${listasOrd().map(l => `<option value="${l.id}" ${l.id === val ? 'selected' : ''}>${esc(l.nome)}</option>`).join('')}<option value="__nova">+ Nova pasta…</option></select>`;
+// Lê o seletor de pasta; se a pessoa escolheu "Nova pasta", cria a pasta antes
+async function listaFromForm(selId, nomeId) {
+  const v = $('#' + selId)?.value || '';
+  if (v !== '__nova') return v || null;
+  const nome = $('#' + nomeId)?.value.trim(); if (!nome) return null;
+  const l = { id: uid(), nome, cor: LCORES[state.listas.length % LCORES.length], ordem: state.listas.length, created_at: new Date().toISOString() };
+  await save('listas', l); return l.id;
+}
+function wireListaSelect(selId, nomeId) {
+  const sel = $('#' + selId), inp = $('#' + nomeId); if (!sel || !inp) return;
+  const upd = () => { inp.hidden = sel.value !== '__nova'; if (!inp.hidden) inp.focus(); }; sel.onchange = upd; upd();
+}
 function viewWishlist() {
-  const list = state.cards.filter(c => c.estado === 'quero').reverse();
-  return top('Wishlist', 'Os PCs que você está procurando.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button>`) +
-    (list.length ? `<div class="grid">${list.map(c => `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small></div>
-      <div class="row"><button class="btn ok sm" data-tenho="${c.id}">${ic('check', 16)} Consegui</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`).join('')}</div>`
-      : `<div class="empty card"><h2>Sua wishlist está vazia</h2><p>Guarde aqui os PCs que você procura. Quando conseguir, é só tocar em "Consegui" que ele vai para a coleção.</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
+  const all = state.cards.filter(c => c.estado === 'quero'), ls = listasOrd();
+  if (state.wl && state.wl !== 'sem' && !wlAtual()) state.wl = '';
+  const cur = state.wl, atual = wlAtual() && state.listas.find(l => l.id === cur);
+  const semPasta = all.filter(c => !listaOf(c));
+  const list = (cur === 'sem' ? semPasta : atual ? all.filter(c => c.lista_id === cur) : all).slice().reverse();
+  const thumbs = arr => `<div class="th">${arr.filter(c => c.img).slice(-4).reverse().map(c => `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(c.img)}" alt="">`).join('') || '<i></i><i></i><i></i>'}</div>`;
+  const tile = (key, nome, cor, arr) => `<button class="fold ${cur === key ? 'on' : ''}" data-wl="${key}" style="--fc:${cor}">${ic('folder', 20)}<b>${esc(nome)}</b><small>${arr.length} PC${arr.length === 1 ? '' : 's'}</small>${thumbs(arr)}</button>`;
+  const folders = `<div class="folders">
+      ${tile('', 'Todas', 'var(--accent)', all)}
+      ${ls.map(l => tile(l.id, l.nome, l.cor || 'var(--accent)', all.filter(c => c.lista_id === l.id))).join('')}
+      ${ls.length && semPasta.length ? tile('sem', 'Sem pasta', '#94a3b8', semPasta) : ''}
+      <button class="fold add" data-act="nova-lista">${ic('plus', 22)}<b>Nova pasta</b><small>ex.: um grupo, um álbum, uma era</small></button>
+    </div>`;
+  const titulo = atual ? atual.nome : cur === 'sem' ? 'Sem pasta' : 'Todas as pastas';
+  const acoes = atual ? `<button class="btn soft sm" data-act="editar-lista">${ic('pen', 16)} Renomear</button><button class="btn ghost sm" data-act="del-lista">${ic('trash', 16)} Excluir pasta</button>` : '';
+  return top('Wishlist', 'Os PCs que você procura, organizados nas suas pastas.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button>`) + folders +
+    `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${acoes}</div></div>` +
+    (list.length ? `<div class="grid">${list.map(c => { const l = !atual && listaOf(c); return `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
+      <div class="row"><button class="btn ok sm" data-tenho="${c.id}">${ic('check', 16)} Consegui</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
+      : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Crie pastas do jeito que quiser (por grupo, álbum, era…) e guarde nelas os PCs que você procura. Quando conseguir, toque em "Consegui" e ele vai para a coleção.'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
+}
+function openLista(edit) {
+  const l = edit ? structuredClone(state.listas.find(x => x.id === state.wl)) : { id: uid(), nome: '', cor: LCORES[state.listas.length % LCORES.length], ordem: state.listas.length, created_at: new Date().toISOString() };
+  if (!l) return;
+  showModal(`<h2>${edit ? 'Renomear pasta' : 'Nova pasta'}</h2>
+    <div class="fields"><label class="full">Nome da pasta<input id="l-nome" value="${esc(l.nome)}" placeholder="ex.: Stray Kids · ATE"></label>
+      <div class="full"><small class="muted">Cor</small><div class="lcores" id="l-cores">${LCORES.map(c => `<button type="button" data-c="${c}" class="${c === l.cor ? 'on' : ''}" style="background:${c}" aria-label="Cor"></button>`).join('')}</div></div></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="l-save">Salvar</button></div>`);
+  $('#l-nome').focus();
+  $('#l-cores').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; l.cor = b.dataset.c; $$('#l-cores button').forEach(x => x.classList.toggle('on', x === b)); };
+  $('#l-save').onclick = async () => {
+    l.nome = $('#l-nome').value.trim(); if (!l.nome) return $('#l-nome').focus();
+    try { await save('listas', l); state.wl = l.id; closeModal(); render(); toast(edit ? 'Pasta salva' : 'Pasta criada'); } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); }
+  };
+}
+async function delLista(btn) {
+  const l = state.listas.find(x => x.id === state.wl); if (!l) return;
+  const n = state.cards.filter(c => c.lista_id === l.id && c.estado === 'quero').length;
+  if (!armed(btn, n ? `Excluir? Os ${n} PCs ficam em "Sem pasta"` : 'Clique de novo para excluir')) return;
+  for (const c of state.cards) if (c.lista_id === l.id) { c.lista_id = null; if (store === Local) await store.save('cards', c); }
+  await removeRow('listas', l.id); state.wl = ''; render(); toast('Pasta excluída');
 }
 
 // ===== CEGs: lista =====
@@ -1835,17 +1903,19 @@ async function fsHot(tid, j) {
     <div class="edit"><div><div class="big tplbig" style="${thStyle(tid, j, 180)}"></div></div>
       <div class="fields"><p class="full muted" style="margin:0">${esc(t.name)}${eraOf(tid, j) ? ' · ' + esc(eraOf(tid, j)) : ''}</p>
         <p class="full" style="margin:0">${c ? '<span class="chip ok">Está na sua coleção</span>' : q ? '<span class="chip bad">Está na sua wishlist</span>' : '<span class="chip gray">Você ainda não tem</span>'}</p>
-        ${c ? '' : `<label class="full">Membro<input id="h-membro" list="dl-hm" placeholder="quem está no card">${dl('hm', membros())}</label>`}</div></div>
+        ${c ? '' : `<label class="full">Membro<input id="h-membro" list="dl-hm" placeholder="quem está no card">${dl('hm', membros())}</label>`}
+        ${c || q ? '' : `<label class="full">Pasta da wishlist (se for "Quero")${listaSelect(wlAtual(), 'h-lista')}<input id="h-lista-nova" placeholder="nome da nova pasta" hidden></label>`}</div></div>
     <div class="actions">${c ? `<button class="btn" data-open="${c.id}">${ic('pen', 16)} Ver na coleção</button>` : `<button class="btn ok" id="h-tenho">${ic('check', 16)} Tenho</button>${q ? '' : `<button class="btn" id="h-quero">${ic('heart', 16)} Quero</button>`}`}<span class="sp"></span><button class="btn" data-act="close">Fechar</button></div>`);
   const mk = async estado => {
     const membro = $('#h-membro')?.value.trim() || '';
-    const base = { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k };
+    const base = { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k, lista_id: estado === 'quero' ? await listaFromForm('h-lista', 'h-lista-nova') : null };
     if (q && estado === 'tenho') { q.estado = 'tenho'; if (membro) q.membro = membro; await save('cards', q); }
     else { const card = { id: uid(), tags: [], img: '', img_path: null, created_at: new Date().toISOString(), estado, ...base }; await setImg(card, await tplBlob(tid, j)); await save('cards', card); }
     closeModal(); FS.flash = j; fsTplFill(); toast(estado === 'tenho' ? 'Adicionado à coleção' : 'Adicionado à wishlist');
   };
   $('#h-tenho') && ($('#h-tenho').onclick = () => mk('tenho'));
   $('#h-quero') && ($('#h-quero').onclick = () => mk('quero'));
+  wireListaSelect('h-lista', 'h-lista-nova');
 }
 
 // ===== Eventos =====
@@ -1888,6 +1958,9 @@ document.addEventListener('click', async e => {
     case 'close-side': return $('#side').classList.remove('open');
     case 'novo-pc': return openCard(null);
     case 'novo-quero': return openCard(null, { estado: 'quero' });
+    case 'nova-lista': return openLista(false);
+    case 'editar-lista': return openLista(true);
+    case 'del-lista': return delLista(A('[data-act]'));
     case 'novo-binder': return openBinder(false);
     case 'editar-binder': return openBinder(true);
     case 'nova-ceg': return openCeg(false);
@@ -1922,6 +1995,7 @@ document.addEventListener('click', async e => {
   }
   let x;
   if ((x = A('[data-tema]'))) { state.settings.tema = x.dataset.tema; delete state.settings.accent; saveSettingsSoon(); if (state.view === 'config') render(); return; }
+  if ((x = A('[data-wl]'))) { state.wl = x.dataset.wl; return render(); }
   if ((x = A('[data-sub]'))) { state.sub = x.dataset.sub; state.pick = null; return render(); }
   if ((x = A('[data-membro]'))) { state.membro = x.dataset.membro; return fillGrid(); }
   if ((x = A('[data-open]'))) return openCard(x.dataset.open);

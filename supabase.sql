@@ -130,3 +130,18 @@ revoke all on function colecao.admin_resumo() from public, anon;
 grant execute on function colecao.sou_admin() to authenticated;
 grant execute on function colecao.admin_resumo() to authenticated;
 commit;
+
+-- Pastas da wishlist (cada pessoa cria as suas)
+begin;
+create table if not exists colecao.listas (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null, cor text, ordem int default 0,
+  created_at timestamptz default now()
+);
+alter table colecao.listas enable row level security;
+create policy dono on colecao.listas for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert, update, delete on colecao.listas to authenticated;
+alter table colecao.cards add column if not exists lista_id uuid references colecao.listas on delete set null;
+create index if not exists cards_lista_idx on colecao.cards(lista_id);
+commit;
