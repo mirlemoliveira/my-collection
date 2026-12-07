@@ -447,7 +447,7 @@ input[type=color]{padding:3px;height:42px}
 #cfgbar{position:sticky;bottom:12px;margin-top:18px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 16px;z-index:5}#cfgbar.dirty{box-shadow:0 0 0 2px var(--accent),var(--sh)}#cfgbar span{margin-right:auto;font-weight:600;display:inline-flex;gap:6px;align-items:center}
 .logos{display:flex;flex-wrap:wrap;gap:6px}.logos button{border:2px solid var(--line);background:var(--card);color:var(--accent);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:64px}.logos button small{color:var(--muted);font-size:11px}.logos button.on{border-color:var(--accent)}.logos span{font-size:18px;line-height:22px}
 .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px}.sliders label{display:flex;flex-direction:column;gap:4px;font-size:13px}
-.pbadge{position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}.pbadge.cam{background:#3b82f6}.pbadge.falta{background:#ef4444}
+.pbadge{position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}.pbadge.cam{background:#3b82f6}.pbadge.falta{background:#ef4444}.pbadge.emo{background:#fff;font-size:12px;line-height:1}
 .pocket.b-falta img,.pcard .ph+.pbadge.falta~*{}.pocket.b-falta img{opacity:.55;filter:grayscale(.6)}.pcard{position:relative}
 .pfil{margin-bottom:8px}.pfil button{font-size:12px;padding:6px 10px}
 .pocket .x.ed{left:4px;right:auto}
@@ -518,7 +518,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207235356';
+const BUILD = '20261207235636';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1219,9 +1219,11 @@ const estEmoji = c => (ESTADOS.find(e => e[0] === estOf(c)) || [])[1] || '';
 function slotObj(v) {
   if (!v) return null;
   if (v.startsWith('i:')) { const i = state.ceg_itens.find(x => x.id === v.slice(2)); if (!i) return null; if (i.card_id && cardById(i.card_id)) return { ...cardById(i.card_id), tipoBolso: 'tenho' }; return { id: v, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }; }
-  const c = cardById(v); if (!c) return null; return { ...c, tipoBolso: c.estado === 'quero' ? 'falta' : 'tenho' };
+  const c = cardById(v); if (!c) return null; return { ...c, tipoBolso: c.estado === 'quero' || c.estado === 'naotenho' ? 'falta' : c.estado === 'caminho' ? 'cam' : 'tenho' };
 }
-const badgeBolso = c => c?.tipoBolso === 'cam' ? `<span class="pbadge cam" title="A caminho">${ic('plane', 12)}</span>` : c?.tipoBolso === 'falta' ? `<span class="pbadge falta" title="Ainda não tenho">${ic('x', 11)}</span>` : '';
+const BOLSO_EMO = { tenho: ['⭐', 'Tenho'], cam: ['✈️', 'A caminho'], falta: ['😢', 'Não tenho'] };
+const bSemEmoji = b => !!(b && state.settings.binderSemEmoji?.[b.id]);
+const badgeBolso = (c, b) => !c || bSemEmoji(b) ? '' : `<span class="pbadge emo" title="${BOLSO_EMO[c.tipoBolso || 'tenho'][1]}">${BOLSO_EMO[c.tipoBolso || 'tenho'][0]}</span>`;
 const PFILTROS = [['tenho', 'Tenho'], ['cam', 'A caminho'], ['falta', 'Não tenho']];
 function viewBinder() {
   const b = curBinder();
@@ -1234,7 +1236,7 @@ function viewBinder() {
       <div>
         <div class="bnav"><button class="iconbtn" data-act="prev" aria-label="Página anterior">${ic('left')}</button><span id="pinfo"></span><button class="iconbtn" data-act="next" aria-label="Próxima página">${ic('right')}</button></div>
         <div class="spread est-${b.estilo || 'lisa'}" id="spread" style="--bc:${bCor(b)}"></div>
-        <div class="bfoot"><button class="btn sm" data-act="add-page">${ic('plus', 16)} Página</button><button class="btn sm" data-act="del-page">Tirar última página</button><button class="btn sm soft" data-act="autofill">Preencher com a lista ao lado</button></div>
+        <div class="bfoot"><label class="ck" style="margin-right:auto"><input type="checkbox" id="b-emoji" ${bSemEmoji(b) ? '' : 'checked'}> Mostrar emojis (⭐ ✈️ 😢)</label><button class="btn sm" data-act="add-page">${ic('plus', 16)} Página</button><button class="btn sm" data-act="del-page">Tirar última página</button><button class="btn sm soft" data-act="autofill">Preencher com a lista ao lado</button></div>
       </div>
       <aside class="panel card">
         <h3>Sua coleção</h3>
@@ -1249,8 +1251,9 @@ function viewBinder() {
 }
 function panelCards(b) {
   const inB = new Set(Object.values(b.slots)), f = state.pfil || 'tenho';
-  if (f === 'cam') return state.ceg_itens.filter(i => cegOf(i) && pend(i) <= 0 && tot(i) > 0 && i.etapa !== 'recebido' && matches(i, state.pq, state.pm, '') && !(state.hide && inB.has('i:' + i.id))).map(i => ({ id: 'i:' + i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }));
-  return sorted(state.cards.filter(c => (f === 'falta' ? c.estado === 'quero' : ehMeu(c)) && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f }));
+  if (f === 'cam') return [...sorted(state.cards.filter(c => c.estado === 'caminho' && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: 'cam' })), ...state.ceg_itens.filter(i => cegOf(i) && pend(i) <= 0 && tot(i) > 0 && i.etapa !== 'recebido' && matches(i, state.pq, state.pm, '') && !(state.hide && inB.has('i:' + i.id))).map(i => ({ id: 'i:' + i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }))];
+  const cams = f === 'cam' ? [] : null;
+  return sorted(state.cards.filter(c => (f === 'falta' ? (c.estado === 'quero' || c.estado === 'naotenho') : ehMeu(c)) && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f }));
 }
 function fillBinder() {
   const b = curBinder(); if (!b || !$('#spread')) return;
@@ -1265,7 +1268,7 @@ function fillBinder() {
     for (let i = 0; i < b.bolsos; i++) {
       const g = p * b.bolsos + i, c = slotObj(b.slots[g]);
       const picked = state.pick?.type === 'slot' && state.pick.g === g;
-      cells += `<div class="pocket ${picked ? 'pick' : ''} ${c ? 'b-' + c.tipoBolso : ''}" data-g="${g}" ${c ? `draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}"` : ''}>${c ? (imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`) + badgeBolso(c) + `<button class="x" data-unslot="${g}" aria-label="Tirar do binder">${ic('x', 14)}</button>` + (c.tipoBolso !== 'cam' ? `<button class="x ed" data-open="${c.id}" aria-label="Editar PC e foto" title="Editar PC e foto">${ic('pen', 12)}</button>` : '') : ''}</div>`;
+      cells += `<div class="pocket ${picked ? 'pick' : ''} ${c ? 'b-' + c.tipoBolso : ''}" data-g="${g}" ${c ? `draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}"` : ''}>${c ? (imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`) + badgeBolso(c, b) + `<button class="x" data-unslot="${g}" aria-label="Tirar do binder">${ic('x', 14)}</button>` + (c.tipoBolso !== 'cam' ? `<button class="x ed" data-open="${c.id}" aria-label="Editar PC e foto" title="Editar PC e foto">${ic('pen', 12)}</button>` : '') : ''}</div>`;
     }
     const w = `min(440px, calc((100vh - 280px) / ${rows} * ${55 / 85} * ${cols} + ${(cols - 1) * 10 + 24}px))`;
     html += `<div class="page" style="grid-template-columns:repeat(${cols},1fr);width:${w}">${cells}<div class="pn">página ${p + 1}</div></div>`;
@@ -1390,9 +1393,9 @@ async function binderCanvas(b, pages, fmt, tema, fundo) {
         else { if (card.img) falhou.push(card.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 20px ${font}`; x.textAlign = 'center'; x.fillText(card.membro || 'PC', px + pw / 2, py + ph / 2); }
       }
       x.strokeStyle = 'rgba(0,0,0,.06)'; x.lineWidth = 2; rr(x, px, py, pw, ph, 12); x.stroke();
-      if (card && card.tipoBolso !== 'tenho') { const cam = card.tipoBolso === 'cam', r0 = Math.max(12, pw * .11), bx = px + pw - r0 - 8, by = py + ph - r0 - 8;
-        if (!cam) { x.fillStyle = 'rgba(255,255,255,.35)'; rr(x, px, py, pw, ph, 12); x.fill(); }
-        x.fillStyle = cam ? '#3b82f6' : '#ef4444'; x.beginPath(); x.arc(bx, by, r0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = `800 ${r0 * 1.2}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(cam ? '✈' : '✕', bx, by + 1); x.textBaseline = 'alphabetic'; }
+      if (card) { const tipo = card.tipoBolso || 'tenho', r0 = Math.max(12, pw * .11), bx = px + pw - r0 - 8, by = py + ph - r0 - 8;
+        if (tipo === 'falta') { x.fillStyle = 'rgba(255,255,255,.35)'; rr(x, px, py, pw, ph, 12); x.fill(); }
+        if (!bSemEmoji(b)) { x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 6; x.fillStyle = '#fff'; x.beginPath(); x.arc(bx, by, r0, 0, 7); x.fill(); x.restore(); x.font = `${r0 * 1.15}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(BOLSO_EMO[tipo][0], bx, by + 1); x.textBaseline = 'alphabetic'; } }
     }
     x.fillStyle = '#a49cb8'; x.font = `600 18px ${font}`; x.textAlign = 'center'; x.fillText(`página ${p + 1}`, ox + pageW / 2, oy + pageH - 12);
   }
@@ -1521,8 +1524,7 @@ function viewWishlist() {
   const semPasta = all.filter(c => !listaOf(c));
   const wlCam = c => (c.tags || []).includes('caminho');
   const list0 = (cur === 'sem' ? semPasta : atual ? all.filter(c => c.lista_id === cur) : all).slice().reverse();
-  const wf = state.wlEm || '', list = list0.filter(c => !wf || (wf === 'caminho' ? wlCam(c) : !wlCam(c)));
-  const emchips = `<div class="estchips"><button data-wlem="" class="${!wf ? 'on' : ''}">Todos<small>${list0.length}</small></button><button data-wlem="naotenho" class="${wf === 'naotenho' ? 'on' : ''}"><span class="em">😢</span> Não tenho<small>${list0.filter(c => !wlCam(c)).length}</small></button><button data-wlem="caminho" class="${wf === 'caminho' ? 'on' : ''}"><span class="em">✈️</span> A caminho<small>${list0.filter(wlCam).length}</small></button></div>`;
+  const list = list0;
   const thumbs = arr => `<div class="th">${arr.filter(c => c.img).slice(-4).reverse().map(c => `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(c.img)}" alt="">`).join('') || '<i></i><i></i><i></i>'}</div>`;
   const tile = (key, nome, cor, arr) => `<button class="fold ${cur === key ? 'on' : ''}" data-wl="${key}" style="--fc:${cor}">${ic('folder', 20)}<b>${esc(nome)}</b><small>${arr.length} PC${arr.length === 1 ? '' : 's'}</small>${thumbs(arr)}</button>`;
   const folders = `<div class="folders">
@@ -1534,9 +1536,9 @@ function viewWishlist() {
   const titulo = atual ? atual.nome : cur === 'sem' ? 'Sem pasta' : 'Todas as pastas';
   const acoes = atual ? `<button class="btn soft sm" data-act="editar-lista">${ic('pen', 16)} Renomear</button><button class="btn ghost sm" data-act="del-lista">${ic('trash', 16)} Excluir pasta</button>` : '';
   return top('Wishlist', 'Os PCs que você procura, organizados nas suas pastas.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button>`) + wtabs + folders +
-    `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${acoes}</div></div>` + emchips +
-    (list.length ? `<div class="grid">${list.map(c => { const l = !atual && listaOf(c); return `<div class="pc"><i class="embadge" title="${wlCam(c) ? 'A caminho' : 'Não tenho'}">${wlCam(c) ? '✈️' : '😢'}</i>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
-      <div class="row"><button class="btn ok sm" data-tenho="${c.id}" title="Vai para a coleção como ⭐ Tenho">⭐ Consegui</button><button class="btn soft sm" data-wlcam="${c.id}" title="${wlCam(c) ? 'Voltar para não tenho' : 'Marcar como a caminho'}">${wlCam(c) ? '😢' : '✈️'}</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
+    `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${acoes}</div></div>` +
+    (list.length ? `<div class="grid">${list.map(c => { const l = !atual && listaOf(c); return `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
+      <div class="row"><button class="btn ok sm" data-tenho="${c.id}" title="Vai para a coleção como ⭐ Tenho">⭐ Consegui</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
       : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Crie pastas do jeito que quiser (por grupo, álbum, era…) e guarde nelas os PCs que você procura. Quando conseguir, toque em "Consegui" e ele vai para a coleção.'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
 }
 function openLista(edit) {
@@ -2306,7 +2308,6 @@ function viewMontarWl() {
   return `<div class="btabs">${wlBoards().map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-wlb="${x.id}">${esc(x.nome || 'wishlist')}</button>`).join('')}<button class="btn sm soft" data-act="wl-novo">${ic('plus', 16)} Nova</button></div>
     ${!state.wlEdit ? `<div class="row wlbar"><button class="btn soft" data-act="wl-editar">${ic('pen', 16)} Editar wishlist</button><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button></div>` : `<div class="card wlopts">
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
-      <div class="full"><small class="muted">Emojis ao lado do nome (escolha até 3)</small><div class="emopick">${WL_EMOS.map(e => `<button type="button" data-wlemo="${e}" class="${(b.emo || []).includes(e) ? 'on' : ''}">${e}</button>`).join('')}${(b.emo || []).length ? `<button type="button" data-wlemo="" class="emonone">Tirar</button>` : ''}</div></div>
       <label>Vagas por página <small class="muted">(clique e use as setinhas)</small><select id="wl-vagas" size="${WL_GRADES.length}" class="fontlist vagaslist">${WL_GRADES.map(([n, g]) => `<option value="${n}" ${wlPP(b) === n ? 'selected' : ''}>${n} vagas (${g})</option>`).join('')}</select></label>
       <div class="full row"><small class="muted">Páginas: <b>${wlPags(b)}</b></small><button type="button" class="btn soft sm" data-act="wl-pag-mais">${ic('plus', 15)} Adicionar página</button>${wlPags(b) > 1 ? `<button type="button" class="btn ghost sm" data-act="wl-pag-menos">${ic('trash', 15)} Tirar a última página</button>` : ''}</div>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -2326,7 +2327,7 @@ function viewMontarWl() {
     </div>`}
     <div class="bwrap">
       <div class="wlpags">${Array.from({ length: wlPags(b) }, (_, pg) => { const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b); return `<div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
-        ${wlEnfHtml(b)}<div class="wltit">${(b.emo || []).length ? `<i class="wlemo">${b.emo.join('')}</i>` : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.emo || []).length ? `<i class="wlemo">${[...b.emo].reverse().join('')}</i>` : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).reverse().map(k => ic(k, 22)).join('')}</div>
+        ${wlEnfHtml(b)}<div class="wltit">${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).reverse().map(k => ic(k, 22)).join('')}</div>
         <div class="wlgrid" style="${(() => { const L = wlLayout(b); const r = v => `calc(var(--wlw) * ${(v / WLW).toFixed(5)})`; return `display:flex;flex-wrap:wrap;justify-content:center;margin:0 auto;width:${r(L.cols * L.cw + (L.cols - 1) * L.cgap + 1)};gap:${r(L.rgap)} ${r(L.cgap)};--cw:${r(L.cw)};--wfs:${r(L.fs)};top:${r(L.y0)}`; })()}">${Array.from({ length: i1 - i0 }, (_, ii) => { const i = i0 + ii; const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
           return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>${np > 1 ? `<span class="wlpgn">${pg + 1}/${np}</span>` : ''}</div>`; }).join('')}
       </div>
@@ -2351,7 +2352,7 @@ async function wlCanvas(b, pg = 0) {
   // título
   x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 70px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 105);
   const tw = x.measureText(tit).width;
-  if ((b.emo || []).length) { x.font = `60px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; const e1 = b.emo.join(''), e2 = [...b.emo].reverse().join(''); x.textAlign = 'right'; x.fillText(e1, W / 2 - tw / 2 - 18, 103); x.textAlign = 'left'; x.fillText(e2, W / 2 + tw / 2 + 18, 103); x.textAlign = 'center'; }
+  if (false) { x.font = `60px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; const e1 = b.emo.join(''), e2 = [...b.emo].reverse().join(''); x.textAlign = 'right'; x.fillText(e1, W / 2 - tw / 2 - 18, 103); x.textAlign = 'left'; x.fillText(e2, W / 2 + tw / 2 + 18, 103); x.textAlign = 'center'; }
   else { const tk = (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4);
     if (tk.length) { const ims = await Promise.all(tk.map(k => enfImg(k, tink))), sz = 46, gp = 8; const n = ims.length; ims.forEach((im, i) => { if (!im) return; x.drawImage(im, W / 2 - tw / 2 - 22 - (n - i) * sz - (n - 1 - i) * gp, 82 - sz / 2 - 6, sz, sz); }); [...ims].reverse().forEach((im, j) => { if (im) x.drawImage(im, W / 2 + tw / 2 + 22 + j * (sz + gp), 82 - sz / 2 - 6, sz, sz); }); }
     else { x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 80, 34); heart(x, W / 2 + tw / 2 + 50, 80, 34); } }
@@ -3388,6 +3389,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
   else if (t.id === 'pm') { state.pm = t.value; fillPanel(); }
   else if (t.id === 'phide') { state.hide = t.checked; fillPanel(); }
+  else if (t.id === 'b-emoji') { const b = curBinder(); state.settings.binderSemEmoji = { ...(state.settings.binderSemEmoji || {}), [b.id]: !t.checked }; try { await store.saveSettings(state.settings); } catch { } render(); }
   else if (t.id === 'csort') { state.csort = t.value; fillCeg(); }
   else if (t.id === 's-dark') { state.settings.dark = t.checked; saveSettingsSoon(); }
   else if (t.dataset?.vrep) { const id = t.dataset.vrep, v = parseFloat(String(t.value).replace(',', '.')), val = isNaN(v) ? 0 : r2(v); const o = id.startsWith('i:') ? state.ceg_itens.find(y => y.id === id.slice(2)) : state.cards.find(y => y.id === id); o.repasse = val; clearTimeout(t._t); t._t = setTimeout(() => save(id.startsWith('i:') ? 'ceg_itens' : 'cards', o), 500); }
