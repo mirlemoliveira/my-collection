@@ -429,6 +429,8 @@ input[type=color]{padding:3px;height:42px}
 .pbadge{position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}.pbadge.cam{background:#3b82f6}.pbadge.falta{background:#ef4444}
 .pocket.b-falta img,.pcard .ph+.pbadge.falta~*{}.pocket.b-falta img{opacity:.55;filter:grayscale(.6)}.pcard{position:relative}
 .pfil{margin-bottom:8px}.pfil button{font-size:12px;padding:6px 10px}
+.pocket .x.ed{left:4px;right:auto}
+.gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -457,7 +459,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207220917';
+const BUILD = '20261207221121';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -723,7 +725,7 @@ function applySettings() {
   const nome = s.titulo || 'my collection';
   const lg = LOGOS.find(l => l[0] === (s.logoIcone || 'heart')) || LOGOS[0];
   $('#logo').innerHTML = `${esc(nome)} ${lg[0] === 'nenhum' ? '' : ic(lg[0], 22)}`;
-  const z = { P: .9, M: 1, G: 1.1, GG: 1.2 }[s.fonteTam || 'M'] || 1; $('#main').style.zoom = z; $('#side').style.zoom = z; $('#modal').style.zoom = z;
+  const z = { P: .9, M: 1, G: 1.1, GG: 1.1 }[s.fonteTam || 'M'] || 1; $('#main').style.zoom = z; $('#side').style.zoom = z; $('#modal').style.zoom = z;
   $('#mlogo').textContent = nome;
   $('#logosub').textContent = s.subtitulo || 'seu cantinho de collector';
   document.title = nome;
@@ -1154,7 +1156,7 @@ function fillBinder() {
     for (let i = 0; i < b.bolsos; i++) {
       const g = p * b.bolsos + i, c = slotObj(b.slots[g]);
       const picked = state.pick?.type === 'slot' && state.pick.g === g;
-      cells += `<div class="pocket ${picked ? 'pick' : ''} ${c ? 'b-' + c.tipoBolso : ''}" data-g="${g}" ${c ? `draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}"` : ''}>${c ? (imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`) + badgeBolso(c) + `<button class="x" data-unslot="${g}" aria-label="Tirar do binder">${ic('x', 14)}</button>` : ''}</div>`;
+      cells += `<div class="pocket ${picked ? 'pick' : ''} ${c ? 'b-' + c.tipoBolso : ''}" data-g="${g}" ${c ? `draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}"` : ''}>${c ? (imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`) + badgeBolso(c) + `<button class="x" data-unslot="${g}" aria-label="Tirar do binder">${ic('x', 14)}</button>` + (c.tipoBolso !== 'cam' ? `<button class="x ed" data-open="${c.id}" aria-label="Editar PC e foto" title="Editar PC e foto">${ic('pen', 12)}</button>` : '') : ''}</div>`;
     }
     const w = `min(440px, calc((100vh - 280px) / ${rows} * ${55 / 85} * ${cols} + ${(cols - 1) * 10 + 24}px))`;
     html += `<div class="page" style="grid-template-columns:repeat(${cols},1fr);width:${w}">${cells}<div class="pn">página ${p + 1}</div></div>`;
@@ -1935,7 +1937,7 @@ function viewConfig() {
       <label class="switch"><input type="checkbox" id="s-dark" ${s.dark ? 'checked' : ''}> Modo escuro</label>
     </section>
     <section class="box card"><h3>Tamanho do texto</h3>
-      <div class="seg">${[['P', 'Pequeno'], ['M', 'Normal'], ['G', 'Grande'], ['GG', 'Bem grande']].map(([k, l]) => `<button type="button" data-ftam="${k}" class="${(s.fonteTam || 'M') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['P', 'Pequeno'], ['M', 'Normal'], ['G', 'Grande']].map(([k, l]) => `<button type="button" data-ftam="${k}" class="${(s.fonteTam || 'M') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     </section>
     <section class="box card"><h3>Fonte</h3>
       <div class="fontes">${FONTES.map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
@@ -2579,6 +2581,7 @@ function fsFill() {
       <button class="btn sm" data-fs="new">${ic('image', 16)} Nova foto</button>
       ${hasAI ? `<button class="btn sm soft" data-fs="auto">${ic('spark', 16)} Detectar cards com IA</button>` : ''}
       <button class="btn sm" data-fs="one">A foto é um card só</button>
+      <span class="gradebtns"><span class="muted sm">Vários cards em grade:</span>${[[2, 1], [2, 2], [3, 2], [3, 3], [4, 3], [4, 4]].map(([c, r]) => `<button class="btn sm soft" data-fs="grade" data-c="${c}" data-r="${r}">${c}×${r}</button>`).join('')}</span>
       <button class="btn sm" data-fs="del" disabled>Apagar caixa</button>
       <button class="btn sm" data-fs="clr">Limpar caixas</button>
       <button class="btn sm" data-fs="rotl" title="Girar para a esquerda">↺ Girar</button><button class="btn sm" data-fs="rotr" title="Girar para a direita">↻ Girar</button>
@@ -2646,6 +2649,9 @@ async function fsClick(e) {
     const a = x.dataset.fs;
     if (a === 'new') $('#fsfile').click();
     else if (a === 'auto') fsAuto();
+    else if (a === 'grade') { const c = +x.dataset.c, r = +x.dataset.r, W = FS.photo.W, H = FS.photo.H; const vert = H > W; const cols = vert ? Math.min(c, r) : Math.max(c, r), rows = vert ? Math.max(c, r) : Math.min(c, r); const cw = W / cols, ch = H / rows, m = .03;
+      FS.boxes = []; for (let yy = 0; yy < rows; yy++) for (let xx = 0; xx < cols; xx++) FS.boxes.push({ x: xx * cw + cw * m, y: yy * ch + ch * m, w: cw * (1 - 2 * m), h: ch * (1 - 2 * m) });
+      FS.sel = -1; FS.results = []; fsDraw(); fsIdentify(); }
     else if (a === 'one') { FS.boxes = [{ x: 0, y: 0, w: FS.photo.W, h: FS.photo.H }]; FS.sel = -1; FS.results = []; fsDraw(); fsIdentify(); }
     else if (a === 'del') { if (FS.sel >= 0) { FS.boxes.splice(FS.sel, 1); FS.results.splice(FS.sel, 1); FS.sel = -1; fsDraw(); fsRes(); } }
     else if (a === 'rotl' || a === 'rotr') { await fsGirar(a === 'rotr' ? 1 : -1); }
