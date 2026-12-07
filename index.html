@@ -497,7 +497,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207231255';
+const BUILD = '20261207231305';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2216,7 +2216,7 @@ function wlEnfHtml(b) { const enf = (b.enfeites || []).map(enfIcone).filter(k =>
 const wlBoards = () => state.settings.wlBoards || [];
 const wlBoard = () => wlBoards().find(b => b.id === state.wlBoard) || wlBoards()[0];
 function wlFundoHtml(f) {
-  const modo = f.modo || 'preencher', z = f.zoom || 1, url = String(f.url).replace(/'/g, '%27');
+  const modo = f.modo === 'dupla' ? 'preencher' : (f.modo || 'preencher'), z = f.zoom || 1, url = String(f.url).replace(/'/g, '%27');
   const size = modo === 'preencher' ? (z === 1 ? 'cover' : `${z * 100}% auto`) : modo === 'repetir' ? `${25 * z}% auto` : (z === 1 ? 'contain' : `${z * 100}% auto`);
   const st = `background-image:url('${url}');background-size:${size};background-position:center;background-repeat:${modo === 'repetir' ? 'repeat' : 'no-repeat'}`;
   return `<div class="wlbg ${modo === 'dupla' ? 'dupla' : ''}" style="${f.blur ? `filter:blur(${f.blur}px);inset:-20px` : ''}">${modo === 'dupla' ? `<div class="bgi" style="${st}"></div><div class="bgi" style="${st}"></div>` : `<div class="bgi" style="${st}"></div>`}<div class="wlveil" style="opacity:${f.veil ?? .3}"></div></div>`;
@@ -2242,7 +2242,7 @@ function viewMontarWl() {
       <label>Tamanho dos textos<input type="range" id="wl-txt" min="0.6" max="1.5" step="0.05" value="${b.txt || 1}"></label>
       <label>Tamanho das vagas<input type="range" id="wl-gap" min="0" max="1" step="0.05" value="${b.gap ?? .5}"></label>
       <div class="full"><small class="muted">Foto de fundo</small><div class="row"><button type="button" class="btn soft sm" data-act="wl-fundo">${ic('image', 15)} ${b.fundo?.url ? 'Trocar foto' : 'Escolher foto'}</button>${b.fundo?.url ? `<button type="button" class="btn ghost sm" data-act="wl-semfundo">Tirar foto</button>` : ''}</div>
-        ${b.fundo?.url ? `<div class="seg" style="margin-top:6px">${[['preencher', 'Preencher'], ['inteira', 'Inteira'], ['dupla', '2x lado a lado'], ['repetir', 'Repetida']].map(([k, l]) => `<button type="button" data-wlfm="${k}" class="${(b.fundo.modo || 'preencher') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        ${b.fundo?.url ? `<div class="seg" style="margin-top:6px">${[['preencher', 'Preencher'], ['inteira', 'Inteira'], ['repetir', 'Repetida']].map(([k, l]) => `<button type="button" data-wlfm="${k}" class="${((b.fundo.modo === 'dupla' ? 'preencher' : b.fundo.modo) || 'preencher') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="sliders" style="margin-top:6px"><label>Suavizar<input type="range" data-wlfk="veil" min="0" max="0.9" step="0.05" value="${b.fundo.veil ?? .3}"></label><label>Desfocar<input type="range" data-wlfk="blur" min="0" max="20" step="1" value="${b.fundo.blur || 0}"></label><label>Tamanho<input type="range" data-wlfk="zoom" min="0.5" max="2.5" step="0.05" value="${b.fundo.zoom || 1}"></label></div>` : ''}</div>
       <div class="full"><small class="muted">Cor do fundo</small><div class="bcores">${BCORES.map(c => `<button type="button" data-wlcor="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" id="wl-cor" value="${b.cor}"></label></div></div>
       <div class="full"><small class="muted">Estampa</small><div class="seg">${BESTILOS.map(([k, l]) => `<button type="button" data-wlest="${k}" class="${(b.estilo || 'lisa') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
@@ -2269,7 +2269,7 @@ async function wlCanvas(b) {
   const H = Math.round(250 + rows * (eraH + ch + capH) + (rows - 1) * gap + 130);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.fillStyle = b.cor; x.fillRect(0, 0, W, H); estampa(x, b.estilo || 'lisa', 0, 0, W, H, b.cor);
-  if (b.fundo?.url) { const im = await loadImgCORS(b.fundo.url); if (im) { desenhaFundo(x, { img: im, modo: b.fundo.modo, zoom: b.fundo.zoom, blur: b.fundo.blur }, W, H); x.fillStyle = `rgba(255,255,255,${b.fundo.veil ?? .3})`; x.fillRect(0, 0, W, H); } }
+  if (b.fundo?.url) { const im = await loadImgCORS(b.fundo.url); if (im) { desenhaFundo(x, { img: im, modo: b.fundo.modo === 'dupla' ? 'preencher' : b.fundo.modo, zoom: b.fundo.zoom, blur: b.fundo.blur }, W, H); x.fillStyle = `rgba(255,255,255,${b.fundo.veil ?? .3})`; x.fillRect(0, 0, W, H); } }
   const ink = b.corTxt || (claro(b.cor) ? '#3b2a4d' : '#ffffff'), tink = b.corTit || (claro(b.cor) ? '#3b2a4d' : '#ffffff');
   // enfeites espalhados
   const enf = (b.enfeites || []).map(enfIcone).filter(k => P[k]), ecor = claro(b.cor) ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)';
