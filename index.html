@@ -463,7 +463,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207222033';
+const BUILD = '20261207222105';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -506,6 +506,16 @@ const P = {
   estrela: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
   brilho: '<path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7zM19 16c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z"/>',
   plane: '<path d="M21 15.5 13.5 11V5a1.5 1.5 0 0 0-3 0v6L3 15.5V17l7.5-2.2V19L8.5 20.5V22l3.5-1 3.5 1v-1.5L13.5 19v-4.2L21 17z"/>',
+  coelho: '<path d="M9 9C7 6 7 2 9 2s2 4 1.5 7M15 9c2-3 2-7 0-7s-2 4-1.5 7"/><circle cx="12" cy="15" r="6"/><circle cx="10" cy="14" r=".7"/><circle cx="14" cy="14" r=".7"/><path d="M11.3 16.5h1.4L12 17.3z"/>',
+  urso: '<circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="6.5" r="2.5"/><circle cx="12" cy="13" r="7.5"/><circle cx="9.5" cy="11.5" r=".7"/><circle cx="14.5" cy="11.5" r=".7"/><ellipse cx="12" cy="15.5" rx="2.6" ry="2"/><path d="M11.4 15h1.2"/>',
+  panda: '<circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="6.5" r="2.5"/><circle cx="12" cy="13" r="7.5"/><ellipse cx="9" cy="12" rx="1.6" ry="2" transform="rotate(-20 9 12)"/><ellipse cx="15" cy="12" rx="1.6" ry="2" transform="rotate(20 15 12)"/><path d="M11 16h2l-1 1z"/>',
+  cachorro: '<path d="M6 5c-3 0-4 6-2 8l2-1M18 5c3 0 4 6 2 8l-2-1"/><path d="M6 6.5C7 4.5 9 4 12 4s5 .5 6 2.5V14a6 6 0 0 1-12 0z"/><circle cx="9.5" cy="11" r=".7"/><circle cx="14.5" cy="11" r=".7"/><ellipse cx="12" cy="14.5" rx="1.6" ry="1.1"/><path d="M12 15.6V17"/>',
+  raposa: '<path d="M4 3l4 5h8l4-5-1 9-7 9-7-9z"/><circle cx="9.5" cy="12" r=".7"/><circle cx="14.5" cy="12" r=".7"/><path d="M11.3 16h1.4L12 17z"/>',
+  sapo: '<circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="7" r=".6"/><circle cx="16" cy="7" r=".6"/><path d="M5.6 8.5C3 11 3.5 19 12 19s9-8 6.4-10.5"/><path d="M8.5 13.5c2 1.5 5 1.5 7 0"/>',
+  pinguim: '<path d="M12 3c-4 0-6 4-6 9s1 9 6 9 6-4 6-9-2-9-6-9z"/><path d="M9 10c0 6 1 8 3 8s3-2 3-8"/><circle cx="10" cy="8" r=".6"/><circle cx="14" cy="8" r=".6"/><path d="M11 10l1 1 1-1"/>',
+  passaro: '<path d="M4 14c0-5 4-8 8-8 3 0 5 2 5 4h3l-3 2c0 5-4 8-9 8l-3 1 1-3c-1-1-2-2-2-4z"/><circle cx="15" cy="9.5" r=".6"/><path d="M8 13c2 1 4 1 6-1"/>',
+  peixe: '<path d="M3 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z"/><circle cx="8" cy="11" r=".7"/>',
+  pata: '<ellipse cx="12" cy="16" rx="4" ry="3.3"/><circle cx="6" cy="11" r="1.8"/><circle cx="9.5" cy="7" r="1.8"/><circle cx="14.5" cy="7" r="1.8"/><circle cx="18" cy="11" r="1.8"/>',
   heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
   bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
@@ -701,7 +711,7 @@ const THEMES = [
   { id: 'pretorosa', nome: 'Black Pink', accent: '#111111', bg: '#fdf0f6' },
   { id: 'pretodourado', nome: 'Black & Gold', accent: '#1c1917', bg: '#faf6ea' },
 ];
-const LOGOS = [['heart', 'Coração'], ['estrela', 'Estrela'], ['brilho', 'Brilho'], ['flor', 'Flor'], ['lua2', 'Lua'], ['coroa', 'Coroa'], ['borboleta', 'Borboleta'], ['laco', 'Laço'], ['nuvem', 'Nuvem'], ['nota', 'Nota musical'], ['trevo', 'Trevo'], ['cereja', 'Cereja'], ['gato', 'Gatinho'], ['nenhum', 'Nenhum']];
+const LOGOS = [['heart', 'Coração'], ['estrela', 'Estrela'], ['brilho', 'Brilho'], ['flor', 'Flor'], ['lua2', 'Lua'], ['coroa', 'Coroa'], ['borboleta', 'Borboleta'], ['laco', 'Laço'], ['nuvem', 'Nuvem'], ['nota', 'Nota musical'], ['trevo', 'Trevo'], ['cereja', 'Cereja'], ['gato', 'Gatinho'], ['coelho', 'Coelhinho'], ['urso', 'Ursinho'], ['panda', 'Panda'], ['cachorro', 'Cachorrinho'], ['raposa', 'Raposa'], ['sapo', 'Sapinho'], ['pinguim', 'Pinguim'], ['passaro', 'Passarinho'], ['peixe', 'Peixinho'], ['pata', 'Patinha'], ['nenhum', 'Nenhum']];
 const FONTES = [
   ['jakarta', 'Plus Jakarta Sans', 'Padrão', '400;600;700;800'], ['nunito', 'Nunito', 'Arredondada', '400;600;700;800'], ['quicksand', 'Quicksand', 'Fofinha', '400;600;700'],
   ['fredoka', 'Fredoka', 'Bem fofinha', '400;600;700'], ['comfortaa', 'Comfortaa', 'Redondinha', '400;600;700'], ['baloo', 'Baloo 2', 'Divertida', '400;600;700;800'],
