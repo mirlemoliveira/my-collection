@@ -18,7 +18,7 @@ html[data-mode=dark]{--bg:#15111d;--card:#1f1929;--ink:#f1ecf9;--muted:#a69dba;-
 :root{--soft:color-mix(in srgb,var(--accent) 9%,var(--card));--soft2:color-mix(in srgb,var(--accent) 16%,var(--card))}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{font:14px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr);overflow-x:clip}
+body{font:14px/1.45 var(--font,"Plus Jakarta Sans"),system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr);overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
 #bg::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--veil)}
@@ -418,6 +418,8 @@ input[type=color]{padding:3px;height:42px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .bprev{background:var(--soft2);border-radius:14px;padding:12px;text-align:center}.bprevimg{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:var(--sh)}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}
+.fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
+.emailrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.blur{filter:blur(5px);user-select:none}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -446,7 +448,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207214630';
+const BUILD = '20261207214908';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -473,6 +475,8 @@ const P = {
   album: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   search: '<circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/>',
   folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
   bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
@@ -641,16 +645,45 @@ async function setImg(o, blob, field = 'img', pathField = 'img_path') {
 // ===== Tema =====
 const THEMES = [
   { id: 'lavanda', nome: 'Lavender Dream', accent: '#8b5cf6', bg: '#f6f3fd' },
-  { id: 'rosa', nome: 'Cotton Candy', accent: '#ec4899', bg: '#fdf2f7' },
-  { id: 'ceu', nome: 'Sky Blue', accent: '#3b82f6', bg: '#f0f5fd' },
-  { id: 'menta', nome: 'Mint Soda', accent: '#0d9488', bg: '#eefaf7' },
-  { id: 'pessego', nome: 'Peach Milk', accent: '#ea6a1f', bg: '#fdf4ec' },
   { id: 'uva', nome: 'Grape Night', accent: '#6d28d9', bg: '#f1edf9' },
+  { id: 'lilas', nome: 'Lilac Milk', accent: '#a855f7', bg: '#faf5ff' },
+  { id: 'rosa', nome: 'Cotton Candy', accent: '#ec4899', bg: '#fdf2f7' },
+  { id: 'sakura', nome: 'Sakura', accent: '#f472b6', bg: '#fff1f7' },
+  { id: 'berry', nome: 'Berry', accent: '#be185d', bg: '#fdf2f8' },
+  { id: 'cereja', nome: 'Cherry Red', accent: '#e11d48', bg: '#fff1f2' },
+  { id: 'vermelho', nome: 'Red Velvet', accent: '#dc2626', bg: '#fef2f2' },
+  { id: 'vinho', nome: 'Wine', accent: '#881337', bg: '#fbf1f3' },
+  { id: 'rosegold', nome: 'Rose Gold', accent: '#b76e79', bg: '#fbf3f2' },
+  { id: 'pessego', nome: 'Peach Milk', accent: '#ea6a1f', bg: '#fdf4ec' },
+  { id: 'caramelo', nome: 'Caramel', accent: '#b45309', bg: '#fdf6ec' },
+  { id: 'cafe', nome: 'Coffee', accent: '#78350f', bg: '#f8f2ec' },
+  { id: 'limao', nome: 'Lemonade', accent: '#ca8a04', bg: '#fefce8' },
+  { id: 'matcha', nome: 'Matcha', accent: '#65a30d', bg: '#f5faec' },
+  { id: 'floresta', nome: 'Forest', accent: '#15803d', bg: '#f0f8f2' },
+  { id: 'menta', nome: 'Mint Soda', accent: '#0d9488', bg: '#eefaf7' },
+  { id: 'aqua', nome: 'Aqua', accent: '#0891b2', bg: '#ecfbfe' },
+  { id: 'ceu', nome: 'Sky Blue', accent: '#3b82f6', bg: '#f0f5fd' },
+  { id: 'gelo', nome: 'Ice', accent: '#0ea5e9', bg: '#f0f9ff' },
+  { id: 'marinho', nome: 'Navy', accent: '#1e3a8a', bg: '#eff3fb' },
+  { id: 'indigo', nome: 'Indigo', accent: '#4f46e5', bg: '#f1f1fd' },
+  { id: 'grafite', nome: 'Graphite', accent: '#374151', bg: '#f3f4f6' },
+  { id: 'preto', nome: 'Black', accent: '#111111', bg: '#f2f2f2' },
+  { id: 'pretorosa', nome: 'Black Pink', accent: '#111111', bg: '#fdf0f6' },
+  { id: 'pretodourado', nome: 'Black & Gold', accent: '#1c1917', bg: '#faf6ea' },
 ];
+const FONTES = [
+  ['jakarta', 'Plus Jakarta Sans', 'Padrão'], ['nunito', 'Nunito', 'Arredondada'], ['quicksand', 'Quicksand', 'Fofinha'], ['fredoka', 'Fredoka', 'Bem fofinha'],
+  ['comfortaa', 'Comfortaa', 'Redondinha'], ['baloo', 'Baloo 2', 'Divertida'], ['poppins', 'Poppins', 'Moderna'], ['dmsans', 'DM Sans', 'Limpa'],
+  ['mplus', 'M PLUS Rounded 1c', 'Estilo japonês'], ['lora', 'Lora', 'Elegante com serifa'], ['playfair', 'Playfair Display', 'Chique'], ['patrick', 'Patrick Hand', 'Escrita à mão'], ['gaegu', 'Gaegu', 'Caderninho'],
+];
+const fonteOf = id => FONTES.find(f => f[0] === id) || FONTES[0];
+const fontesCarregadas = new Set(['Plus Jakarta Sans']);
+function carregaFonte(fam) { if (fontesCarregadas.has(fam)) return; fontesCarregadas.add(fam); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap`; document.head.append(l); }
 const theme = () => THEMES.find(t => t.id === state.settings.tema) || THEMES[0];
 function applySettings() {
   const s = state.settings, t = theme(), r = document.documentElement;
   r.style.setProperty('--accent', s.accent || t.accent);
+  const fam = fonteOf(s.fonte)[1]; carregaFonte(fam); r.style.setProperty('--font', `"${fam}"`);
   r.dataset.mode = s.dark ? 'dark' : 'light';
   r.style.setProperty('--bg', s.dark ? '#15111d' : t.bg);
   r.style.setProperty('--veil', s.bg ? (s.veil ?? 0.6) : 0);
@@ -715,7 +748,7 @@ function dueText(prazo) {
 const NAV = [
   ['inicio', 'home', 'Início', 'Resumo e lembretes'],
   ['colecao', 'album', 'Minha coleção', 'Photocards e binders'],
-  ['buscar', 'search', 'Buscar itens', 'POBs, sets e álbuns'],
+  ['buscar', 'search', 'Buscar itens', 'POBs, merchs e álbuns'],
   ['wishlist', 'heart', 'Wishlist', 'Lista de desejos'],
   ['cegs', 'bag', 'Minhas CEGs', 'Compras e pagamentos'],
   ['caminho', 'truck', 'A caminho', 'Itens em trânsito'],
@@ -733,7 +766,7 @@ function renderSide() {
   $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
   const t = theme();
   $('#themebox').innerHTML = `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
-    <div class="dots">${THEMES.map(x => `<button class="dot ${x.id === t.id ? 'on' : ''}" style="background:${x.accent}" data-tema="${x.id}" title="${esc(x.nome)}"></button>`).join('')}</div>`;
+    <div class="dots">${THEMES.filter((x, i) => i < 11 || x.id === t.id).slice(0, 12).map(x => `<button class="dot ${x.id === t.id ? 'on' : ''}" style="background:${x.accent}" data-tema="${x.id}" title="${esc(x.nome)}"></button>`).join('')}</div>`;
 }
 function top(title, sub = '', actions = '') {
   const n = pendItems().length;
@@ -1654,20 +1687,26 @@ function viewConfig() {
       <div class="row"><label>Cor de destaque<input type="color" id="s-accent" value="${esc(s.accent || t.accent)}"></label>${s.accent ? '<button class="btn ghost sm" data-act="sem-accent">Usar a do tema</button>' : ''}</div>
       <label class="switch"><input type="checkbox" id="s-dark" ${s.dark ? 'checked' : ''}> Modo escuro</label>
     </section>
+    <section class="box card"><h3>Fonte</h3>
+      <div class="fontes">${FONTES.map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
+    </section>
     <section class="box card"><h3>Imagem de fundo</h3>
       <div class="row"><button class="btn" data-act="fundo">${ic('image', 16)} ${s.bg ? 'Trocar imagem' : 'Escolher imagem'}</button>${s.bg ? '<button class="btn ghost" data-act="sem-fundo">Tirar</button>' : ''}</div>
-      ${s.bg ? `<label>Suavizar a imagem<input type="range" id="s-veil" min="0" max="0.95" step="0.05" value="${s.veil ?? 0.6}"></label>` : '<p class="muted sm">Uma foto atrás de todo o site. Dá para suavizar para não atrapalhar a leitura.</p>'}
+      ${s.bg ? `<label>Suavizar a imagem<input type="range" id="s-veil" min="0" max="0.95" step="0.05" value="${s.veil ?? 0.6}"></label>` : ''}
     </section>
     <section class="box card"><h3>Nome do site</h3>
       <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
       <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
     </section>
-    <section class="box card"><h3>Backup</h3>
-      <p class="muted sm">${state.cards.length} PCs, ${state.binders.length} binders, ${state.cegs.length} CEGs e ${state.ceg_itens.length} itens de CEG.</p>
-      <div class="row"><button class="btn" data-act="exportar">${ic('down', 16)} Exportar backup</button><button class="btn" data-act="importar">Importar backup</button><input type="file" id="s-imp" accept="application/json,.json" hidden></div>
+    <section class="box card"><h3>Cópia dos meus dados</h3>
+      <p class="muted sm">${state.cards.length} PCs, ${state.binders.length} binders, ${state.comunidades.length} comunidades, ${state.cegs.length} CEGs e ${state.ceg_itens.length} itens. A cópia vem num arquivo .zip com todas as fotos junto.</p>
+      <div class="row"><button class="btn" data-act="exportar">${ic('down', 16)} Baixar uma cópia</button><button class="btn" data-act="importar">Restaurar uma cópia</button><input type="file" id="s-imp" accept=".zip,application/zip,application/json,.json" hidden></div>
+      <p class="note" id="bkmsg"></p>
     </section>
     <section class="box card"><h3>Conta</h3>
-      ${store === Cloud ? `<p>Conectada como <b>${esc(Cloud.user.email)}</b>.</p><button class="btn" data-act="sair">Sair</button>`
+      ${store === Cloud ? `<p class="emailrow">Conta: <b id="s-email" class="${s.emailVisivel ? '' : 'blur'}">${esc(Cloud.user.email)}</b><button class="iconbtn" data-act="olho" aria-label="Mostrar ou esconder o e-mail">${ic(s.emailVisivel ? 'eye' : 'eyeoff', 16)}</button></p>
+        <label class="switch"><input type="checkbox" id="s-mostraremail" ${s.mostrarEmail ? 'checked' : ''}> Mostrar meu e-mail no menu</label>
+        <button class="btn" data-act="sair">Sair</button>`
       : '<p class="muted sm">Por enquanto tudo fica salvo só neste navegador. Quando o site estiver no ar com contas, exporte aqui e importe lá para levar tudo.</p>'}
     </section></div>`;
 }
@@ -1682,36 +1721,56 @@ async function pickImageInto(field, max) {
   };
   inp.click();
 }
-function exportar() {
-  const data = { app: 'colecao-pc', versao: 2, exportado: new Date().toISOString(), settings: state.settings };
-  TABLES.forEach(t => data[t] = state[t].map(o => pick(o, KEYS[t])));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  a.download = `my-collection-backup-${today()}.json`;
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+let JSZipLib;
+async function zipLib() { return JSZipLib ||= (await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default; }
+const bkMsg = t => { const m = $('#bkmsg'); if (m) m.textContent = t; };
+async function exportar() {
+  try {
+    bkMsg('Preparando a cópia…');
+    const JSZip = await zipLib(), zip = new JSZip(), fotos = zip.folder('fotos');
+    const data = { app: 'colecao-pc', versao: 3, exportado: new Date().toISOString(), settings: structuredClone(state.settings) };
+    TABLES.forEach(t => data[t] = state[t].map(o => structuredClone(pick(o, KEYS[t]))));
+    const jobs = [];
+    const guarda = (o, f, nome) => { const u = o[f]; if (!u || u.startsWith('zip:')) return; jobs.push(async () => { try { const blob = await fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }); const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, ''); const nm = `${nome}.${ext}`; fotos.file(nm, blob); o[f] = 'zip:fotos/' + nm; } catch { } }); };
+    for (const c of data.cards) guarda(c, 'img', 'pc-' + c.id);
+    for (const i of data.ceg_itens) guarda(i, 'img', 'item-' + i.id);
+    for (const c of data.cegs) { guarda(c, 'capa', 'capa-' + c.id); (c.arquivos || []).forEach(a => guarda(a, 'url', 'arquivo-' + a.id)); }
+    guarda(data.settings, 'avatar', 'avatar'); guarda(data.settings, 'bg', 'fundo');
+    let n = 0; const total = jobs.length, fila = [...jobs];
+    await Promise.all(Array.from({ length: 6 }, async () => { while (fila.length) { await fila.shift()(); bkMsg(`Juntando as fotos… ${++n} de ${total}`); } }));
+    zip.file('dados.json', JSON.stringify(data));
+    bkMsg('Compactando…');
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-collection-copia-${today()}.zip`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    bkMsg(`Pronto! Cópia com ${total} arquivo${total === 1 ? '' : 's'} de foto.`);
+  } catch (e) { console.error(e); bkMsg(''); toast('Não consegui gerar a cópia: ' + (e.message || e), 5000); }
 }
 async function importar(file) {
   try {
-    const data = JSON.parse(await file.text());
-    if (data.app !== 'colecao-pc') throw new Error('esse arquivo não é um backup da coleção');
+    let data, zip = null;
+    if (/\.zip$/i.test(file.name) || file.type.includes('zip')) { const JSZip = await zipLib(); zip = await JSZip.loadAsync(file); data = JSON.parse(await zip.file('dados.json').async('string')); }
+    else data = JSON.parse(await file.text());
+    if (data.app !== 'colecao-pc') throw new Error('esse arquivo não é uma cópia do my collection');
+    const deZip = async (o, f) => { if (zip && o[f]?.startsWith('zip:')) { const e = zip.file(o[f].slice(4)); const ext = (o[f].split('.').pop() || '').toLowerCase(), tipo = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf' }[ext] || 'application/octet-stream'; o[f] = e ? await blobToDataURL(new Blob([await e.async('blob')], { type: tipo })) : ''; } };
     let n = 0;
-    const fix = async (o, f = 'img', pf = 'img_path') => { if (store === Cloud) { if (o[f]?.startsWith('data:')) { o[pf] = null; await setImg(o, await dataURLToBlob(o[f]), f, pf); } else o[pf] = null; } };
+    const fix = async (o, f = 'img', pf = 'img_path') => { await deZip(o, f); if (store === Cloud) { if (o[f]?.startsWith('data:')) { o[pf] = null; await setImg(o, await dataURLToBlob(o[f]), f, pf); } else o[pf] = null; } };
     for (const t of TABLES) for (const raw of data[t] || []) {
       const o = pick(raw, KEYS[t]);
       if (t === 'cards') { o.tags ||= []; await fix(o); }
       if (t === 'binders') o.slots ||= {};
+      if (t === 'comunidades') o.goms ||= [];
       if (t === 'ceg_itens') { o.valores ||= {}; o.pagos ||= {}; await fix(o); }
-      if (t === 'cegs') { o.arquivos ||= []; await fix(o, 'capa', 'capa_path'); if (store === Cloud) for (const a of o.arquivos) if (a.url?.startsWith('data:')) { const r = await store.putFile(await dataURLToBlob(a.url), (a.nome.split('.').pop() || 'bin')); a.url = r.url; a.path = r.path; } }
-      await save(t, o); if (++n % 10 === 0) toast(`Importando… ${n}`);
+      if (t === 'cegs') { o.arquivos ||= []; await fix(o, 'capa', 'capa_path'); for (const a of o.arquivos) { await deZip(a, 'url'); if (store === Cloud && a.url?.startsWith('data:')) { const r = await store.putFile(await dataURLToBlob(a.url), (a.nome.split('.').pop() || 'bin')); a.url = r.url; a.path = r.path; } } }
+      await save(t, o); if (++n % 10 === 0) bkMsg(`Restaurando… ${n}`);
     }
-    if (data.settings && !state.settings.nome) {
-      const s = { ...data.settings };
-      for (const k of ['bg', 'avatar']) if (s[k]?.startsWith('data:') && store === Cloud) { const r = await store.putFile(await dataURLToBlob(s[k]), 'jpg'); s[k] = r.url; s[k + '_path'] = r.path; }
+    if (data.settings) {
+      const s = { ...state.settings, ...data.settings };
+      for (const k of ['bg', 'avatar']) { await deZip(s, k); if (s[k]?.startsWith('data:') && store === Cloud) { const r = await store.putFile(await dataURLToBlob(s[k]), 'jpg'); s[k] = r.url; s[k + '_path'] = r.path; } }
       state.settings = s; await store.saveSettings(s); applySettings();
     }
-    render(); toast(`Backup importado: ${n} registros`);
-  } catch (e) { toast('Não consegui importar: ' + (e.message || e), 5000); }
+    render(); toast(`Cópia restaurada: ${n} registros`);
+  } catch (e) { console.error(e); toast('Não consegui restaurar: ' + (e.message || e), 5000); }
 }
 
 // ===== Login (só com Supabase) =====
@@ -1873,6 +1932,7 @@ const eraNames = () => { const s = new Set(); for (const t of FS.T) for (const e
 const colCard = k => state.cards.find(c => c.cat === k && c.estado !== 'quero');
 const wishCard = k => state.cards.find(c => c.cat === k && c.estado === 'quero');
 
+function catMsg() { const v = tplsVis(), n = v.reduce((a, t) => a + (t.cards || []).length, 0); return v.length ? `${v.length} template${v.length === 1 ? '' : 's'} · ${n.toLocaleString('pt-BR')} photocards no catálogo` : 'Nenhum template na sua lista. Traga de volta em Templates para usar a busca por foto.'; }
 function fsSt(m, p) { FS.msg = m; FS.p = p || 0; const a = $('#fsst'), b = $('#fsbar'); if (a) a.textContent = m; if (b) b.style.width = Math.round((p || 0) * 100) + '%'; }
 function loadScript(src) { return new Promise((res, rej) => { if (window.ort) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('não carregou ' + src)); document.head.append(s); }); }
 async function fetchP(url, lbl, w0, w1) {
@@ -1902,8 +1962,7 @@ function loadCatalog() {
       let i = 0;
       for (const t of FS.T) { fsSt(`Carregando templates… ${++i} de ${FS.T.length}`, .42 + .58 * i / FS.T.length); try { await loadTemplate(t); } catch { try { await loadTemplate(t); } catch { } } }
       FS.ready = true;
-      const n = FS.T.reduce((a, t) => a + (t.cards || []).length, 0);
-      fsSt(`${FS.T.length} templates · ${n.toLocaleString('pt-BR')} photocards no catálogo`, 0);
+      fsSt(catMsg(), 0);
       getSample().then(() => fsFill());
       fsFill(); fsTplFill();
     } catch (e) { console.error(e); FS.loading = null; fsSt('A busca por foto não carregou. Verifique a conexão e abra esta aba de novo.', 0); }
@@ -2159,7 +2218,7 @@ function viewFoto() {
 }
 function fsFill() {
   const w = $('#fsw'); if (!w) return;
-  fsSt(FS.msg, FS.p);
+  fsSt(FS.ready && !FS.p ? catMsg() : FS.msg, FS.p);
   if (!FS.photo) {
     w.innerHTML = `<label class="fsdrop" id="fsdrop">${ic('image', 40, 1.5)}<h2>Qual PC é esse?</h2><p>Envie a foto do vendedor ou dos seus cards: um card só ou vários juntos. Também dá para arrastar ou colar (Ctrl+V).</p><span class="btn pri">${ic('plus', 18)} Escolher foto</span><input type="file" id="fsfile" accept="image/*,.heic,.heif,.webp" hidden></label>`;
     const d = $('#fsdrop');
@@ -2373,6 +2432,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'phide') { state.hide = t.checked; fillPanel(); }
   else if (t.id === 'csort') { state.csort = t.value; fillCeg(); }
   else if (t.id === 's-dark') { state.settings.dark = t.checked; saveSettingsSoon(); }
+  else if (t.id === 's-mostraremail') { state.settings.mostrarEmail = t.checked; saveSettingsSoon(); }
   else if (t.id === 's-imp' && t.files[0]) importar(t.files[0]);
   else if (t.dataset.sel) { t.checked ? state.sel.add(t.dataset.sel) : state.sel.delete(t.dataset.sel); fillCeg(); }
   else if (t.id === 'selall') { const c = state.cegs.find(x => x.id === state.cegId); cegFiltered(c).forEach(i => t.checked ? state.sel.add(i.id) : state.sel.delete(i.id)); fillCeg(); }
@@ -2406,6 +2466,7 @@ document.addEventListener('click', async e => {
     case 'notas': return openNotas();
     case 'add-arquivo': { const inp = $('#hidfile'); inp.accept = 'application/pdf,image/*'; inp.onchange = () => { const f = inp.files[0]; inp.value = ''; addArquivo(f); }; return inp.click(); }
     case 'sair': return Cloud.sb.auth.signOut();
+    case 'olho': state.settings.emailVisivel = !state.settings.emailVisivel; saveSettingsSoon(false); return render();
     case 'dark': state.settings.dark = !state.settings.dark; saveSettingsSoon(); if (state.view === 'config') render(); return;
     case 'avatar': return pickImageInto('avatar', 400);
     case 'sem-avatar': store.dropFile(state.settings.avatar_path); delete state.settings.avatar; delete state.settings.avatar_path; saveSettingsSoon(); return render();
@@ -2431,6 +2492,7 @@ document.addEventListener('click', async e => {
     }
   }
   let x;
+  if ((x = A('[data-fonte]'))) { state.settings.fonte = x.dataset.fonte; saveSettingsSoon(); return render(); }
   if ((x = A('[data-tema]'))) { state.settings.tema = x.dataset.tema; delete state.settings.accent; saveSettingsSoon(); if (state.view === 'config') render(); return; }
   if ((x = A('[data-wl]'))) { state.wl = x.dataset.wl; return render(); }
   if ((x = A('[data-sub]'))) { state.sub = x.dataset.sub; state.pick = null; return render(); }
