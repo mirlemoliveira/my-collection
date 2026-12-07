@@ -280,6 +280,11 @@ main{padding:26px 30px 48px;max-width:1500px}
 .list{display:flex;flex-direction:column;gap:10px}
 .hbar{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px}
 .hbar .bar{height:10px}
+.adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
+.adm-row{display:grid;grid-template-columns:minmax(0,2.4fr) 1fr 1fr .5fr .5fr;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
+.adm-h{font-size:12px;color:var(--muted);border-top:0;text-transform:uppercase;letter-spacing:.04em}
+.adm-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mail em{color:var(--muted);font-style:normal;font-size:12px}
+@media (max-width:640px){.adm-row{grid-template-columns:minmax(0,1fr) auto auto}.adm-row>:nth-child(3),.adm-row>:nth-child(5){display:none}}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
 </style>
 
@@ -396,7 +401,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const CONFIG = { SUPABASE_URL: '', SUPABASE_ANON_KEY: '' };
+const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
 const $ = (s, r = document) => r.querySelector(s);
@@ -509,10 +514,10 @@ const Local = {
 const Cloud = {
   async init() {
     const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    this.sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    this.sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { db: { schema: 'colecao' } });
     const { data } = await this.sb.auth.getSession();
     this.user = data.session?.user || null;
-    this.sb.auth.onAuthStateChange((_e, s) => { const u = s?.user || null; if (u?.id !== this.user?.id) { this.user = u; boot(); } });
+    this.sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { this.user = s?.user || null; return setTimeout(renderNovaSenha); } const u = s?.user || null; if (u?.id !== this.user?.id) { this.user = u; this.admin = false; setTimeout(boot); } });
   },
   async q(p) { const { data, error } = await p; if (error) throw error; return data; },
   list(t) { return this.q(this.sb.from(t).select('*').order('created_at')); },
@@ -520,11 +525,16 @@ const Cloud = {
   remove(t, id) { return this.q(this.sb.from(t).delete().eq('id', id)); },
   async putFile(blob, ext = 'jpg') {
     const path = `${this.user.id}/${uid()}.${ext}`;
-    await this.q(this.sb.storage.from('pcs').upload(path, blob, { contentType: blob.type || 'application/octet-stream' }));
-    return { path, url: this.sb.storage.from('pcs').getPublicUrl(path).data.publicUrl };
+    await this.q(this.sb.storage.from('colecao-pcs').upload(path, blob, { contentType: blob.type || 'application/octet-stream' }));
+    return { path, url: this.sb.storage.from('colecao-pcs').getPublicUrl(path).data.publicUrl };
   },
-  dropFile(path) { if (path) this.sb.storage.from('pcs').remove([path]); },
-  async getSettings() { const r = await this.q(this.sb.from('perfis').select('settings').eq('id', this.user.id).maybeSingle()); return r?.settings || {}; },
+  dropFile(path) { if (path) this.sb.storage.from('colecao-pcs').remove([path]); },
+  async getSettings() {
+    const r = await this.q(this.sb.from('perfis').select('settings').eq('id', this.user.id).maybeSingle());
+    if (!r) await this.q(this.sb.from('perfis').upsert({ id: this.user.id, settings: {} }));
+    const a = await this.sb.rpc('sou_admin'); this.admin = a.data === true;
+    return r?.settings || {};
+  },
   saveSettings(v) { return this.q(this.sb.from('perfis').upsert({ id: this.user.id, settings: v })); },
 };
 
@@ -634,13 +644,14 @@ const NAV = [
   ['perfil', 'user', 'Meu perfil público', 'Compartilhar coleção'],
   ['config', 'gear', 'Configurações', 'Personalize seu espaço'],
 ];
+const navList = () => store === Cloud && Cloud.admin ? [...NAV, ['admin', 'chart', 'Administração', 'Cadastros no site']] : NAV;
 function renderSide() {
   const s = state.settings, active = state.view === 'ceg' ? 'cegs' : state.view;
   $('#me').innerHTML = `<button class="avatar" data-go="config" aria-label="Trocar foto">${avatarHtml()}</button>
     <b>${esc(s.nome || 'Colecionador(a)')}</b>
     <span class="at">${s.arroba ? '@' + esc(s.arroba.replace(/^@/, '')) : store === Cloud ? esc(Cloud.user.email) : 'neste navegador'}</span>
     <button class="btn soft sm full" data-go="config">Editar perfil ${ic('right', 16)}</button>`;
-  $('#nav').innerHTML = NAV.map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
+  $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
   const t = theme();
   $('#themebox').innerHTML = `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
     <div class="dots">${THEMES.map(x => `<button class="dot ${x.id === t.id ? 'on' : ''}" style="background:${x.accent}" data-tema="${x.id}" title="${esc(x.nome)}"></button>`).join('')}</div>`;
@@ -659,11 +670,12 @@ const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro ||
 function render() {
   try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, bmode: state.bmode })); } catch { }
   renderSide();
-  const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig };
+  const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, admin: viewAdmin };
   if (state.view === 'ceg' && !state.cegs.some(c => c.id === state.cegId)) state.view = 'cegs';
   $('#main').innerHTML = (V[state.view] || viewInicio)();
   if (state.view === 'colecao') state.sub === 'binders' ? fillBinder() : fillGrid();
   if (state.view === 'ceg') fillCeg();
+  if (state.view === 'admin') fillAdmin();
   if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') fsTplFill(); else fsFill(); loadCatalog(); } }
 }
 function go(v) { state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
@@ -1328,8 +1340,45 @@ function renderLogin() {
     <p class="note" id="l-msg"></p></form>`;
   const em = () => $('#l-email').value.trim(), pw = () => $('#l-senha').value, say = t => { $('#l-msg').textContent = t; };
   $('#login').onsubmit = async e => { e.preventDefault(); say('Entrando…'); const { error } = await Cloud.sb.auth.signInWithPassword({ email: em(), password: pw() }); if (error) say(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message); else { $('#side').hidden = false; document.body.style.gridTemplateColumns = ''; } };
-  $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw() }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
-  $('#l-esqueci').onclick = async () => { if (!em()) return say('Escreva seu e-mail primeiro.'); const { error } = await Cloud.sb.auth.resetPasswordForEmail(em(), { redirectTo: location.href }); say(error ? error.message : 'Enviamos um link para trocar a senha.'); };
+  $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection' } } }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
+  $('#l-esqueci').onclick = async () => { if (!em()) return say('Escreva seu e-mail primeiro.'); const { error } = await Cloud.sb.auth.resetPasswordForEmail(em(), { redirectTo: location.origin + location.pathname }); say(error ? error.message : 'Enviamos um link para trocar a senha.'); };
+}
+
+function renderNovaSenha() {
+  $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
+  $('#main').innerHTML = `<form class="login card" id="nsenha"><h2>Nova senha</h2><p class="muted">Escolha a nova senha da sua conta.</p>
+    <input id="n-senha" type="password" placeholder="Nova senha (mínimo 6 caracteres)" minlength="6" required autocomplete="new-password">
+    <button class="btn pri full" type="submit">Salvar senha</button><p class="note" id="n-msg"></p></form>`;
+  $('#nsenha').onsubmit = async e => {
+    e.preventDefault(); const { error } = await Cloud.sb.auth.updateUser({ password: $('#n-senha').value });
+    if (error) return $('#n-msg').textContent = error.message;
+    $('#side').hidden = false; document.body.style.gridTemplateColumns = ''; history.replaceState(null, '', location.pathname); boot();
+  };
+}
+
+// ===== Administração (só para quem está na lista de admins) =====
+function viewAdmin() {
+  if (!(store === Cloud && Cloud.admin)) { state.view = 'inicio'; return viewInicio(); }
+  return top('Administração', 'Quem se cadastrou no my collection. Só você vê esta página.', `<button class="btn soft sm" data-act="admin-up">${ic('search', 16)} Atualizar</button>`) +
+    `<div id="adm"><div class="empty">Carregando…</div></div>`;
+}
+async function fillAdmin() {
+  const box = $('#adm'); if (!box) return;
+  const { data: d, error } = await Cloud.sb.rpc('admin_resumo');
+  if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
+  const n = v => Number(v || 0).toLocaleString('pt-BR');
+  const dt = v => v ? new Date(v).toLocaleDateString('pt-BR') : '—';
+  box.innerHTML = `<div class="stats">
+      ${stat('user', '', 'Cadastros', n(d.total), `${n(d.confirmados)} com e-mail confirmado`)}
+      ${stat('star', 'info', 'Novos em 7 dias', n(d.ult7), `${n(d.ult30)} nos últimos 30 dias`)}
+      ${stat('okc', 'ok', 'Entraram em 7 dias', n(d.ativos7), 'pessoas ativas')}
+      ${stat('album', 'warn', 'Photocards salvos', n(d.pcs), `${n(d.binders)} binders · ${n(d.cegs)} CEGs`)}
+    </div>
+    <div class="card adm-list"><h3>Pessoas cadastradas</h3>
+      ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span></div>` +
+        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span></div>`).join('')
+        : '<p class="muted">Ninguém se cadastrou ainda.</p>'}
+    </div>`;
 }
 
 // ===== Busca por foto (reconhecimento nos templates) =====
@@ -1833,6 +1882,7 @@ document.addEventListener('click', async e => {
   switch (act) {
     case 'close': return closeModal();
     case 'reload': return location.reload();
+    case 'admin-up': return fillAdmin();
     case 'open-side': return $('#side').classList.add('open');
     case 'close-side': return $('#side').classList.remove('open');
     case 'novo-pc': return openCard(null);
