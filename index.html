@@ -105,6 +105,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 @media(max-width:640px){main{padding:16px 14px 40px}}
 .top{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-start;margin-bottom:22px}
 .top>div:first-child{flex:1 1 320px}
+.top h1,h2,h3{color:var(--titulo,inherit)}
 .top h1{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.02em;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .top .sub{margin:6px 0 0;color:var(--muted)}
 .top-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -433,6 +434,7 @@ input[type=color]{padding:3px;height:42px}
 .gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .vermais{margin-top:8px}
 .ftam{display:flex;align-items:center;gap:12px;font-size:13px}.ftam input{flex:1;max-width:320px}.ftam b{min-width:48px}
+.corestxt{display:flex;flex-direction:column;gap:10px}.cortxt{display:flex;flex-direction:column;gap:6px}.cortxt>span{font-size:13px;font-weight:600}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -461,7 +463,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207221954';
+const BUILD = '20261207222033';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -719,6 +721,7 @@ const theme = () => THEMES.find(t => t.id === state.settings.tema) || THEMES[0];
 function applySettings() {
   const s = state.settings, t = theme(), r = document.documentElement;
   r.style.setProperty('--accent', s.accent || t.accent);
+  for (const [k, v] of [['corTexto', '--ink'], ['corSuave', '--muted'], ['corTitulo', '--titulo']]) { if (s[k]) r.style.setProperty(v, s[k]); else r.style.removeProperty(v); }
   const fam = fonteOf(s.fonte)[1]; carregaFonte(fam); r.style.setProperty('--font', `"${fam}"`);
   r.dataset.mode = s.dark ? 'dark' : 'light';
   r.style.setProperty('--bg', s.dark ? '#15111d' : t.bg);
@@ -1961,6 +1964,8 @@ function viewConfig() {
       <p class="note" style="margin:10px 0 6px">Estilo da letra</p>
       <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
       <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
+      <p class="note" style="margin:12px 0 6px">Cores das letras</p>
+      <div class="corestxt">${[['corTitulo', 'Títulos'], ['corTexto', 'Texto'], ['corSuave', 'Textos menores']].map(([k, l]) => `<div class="cortxt"><span>${l}</span><div class="bcores">${['#231d33', '#000000', '#3f3f46', '#1e3a8a', '#4c1d95', '#7c2d92', '#9d174d', '#7f1d1d', '#14532d', '#78350f', '#8b5cf6', '#ec4899', '#ffffff'].map(c => `<button type="button" data-cortxt="${k}" data-c="${c}" class="${s[k] === c ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="bcor-livre" title="Outra cor">${ic('plus', 15)}<input type="color" data-cortxtl="${k}" value="${s[k] || '#231d33'}"></label>${s[k] ? `<button type="button" class="btn ghost sm" data-cortxt="${k}" data-c="">Padrão</button>` : ''}</div></div>`).join('')}</div>
     </section>
     <section class="box card"><h3>Tema</h3>
       <div class="presets">${THEMES.filter((x, i) => state.cfgTemas || i < 8 || x.id === t.id).map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
@@ -2795,6 +2800,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'fsera') FS.gEra = t.value;
   else if (['s-nome', 's-arroba', 's-titulo', 's-subtitulo'].includes(t.id)) { state.settings[t.id.slice(2)] = t.value; saveSettingsSoon(); }
   else if (t.id === 's-accent') { state.settings.accent = t.value; saveSettingsSoon(false); }
+  else if (t.dataset?.cortxtl) { state.settings[t.dataset.cortxtl] = t.value; saveSettingsSoon(false); }
   else if (t.id === 's-fzoom') { state.settings.fonteZoom = +t.value; $('#s-fzoom-v').textContent = Math.round(t.value * 100) + '%'; saveSettingsSoon(false); }
   else if (t.dataset?.bgk) { state.settings[t.dataset.bgk] = +t.value; saveSettingsSoon(false); }
   else if (t.id === 's-veil') { state.settings.veil = +t.value; saveSettingsSoon(false); }
@@ -2887,6 +2893,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if (c.estado === 'vitrine') { if (!armed(x)) return; await deleteCard(c.id); return render(); } if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
   if ((x = A('[data-vfeito]'))) { const c = state.cards.find(y => y.id === x.dataset.vfeito); if (!armed(x, 'Clique de novo: sai da coleção')) return; await deleteCard(c.id); render(); return toast((state.vaba || 'wts') === 'wts' ? 'Vendido! Saiu da coleção' : 'Trocado! Saiu da coleção'); }
   if ((x = A('[data-bgmodo]'))) { state.settings.bgModo = x.dataset.bgmodo; saveSettingsSoon(false); $$('[data-bgmodo]').forEach(y => y.classList.toggle('on', y === x)); return; }
+  if ((x = A('[data-cortxt]'))) { const k = x.dataset.cortxt; if (x.dataset.c) state.settings[k] = x.dataset.c; else delete state.settings[k]; saveSettingsSoon(); return render(); }
   if ((x = A('[data-fzoom]'))) { const d = +x.dataset.fzoom, cur = state.settings.fonteZoom || 1; state.settings.fonteZoom = d === 0 ? 1 : Math.min(1.2, Math.max(.85, Math.round((cur + d * .05) * 100) / 100)); saveSettingsSoon(); return render(); }
   if ((x = A('[data-logo]'))) { state.settings.logoIcone = x.dataset.logo; saveSettingsSoon(); return render(); }
   if ((x = A('[data-fonte]'))) { state.settings.fonte = x.dataset.fonte; saveSettingsSoon(); return render(); }
