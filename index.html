@@ -484,7 +484,7 @@ input[type=color]{padding:3px;height:42px}
 .wlbar{margin-bottom:14px}.fontlist{height:auto;padding:4px;font-size:15px}.fontlist option{padding:6px 8px;border-radius:6px}
 .wlboard>.wlenf{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.wlenf span{position:absolute;display:block;line-height:0}.wlslot.over{outline:3px dashed var(--accent);outline-offset:2px}
 .wlboard{position:relative;overflow:hidden}.wlboard>*:not(.wlbg){position:relative;z-index:1}.wlbg{position:absolute;inset:0;z-index:0}.wlbg .bgi{position:absolute;inset:0}.wlbg.dupla .bgi{inset:0 50% 0 0}.wlbg.dupla .bgi+.bgi{inset:0 0 0 50%}.wlveil{position:absolute;inset:0;background:#fff}
-.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:0;}.wlboard .wlera{margin-bottom:calc(var(--wlw) * .0048)}.wlboard .wlpob{margin-top:calc(var(--wlw) * .0048)}.wlboard .wlera,.wlboard .wlpob{padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .82);font-weight:700;border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
+.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:0;}.wlboard .wlera{margin-bottom:calc(var(--wlw) * .0048)}.wlboard .wlpob{margin-top:calc(var(--wlw) * .0048)}.wlboard .wlera,.wlboard .wlpob{padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .82 * var(--wtl,1));font-weight:700;border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
@@ -518,7 +518,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207235252';
+const BUILD = '20261207235356';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -3383,6 +3383,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'wl-txt') { wlBoard().txt = +t.value; wlSalva(); render(); return; }
   if (t.id === 'wl-vagas') { const b = wlBoard(); const ant = wlPP(b), nv = WL_COLS[parseInt(t.value)] ? parseInt(t.value) : 12; const nov = {}, nt = {}, ntx = {}; for (const k in b.slots || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nov[pg * nv + j] = b.slots[k]; } for (const k in b.tenho || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nt[pg * nv + j] = b.tenho[k]; } for (const k in b.textos || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) ntx[pg * nv + j] = b.textos[k]; } b.slots = nov; b.tenho = nt; b.textos = ntx; b.pags = wlPags(b); b.vagas = nv; wlSalva(); render(); const nv2 = $('#wl-vagas'); if (nv2) { nv2.focus({ preventScroll: true }); nv2.querySelector('option:checked')?.scrollIntoView({ block: 'nearest' }); } return; }
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
   else if (t.id === 'pm') { state.pm = t.value; fillPanel(); }
@@ -3395,7 +3396,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'wl-fonte') { const b = wlBoard(); b.fonte = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.fontFamily = t.value ? `'${fonteOf(t.value)[1]}'` : ''; }
   else if (t.dataset?.wlctl) { wlBoard()[t.dataset.wlctl] = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.setProperty(t.dataset.wlctl === 'corTit' ? '--wct' : '--wcx', t.value); }
   else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
-  else if (t.id === 'wl-txt') { wlBoard().txt = +t.value; $('.wlboard')?.style.setProperty('--wt', t.value); wlSalva(); }
+  else if (t.id === 'wl-txt') { const b0 = wlBoard(); $$('.wlboard').forEach(bd => bd.style.setProperty('--wtl', (+t.value / (b0.txt || 1)).toFixed(3))); }
   else if (t.id === 'wl-gap') { wlBoard().gap = +t.value; const g = $('.wlgrid'); if (g) g.style.gap = (6 + t.value * 24) + 'px'; wlSalva(); }
   else if (t.dataset?.wlfk) { const f = wlBoard().fundo; f[t.dataset.wlfk] = +t.value; wlSalva(); const old = $('.wlboard .wlbg'); if (old) old.outerHTML = wlFundoHtml(f); }
   else if (t.id === 'wl-nome') { wlBoard().nome = t.value; wlSalva(); const tt = $('.wltit span'); if (tt) tt.textContent = t.value || 'my wishlist'; $$('[data-wlb]').forEach(b2 => { if (b2.dataset.wlb === state.wlBoard) b2.textContent = t.value || 'wishlist'; }); }
