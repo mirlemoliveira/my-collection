@@ -460,7 +460,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207221524';
+const BUILD = '20261207221628';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1940,18 +1940,11 @@ function viewConfig() {
       <label>Seu nome ou apelido<input id="s-nome" value="${esc(s.nome || '')}"></label>
       <label>@ (Instagram ou X)<input id="s-arroba" value="${esc(s.arroba || '')}"></label>
     </section>
-    <section class="box card"><h3>Tema</h3>
-      <div class="presets">${THEMES.filter((x, i) => state.cfgTemas || i < 8 || x.id === t.id).map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
-      <button type="button" class="btn ghost sm vermais" data-act="cfg-temas">${state.cfgTemas ? 'Mostrar menos ▴' : `Ver todos os ${THEMES.length} temas ▾`}</button>
-      <div class="row"><label>Cor de destaque<input type="color" id="s-accent" value="${esc(s.accent || t.accent)}"></label>${s.accent ? '<button class="btn ghost sm" data-act="sem-accent">Usar a do tema</button>' : ''}</div>
-      <label class="switch"><input type="checkbox" id="s-dark" ${s.dark ? 'checked' : ''}> Modo escuro</label>
-    </section>
-    <section class="box card"><h3>Tamanho do texto</h3>
-      <div class="seg">${[['P', 'Pequeno'], ['M', 'Normal'], ['G', 'Grande']].map(([k, l]) => `<button type="button" data-ftam="${k}" class="${(s.fonteTam || 'M') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    </section>
-    <section class="box card"><h3>Fonte</h3>
-      <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
-      <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
+    <section class="box card"><h3>Nome do site</h3>
+      <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
+      <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
+      <p class="note" style="margin:6px 0 0">Desenho ao lado do nome</p>
+      <div class="logos">${LOGOS.map(([k, l]) => `<button type="button" data-logo="${k}" class="${(s.logoIcone || 'heart') === k ? 'on' : ''}" title="${l}">${k === 'nenhum' ? '<span>—</span>' : ic(k, 22)}<small>${l}</small></button>`).join('')}</div>
     </section>
     <section class="box card"><h3>Imagem de fundo</h3>
       <div class="row"><button class="btn" data-act="fundo">${ic('image', 16)} ${s.bg ? 'Trocar imagem' : 'Escolher imagem'}</button>${s.bg ? '<button class="btn ghost" data-act="sem-fundo">Tirar</button>' : ''}</div>
@@ -1960,11 +1953,18 @@ function viewConfig() {
         <label>Para cima/baixo<input type="range" data-bgk="bgPy" min="0" max="100" step="1" value="${s.bgPy ?? 50}"></label><label>Desfocar<input type="range" data-bgk="bgBlur" min="0" max="24" step="1" value="${s.bgBlur || 0}"></label>
         <label>Suavizar a imagem<input type="range" id="s-veil" min="0" max="0.95" step="0.05" value="${s.veil ?? 0.6}"></label></div>` : ''}
     </section>
-    <section class="box card"><h3>Nome do site</h3>
-      <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
-      <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
-      <p class="note" style="margin:6px 0 0">Desenho ao lado do nome</p>
-      <div class="logos">${LOGOS.map(([k, l]) => `<button type="button" data-logo="${k}" class="${(s.logoIcone || 'heart') === k ? 'on' : ''}" title="${l}">${k === 'nenhum' ? '<span>—</span>' : ic(k, 22)}<small>${l}</small></button>`).join('')}</div>
+    <section class="box card"><h3>Fonte</h3>
+      <p class="note" style="margin:0 0 6px">Tamanho do texto</p>
+      <div class="seg">${[['P', 'Pequeno'], ['M', 'Normal'], ['G', 'Grande']].map(([k, l]) => `<button type="button" data-ftam="${k}" class="${(s.fonteTam || 'M') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <p class="note" style="margin:10px 0 6px">Estilo da letra</p>
+      <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
+      <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
+    </section>
+    <section class="box card"><h3>Tema</h3>
+      <div class="presets">${THEMES.filter((x, i) => state.cfgTemas || i < 8 || x.id === t.id).map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
+      <button type="button" class="btn ghost sm vermais" data-act="cfg-temas">${state.cfgTemas ? 'Mostrar menos ▴' : `Ver todos os ${THEMES.length} temas ▾`}</button>
+      <div class="row"><label>Cor de destaque<input type="color" id="s-accent" value="${esc(s.accent || t.accent)}"></label>${s.accent ? '<button class="btn ghost sm" data-act="sem-accent">Usar a do tema</button>' : ''}</div>
+      <label class="switch"><input type="checkbox" id="s-dark" ${s.dark ? 'checked' : ''}> Modo escuro</label>
     </section>
     <section class="box card"><h3>Cópia dos meus dados</h3>
       <p class="muted sm">${state.cards.length} PCs, ${state.binders.length} binders, ${state.comunidades.length} comunidades, ${state.cegs.length} CEGs e ${state.ceg_itens.length} itens. A cópia vem num arquivo .zip com todas as fotos junto.</p>
