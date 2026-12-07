@@ -468,7 +468,8 @@ input[type=color]{padding:3px;height:42px}
 .ntnome{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .wlopts{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px;margin-bottom:14px}.wlopts label{display:flex;flex-direction:column;gap:4px;font-size:13px}.wlopts .full{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}.wlopts .full.row{flex-direction:row;flex-wrap:wrap;align-items:center}
 .bwrap>div:has(>.wlboard){container-type:inline-size}
-.wlboard{display:block;padding:0;--wlw:min(1100px,100cqw);width:var(--wlw);max-width:none;aspect-ratio:1240/1754;margin:0 auto}.emopick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.emopick button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;display:grid;place-items:center;padding:0}.emopick button.on{border-color:var(--accent);background:var(--soft2);box-shadow:0 0 0 2px var(--accent) inset}.emopick .emonone{width:auto;padding:0 12px;font-size:13px;font-weight:700;color:var(--muted)}
+.wlboard{display:block;padding:0;--wlw:min(1100px,100cqw);width:var(--wlw);max-width:none;aspect-ratio:1240/1754;margin:0 auto}.vagaslist{overflow:hidden!important;height:auto!important;max-height:none!important}
+.emopick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.emopick button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;display:grid;place-items:center;padding:0}.emopick button.on{border-color:var(--accent);background:var(--soft2);box-shadow:0 0 0 2px var(--accent) inset}.emopick .emonone{width:auto;padding:0 12px;font-size:13px;font-weight:700;color:var(--muted)}
 .wlemo{font-style:normal;font-size:.8em;line-height:1;text-shadow:none}
 .wlpags{display:flex;flex-direction:column;gap:18px}.wlboard .wlpgn{position:absolute!important;display:block!important;margin:0!important;bottom:calc(var(--wlw) * .008);left:0;right:0;text-align:center;font-weight:800;font-size:calc(var(--wlw) * .022);color:var(--wct,#fff);opacity:.85}
 .wlboard .wlgrid{position:absolute!important;left:0;right:0;justify-content:center}.wlboard .wlcell{width:var(--cw)}
@@ -517,7 +518,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207235108';
+const BUILD = '20261207235147';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2306,7 +2307,7 @@ function viewMontarWl() {
     ${!state.wlEdit ? `<div class="row wlbar"><button class="btn soft" data-act="wl-editar">${ic('pen', 16)} Editar wishlist</button><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button></div>` : `<div class="card wlopts">
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
       <div class="full"><small class="muted">Emojis ao lado do nome (escolha até 3)</small><div class="emopick">${WL_EMOS.map(e => `<button type="button" data-wlemo="${e}" class="${(b.emo || []).includes(e) ? 'on' : ''}">${e}</button>`).join('')}${(b.emo || []).length ? `<button type="button" data-wlemo="" class="emonone">Tirar</button>` : ''}</div></div>
-      <label>Vagas por página <small class="muted">(clique e use as setinhas)</small><select id="wl-vagas" size="4" class="fontlist">${WL_GRADES.map(([n, g]) => `<option value="${n}" ${wlPP(b) === n ? 'selected' : ''}>${n} vagas (${g})</option>`).join('')}</select></label>
+      <label>Vagas por página <small class="muted">(clique e use as setinhas)</small><select id="wl-vagas" size="${WL_GRADES.length}" class="fontlist vagaslist">${WL_GRADES.map(([n, g]) => `<option value="${n}" ${wlPP(b) === n ? 'selected' : ''}>${n} vagas (${g})</option>`).join('')}</select></label>
       <div class="full row"><small class="muted">Páginas: <b>${wlPags(b)}</b></small><button type="button" class="btn soft sm" data-act="wl-pag-mais">${ic('plus', 15)} Adicionar página</button>${wlPags(b) > 1 ? `<button type="button" class="btn ghost sm" data-act="wl-pag-menos">${ic('trash', 15)} Tirar a última página</button>` : ''}</div>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="full"><small class="muted">Textos de cada vaga</small><div class="seg"><label class="pg"><input type="checkbox" id="wl-mera" ${b.mEra !== false ? 'checked' : ''}> Era em cima</label><label class="pg"><input type="checkbox" id="wl-mpob" ${b.mPob !== false ? 'checked' : ''}> Photocard embaixo</label><label class="pg"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Nome do membro</label></div></div>
