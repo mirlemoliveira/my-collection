@@ -452,7 +452,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207215436';
+const BUILD = '20261207215508';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1189,7 +1189,7 @@ function estampa(ctx, est, x, y, w, h, cor) {
   ctx.restore();
 }
 const BIMG_TEMAS = [['fofo', 'Fofo'], ['clean', 'Clean'], ['escuro', 'Escuro']];
-async function binderCanvas(b, pages, fmt, tema) {
+async function binderCanvas(b, pages, fmt, tema, fundo) {
   const [cols, rows] = LAYOUT[b.bolsos] || [3, 3], cor = bCor(b), accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
   const font = getComputedStyle(document.body).fontFamily, s = state.settings;
   const vertical = fmt === 'story', pageW = vertical ? 760 : fmt === 'cada' ? 860 : 700;
@@ -1204,7 +1204,8 @@ async function binderCanvas(b, pages, fmt, tema) {
   const dark = tema === 'escuro';
   if (tema === 'fofo') { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, mixHex(accent, '#ffffff', .82)); g.addColorStop(1, mixHex(accent, '#ffffff', .64)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   else { x.fillStyle = dark ? '#15111d' : '#ffffff'; x.fillRect(0, 0, W, H); }
-  if (tema !== 'clean') { x.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.7)'; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  if (fundo?.img) { const im = fundo.img, r = Math.max(W / im.width, H / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih); x.fillStyle = dark ? `rgba(21,17,29,${fundo.veil})` : `rgba(255,255,255,${fundo.veil})`; x.fillRect(0, 0, W, H); }
+  if (tema !== 'clean' && !fundo?.img) { x.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.7)'; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
     for (let k = 0; k < 38; k++) { const px = rnd() * W, py = rnd() * H, sz = 10 + rnd() * 18; if (k % 3) heart(x, px, py, sz); else star(x, px, py, sz * .5); } }
   else { x.fillStyle = accent; x.fillRect(0, 0, W, 10); }
   // título
@@ -1245,26 +1246,34 @@ async function binderCanvas(b, pages, fmt, tema) {
 function openBaixarBinder() {
   const b = curBinder(); if (!b) return;
   const per = perView(), vis = []; for (let p = state.page; p < Math.min(b.paginas, state.page + per); p++) vis.push(p);
-  let fmt = 'lado', tema = 'fofo';
+  let fmt = 'lado', tema = 'fofo'; const fundo = { img: null, veil: .35 };
   showModal(`<h2>Baixar ou compartilhar</h2>
     <div class="fields"><div class="full"><p class="note" style="margin:0 0 8px">Páginas</p><div class="pgsel" id="pgsel">${Array.from({ length: b.paginas }, (_, p) => `<label><input type="checkbox" value="${p}" ${vis.includes(p) ? 'checked' : ''}> ${p + 1}</label>`).join('')}</div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Formato</p><div class="seg" id="bfmt"><button type="button" data-f="lado" class="on">Duas páginas lado a lado</button><button type="button" data-f="cada">Uma página por imagem</button><button type="button" data-f="story">Vertical (story)</button></div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="btema">${BIMG_TEMAS.map(([k, l], i) => `<button type="button" data-t="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Foto de fundo</p><div class="row"><button type="button" class="btn soft sm" id="bf-foto">${ic('image', 15)} Escolher foto</button>${state.settings.bg ? `<button type="button" class="btn soft sm" id="bf-site">Usar o fundo do site</button>` : ''}<button type="button" class="btn ghost sm" id="bf-tira" hidden>Tirar foto</button><input type="file" id="bf-file" accept="image/*" hidden></div>
+        <label id="bf-veil-l" hidden>Suavizar a foto<input type="range" id="bf-veil" min="0" max="0.9" step="0.05" value="0.35"></label></div>
       <div class="full bprev" id="bprev"><p class="muted">Montando a prévia…</p></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="bshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="bdown">${ic('down', 16)} Baixar</button></div>`);
   const sel = () => $$('#pgsel input:checked').map(i => +i.value).sort((a, c) => a - c);
   const grupos = () => { const ps = sel(); if (!ps.length) return []; if (fmt === 'cada') return ps.map(p => [p]); const out = []; for (let i = 0; i < ps.length; i += 2) out.push(ps.slice(i, i + 2)); return out; };
   let gen = 0;
   const prev = async () => { const my = ++gen, gs = grupos(); if (!gs.length) { $('#bprev').innerHTML = '<p class="muted">Marque pelo menos uma página.</p>'; return; }
-    const { canvas, falhou } = await binderCanvas(b, gs[0], fmt, tema); if (my !== gen || !$('#bprev')) return;
+    const { canvas, falhou } = await binderCanvas(b, gs[0], fmt, tema, fundo); if (my !== gen || !$('#bprev')) return;
     $('#bprev').innerHTML = ''; canvas.className = 'bprevimg'; $('#bprev').append(canvas);
     if (gs.length > 1) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Vão sair ${gs.length} imagens. A prévia mostra a primeira.</p>`);
     if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scan por uma foto da galeria resolve.</p>`); };
   $('#pgsel').onchange = prev;
+  const setFundo = im => { fundo.img = im; $('#bf-tira').hidden = !im; $('#bf-veil-l').hidden = !im; prev(); };
+  $('#bf-foto').onclick = () => $('#bf-file').click();
+  $('#bf-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; const im = await loadImgCORS(URL.createObjectURL(await shrink(f, 2000, .9))); setFundo(im); };
+  $('#bf-site') && ($('#bf-site').onclick = async () => { const im = await loadImgCORS(state.settings.bg); if (!im) return toast('Não consegui usar o fundo do site'); setFundo(im); });
+  $('#bf-tira').onclick = () => setFundo(null);
+  let vT; $('#bf-veil').oninput = e => { fundo.veil = +e.target.value; clearTimeout(vT); vT = setTimeout(prev, 200); };
   $('#bfmt').onclick = e => { const x = e.target.closest('[data-f]'); if (!x) return; fmt = x.dataset.f; $$('#bfmt button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   $('#btema').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; tema = x.dataset.t; $$('#btema button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   const base = () => (b.nome || 'binder').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'binder';
-  const arquivos = async tipo => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema); const blob = await new Promise(r => canvas.toBlob(r, tipo, .93)); out.push(new File([blob], `${base()} - pagina ${g.map(p => p + 1).join('-')}.${tipo === 'image/png' ? 'png' : 'jpg'}`, { type: tipo })); } return out; };
+  const arquivos = async tipo => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema, fundo); const blob = await new Promise(r => canvas.toBlob(r, tipo, .93)); out.push(new File([blob], `${base()} - pagina ${g.map(p => p + 1).join('-')}.${tipo === 'image/png' ? 'png' : 'jpg'}`, { type: tipo })); } return out; };
   const baixa = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   $('#bdown').onclick = async () => {
     const n = grupos().length; if (!n) return toast('Marque pelo menos uma página');
