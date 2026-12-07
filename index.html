@@ -515,7 +515,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207234905';
+const BUILD = '20261207234949';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1516,7 +1516,10 @@ function viewWishlist() {
   if (state.wl && state.wl !== 'sem' && !wlAtual()) state.wl = '';
   const cur = state.wl, atual = wlAtual() && state.listas.find(l => l.id === cur);
   const semPasta = all.filter(c => !listaOf(c));
-  const list = (cur === 'sem' ? semPasta : atual ? all.filter(c => c.lista_id === cur) : all).slice().reverse();
+  const wlCam = c => (c.tags || []).includes('caminho');
+  const list0 = (cur === 'sem' ? semPasta : atual ? all.filter(c => c.lista_id === cur) : all).slice().reverse();
+  const wf = state.wlEm || '', list = list0.filter(c => !wf || (wf === 'caminho' ? wlCam(c) : !wlCam(c)));
+  const emchips = `<div class="estchips"><button data-wlem="" class="${!wf ? 'on' : ''}">Todos<small>${list0.length}</small></button><button data-wlem="naotenho" class="${wf === 'naotenho' ? 'on' : ''}"><span class="em">😢</span> Não tenho<small>${list0.filter(c => !wlCam(c)).length}</small></button><button data-wlem="caminho" class="${wf === 'caminho' ? 'on' : ''}"><span class="em">✈️</span> A caminho<small>${list0.filter(wlCam).length}</small></button></div>`;
   const thumbs = arr => `<div class="th">${arr.filter(c => c.img).slice(-4).reverse().map(c => `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(c.img)}" alt="">`).join('') || '<i></i><i></i><i></i>'}</div>`;
   const tile = (key, nome, cor, arr) => `<button class="fold ${cur === key ? 'on' : ''}" data-wl="${key}" style="--fc:${cor}">${ic('folder', 20)}<b>${esc(nome)}</b><small>${arr.length} PC${arr.length === 1 ? '' : 's'}</small>${thumbs(arr)}</button>`;
   const folders = `<div class="folders">
@@ -1528,9 +1531,9 @@ function viewWishlist() {
   const titulo = atual ? atual.nome : cur === 'sem' ? 'Sem pasta' : 'Todas as pastas';
   const acoes = atual ? `<button class="btn soft sm" data-act="editar-lista">${ic('pen', 16)} Renomear</button><button class="btn ghost sm" data-act="del-lista">${ic('trash', 16)} Excluir pasta</button>` : '';
   return top('Wishlist', 'Os PCs que você procura, organizados nas suas pastas.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button>`) + wtabs + folders +
-    `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${acoes}</div></div>` +
-    (list.length ? `<div class="grid">${list.map(c => { const l = !atual && listaOf(c); return `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
-      <div class="row"><button class="btn ok sm" data-tenho="${c.id}">${ic('check', 16)} Consegui</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
+    `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${acoes}</div></div>` + emchips +
+    (list.length ? `<div class="grid">${list.map(c => { const l = !atual && listaOf(c); return `<div class="pc"><i class="embadge" title="${wlCam(c) ? 'A caminho' : 'Não tenho'}">${wlCam(c) ? '✈️' : '😢'}</i>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
+      <div class="row"><button class="btn ok sm" data-tenho="${c.id}" title="Vai para a coleção como ⭐ Tenho">⭐ Consegui</button><button class="btn soft sm" data-wlcam="${c.id}" title="${wlCam(c) ? 'Voltar para não tenho' : 'Marcar como a caminho'}">${wlCam(c) ? '😢' : '✈️'}</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
       : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Crie pastas do jeito que quiser (por grupo, álbum, era…) e guarde nelas os PCs que você procura. Quando conseguir, toque em "Consegui" e ele vai para a coleção.'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
 }
 function openLista(edit) {
@@ -3515,9 +3518,11 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-wl]'))) { state.wl = x.dataset.wl; return render(); }
   if ((x = A('[data-sub]'))) { state.sub = x.dataset.sub; state.pick = null; return render(); }
   if ((x = A('[data-est]'))) { state.estado = x.dataset.est; return fillGrid(); }
+  if ((x = A('[data-wlem]'))) { state.wlEm = x.dataset.wlem; return render(); }
+  if ((x = A('[data-wlcam]'))) { const c = state.cards.find(y => y.id === x.dataset.wlcam); if (!c) return; c.tags = (c.tags || []).includes('caminho') ? c.tags.filter(t => t !== 'caminho') : [...(c.tags || []), 'caminho']; await save('cards', c); render(); return toast(c.tags.includes('caminho') ? '✈️ Marcado como a caminho' : '😢 Voltou para não tenho'); }
   if ((x = A('[data-membro]'))) { state.membro = x.dataset.membro; return fillGrid(); }
   if ((x = A('[data-open]'))) return openCard(x.dataset.open);
-  if ((x = A('[data-tenho]'))) { const c = state.cards.find(y => y.id === x.dataset.tenho); c.estado = 'tenho'; await save('cards', c); render(); return toast('Foi para a coleção!'); }
+  if ((x = A('[data-tenho]'))) { const c = state.cards.find(y => y.id === x.dataset.tenho); c.estado = 'tenho'; c.tags = (c.tags || []).filter(t => t !== 'caminho'); await save('cards', c); render(); return toast('⭐ Foi para a coleção!'); }
   if ((x = A('[data-binder]'))) { state.binderId = x.dataset.binder; state.page = 0; state.pick = null; return render(); }
   if ((x = A('[data-ceg]'))) { state.cegId = x.dataset.ceg; const cc = state.cegs.find(y => y.id === state.cegId); if (cc?.comunidade_id) state.comId = cc.comunidade_id; state.ctab = 'todos'; state.cq = ''; return go('ceg'); }
   if ((x = A('[data-com]'))) { state.comId = x.dataset.com; return go('comunidade'); }
