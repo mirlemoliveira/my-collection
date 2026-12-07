@@ -452,7 +452,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207215508';
+const BUILD = '20261207215545';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1071,7 +1071,7 @@ async function deleteCard(id) {
 // ===== Binders =====
 const BCORES = ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ec4899', '#f472b6', '#fbcfe8', '#ef4444', '#b91c1c', '#7f1d1d', '#f97316', '#fdba74', '#eab308', '#fde68a', '#84cc16', '#22c55e', '#166534', '#14b8a6', '#06b6d4', '#7dd3fc', '#3b82f6', '#1e3a8a', '#6366f1', '#92400e', '#d6b48a', '#94a3b8', '#475569', '#111827', '#ffffff'];
 const BESTILOS = [['lisa', 'Lisa'], ['bolinhas', 'Bolinhas'], ['listras', 'Listras'], ['xadrez', 'Xadrez'], ['estrelas', 'Estrelinhas'], ['coracoes', 'Coraçõezinhos']];
-const bCor = b => b?.cor || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
+const bCor = b => b?.cor || '#8b5cf6';
 const claro = hex => { const h = (hex || '').replace('#', ''); if (h.length < 6) return false; const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 170; };
 const LAYOUT = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3] };
 const curBinder = () => state.binders.find(b => b.id === state.binderId) || state.binders[0];
@@ -1140,13 +1140,13 @@ function placeCard(b, g, id) { for (const k in b.slots) if (b.slots[k] === id) d
 function swapSlots(b, g1, g2) { const a = b.slots[g1], c = b.slots[g2]; if (c) b.slots[g1] = c; else delete b.slots[g1]; if (a) b.slots[g2] = a; else delete b.slots[g2]; }
 function binderChanged(b) { saveBinderSoon(b); fillBinder(); }
 function openBinder(edit) {
-  const b = edit ? structuredClone(curBinder()) : { id: uid(), nome: '', bolsos: 9, paginas: 10, slots: {}, created_at: new Date().toISOString() };
+  const b = edit ? structuredClone(curBinder()) : { id: uid(), nome: '', bolsos: 9, paginas: 10, slots: {}, cor: BCORES[(state.binders.length * 5) % BCORES.length], estilo: 'lisa', created_at: new Date().toISOString() };
   let bolsos = b.bolsos;
   const mini = n => { const [c, r] = LAYOUT[n]; return `<span class="mini" style="grid-template-columns:repeat(${c},1fr)">${'<i></i>'.repeat(c * r)}</span>`; };
-  showModal(`<h2>${edit ? 'Ajustar binder' : 'Novo binder'}</h2>
+  showModal(`<h2>${edit ? 'Editar binder' : 'Novo binder'}</h2>
     <div class="fields">
       <label class="full">Nome<input id="b-nome" value="${esc(b.nome)}"></label>
-      <div class="full"><p class="note" style="margin:0 0 8px">Cor da capa</p><div class="bcores" id="bcores">${BCORES.map(c => `<button type="button" data-c="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="bcor-livre" title="Escolher outra cor">${ic('plus', 15)}<input type="color" id="b-cor" value="${b.cor || '#8b5cf6'}"></label></div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Cor da capa</p><div class="bcores" id="bcores">${BCORES.map(c => `<button type="button" data-c="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="bcor-livre" title="Escolher outra cor">${ic('plus', 15)}<input type="color" id="b-cor" value="${bCor(b)}"></label></div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Estampa</p><div class="bests" id="bests">${BESTILOS.map(([k, l]) => `<button type="button" data-e="${k}" class="${k === (b.estilo || 'lisa') ? 'on' : ''}"><i class="spread est-${k}" style="--bc:${bCor(b)}"></i>${l}</button>`).join('')}</div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Bolsos por página</p><div class="sizes" id="sizes">${[2, 4, 6, 9].map(n => `<button type="button" data-n="${n}" class="${n === bolsos ? 'on' : ''}">${mini(n)}${n} bolsos</button>`).join('')}</div></div>
       ${edit ? '' : '<label>Páginas para começar<input id="b-pag" type="number" min="1" max="200" value="10"></label>'}
