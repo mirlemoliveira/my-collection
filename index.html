@@ -432,7 +432,7 @@ input[type=color]{padding:3px;height:42px}
 .pocket .x.ed{left:4px;right:auto}
 .gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .vermais{margin-top:8px}
-.ftam{display:flex;align-items:center;gap:10px}.ftam .iconbtn{width:44px;font-weight:800}.ftam b{min-width:52px;text-align:center}
+.ftam{display:flex;align-items:center;gap:12px;font-size:13px}.ftam input{flex:1;max-width:320px}.ftam b{min-width:48px}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -461,7 +461,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207221835';
+const BUILD = '20261207221954';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1957,7 +1957,7 @@ function viewConfig() {
     </section>
     <section class="box card"><h3>Fonte</h3>
       <p class="note" style="margin:0 0 6px">Tamanho do texto</p>
-      <div class="ftam"><button type="button" class="iconbtn" data-fzoom="-1" aria-label="Diminuir a fonte">A−</button><b>${Math.round((s.fonteZoom || ({ P: .9, M: 1, G: 1.1, GG: 1.1 }[s.fonteTam || 'M'] || 1)) * 100)}%</b><button type="button" class="iconbtn" data-fzoom="1" aria-label="Aumentar a fonte">A+</button>${(s.fonteZoom || 1) !== 1 ? '<button type="button" class="btn ghost sm" data-fzoom="0">Voltar ao normal</button>' : ''}</div>
+      <label class="ftam">Tamanho<input type="range" id="s-fzoom" min="0.85" max="1.2" step="0.01" value="${s.fonteZoom || 1}"><b id="s-fzoom-v">${Math.round((s.fonteZoom || 1) * 100)}%</b></label>
       <p class="note" style="margin:10px 0 6px">Estilo da letra</p>
       <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
       <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
@@ -2795,6 +2795,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'fsera') FS.gEra = t.value;
   else if (['s-nome', 's-arroba', 's-titulo', 's-subtitulo'].includes(t.id)) { state.settings[t.id.slice(2)] = t.value; saveSettingsSoon(); }
   else if (t.id === 's-accent') { state.settings.accent = t.value; saveSettingsSoon(false); }
+  else if (t.id === 's-fzoom') { state.settings.fonteZoom = +t.value; $('#s-fzoom-v').textContent = Math.round(t.value * 100) + '%'; saveSettingsSoon(false); }
   else if (t.dataset?.bgk) { state.settings[t.dataset.bgk] = +t.value; saveSettingsSoon(false); }
   else if (t.id === 's-veil') { state.settings.veil = +t.value; saveSettingsSoon(false); }
 });
