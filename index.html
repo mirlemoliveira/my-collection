@@ -399,6 +399,11 @@ input[type=color]{padding:3px;height:42px}
 .link{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
 .cxgrp{margin-top:14px}.cxgrp:first-of-type{margin-top:4px}.cxh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{display:flex;flex-direction:column;gap:6px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.tchk{position:absolute;top:14px;left:14px;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:#fff;z-index:1}
+.tcard{position:relative}.tcard.picked{outline:3px solid var(--accent)}.tcard.picked .tchk{background:var(--accent);border-color:var(--accent)}
+.tselbar{position:sticky;bottom:12px;display:flex;align-items:center;gap:10px;padding:12px 16px;margin-top:16px;z-index:5}
+.aviso{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);background:var(--soft2);padding:10px 12px;border-radius:12px;margin:0 0 12px}.aviso svg{flex:none;margin-top:2px;color:var(--warn)}
+.hitc{border:0;padding:8px;text-align:left;display:flex;flex-direction:column;gap:4px;align-items:flex-start;cursor:pointer}.hitc .th{width:100%;aspect-ratio:55/85;border-radius:10px;background-color:var(--soft)}.hitc small{color:var(--muted);font-size:12px}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -1036,15 +1041,34 @@ function viewBuscar() {
   return head + `<div class="tabs card"><label class="search big">${ic('search', 20)}<input id="bq" type="search" value="${esc(state.bq)}"></label></div>
     <div id="bres"></div>`;
 }
+async function ensureTplMeta() {
+  if (FS.metaOk) return; if (FS.metaP) return FS.metaP;
+  FS.metaP = (async () => {
+    if (!FS.T.length) { const list = await fetch('templates/index.json').then(r => r.json()); FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); applyTplPrefs(); }
+    const meta = await fetch('templates/meta.json').then(r => r.json());
+    for (const t of FS.T) if (!t.labels) Object.assign(t, meta[t.id] || {});
+    FS.metaOk = true; fillBusca();
+  })().catch(() => { FS.metaP = null; });
+  return FS.metaP;
+}
+function tplHits(q) {
+  const ws = norm(q).split(/\s+/).filter(Boolean), out = []; if (!ws.length) return out;
+  for (const t of tplsVis()) { if (!t.cards) continue; for (let j = 0; j < t.cards.length; j++) { const txt = norm([t.name, t.nome0, pcName(t.id, j), eraOf(t.id, j)].join(' ')); if (ws.every(w => txt.includes(w))) out.push([t.id, j]); } }
+  return out;
+}
+const AVISO_TPL = 'Os PCs dos templates só são encontrados pela POB, loja ou era quando o template traz essa informação escrita (por exemplo, o nome da loja embaixo do card ou a era separada no título). Se o template não tiver essa divisão, procure pelo nome do template ou use a busca por foto.';
 function fillBusca() {
   const el = $('#bres'); if (!el) return;
   if (!norm(state.bq)) { el.innerHTML = '<div class="empty"><p>Digite algo para buscar.</p></div>'; return; }
   const cs = state.cards.filter(c => matches(c, state.bq, '', '')), its = state.ceg_itens.filter(i => cegOf(i) && matches(i, state.bq, '', ''));
-  const placed = placedSet();
+  const placed = placedSet(); ensureTplMeta(); const hits = FS.metaOk ? tplHits(state.bq) : [];
   el.innerHTML = `<div class="sec"><h2>Na coleção <span class="chip">${cs.length}</span></h2></div>
     ${cs.length ? `<div class="grid">${cs.map(c => pcTile(c, placed)).join('')}</div>` : '<p class="muted">Nenhum PC da coleção encontrado.</p>'}
     <div class="sec"><h2>Nas CEGs <span class="chip">${its.length}</span></h2></div>
-    ${its.length ? `<div class="list">${its.map(miniItem).join('')}</div>` : '<p class="muted">Nenhum item de CEG encontrado.</p>'}`;
+    ${its.length ? `<div class="list">${its.map(miniItem).join('')}</div>` : '<p class="muted">Nenhum item de CEG encontrado.</p>'}
+    <div class="sec"><h2>Nos templates <span class="chip">${FS.metaOk ? hits.length : '…'}</span></h2></div>
+    <p class="aviso">${ic('alert', 15)} ${AVISO_TPL}</p>
+    ${!FS.metaOk ? '<p class="muted">Carregando os templates…</p>' : hits.length ? `<div class="tgrid hits">${hits.slice(0, 60).map(([tid, j]) => { const k = tkey(tid, j), c = colCard(k), q = wishCard(k); return `<button class="hitc card" data-hit="${tid}:${j}"><div class="th" style="${thStyle(tid, j, 140)}"></div><b>${esc(pcName(tid, j))}</b><small>${esc(tplName(tid))}${eraOf(tid, j) ? ' · ' + esc(eraOf(tid, j)) : ''}</small>${c ? '<span class="chip ok">Na coleção</span>' : q ? '<span class="chip bad">Na wishlist</span>' : ''}</button>`; }).join('')}</div>${hits.length > 60 ? `<p class="muted sm">Mostrando 60 de ${hits.length}. Escreva mais para filtrar.</p>` : ''}` : '<p class="muted">Nenhum PC dos templates encontrado.</p>'}`;
 }
 
 // ===== Wishlist (pastas criadas por cada pessoa) =====
@@ -1665,17 +1689,18 @@ function tpNomePasta(f) {
   $('#tp-ok').onclick = () => { const nome = $('#tp-nome').value.trim(); if (!nome) return $('#tp-nome').focus(); f.nome = nome; if (novo) state.settings.tplPastas = [...tpPastas(), f]; else state.settings.tplPastas = [...tpPastas()]; closeModal(); tpSalvar(); toast(novo ? 'Pasta criada' : 'Pasta renomeada'); };
 }
 function tpMover(kind, id) {
+  const ids = Array.isArray(id) ? id : [id]; id = ids[0];
   const atual = kind === 't' ? tpDe(id) : tpPasta(id)?.pai || null;
   const ops = tpArvore(kind === 'f' ? tpDesc(id) : null);
-  const nome = kind === 't' ? FS.tById[id]?.name : tpPasta(id)?.nome;
+  const nome = ids.length > 1 ? `${ids.length} templates` : kind === 't' ? FS.tById[id]?.name : tpPasta(id)?.nome;
   showModal(`<h2>Mover "${esc(nome || '')}"</h2>
     <div class="fields"><label class="full">Para a pasta<select id="tp-dest"><option value="">Todos os templates (fora das pastas)</option>${ops.map(([v, l]) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="tp-ok">Mover</button></div>`);
   $('#tp-ok').onclick = () => {
     const dest = $('#tp-dest').value || null;
-    if (kind === 't') { const m = { ...(state.settings.tplEm || {}) }; if (dest) m[id] = dest; else delete m[id]; state.settings.tplEm = m; }
+    if (kind === 't') { const m = { ...(state.settings.tplEm || {}) }; for (const t of ids) { if (dest) m[t] = dest; else delete m[t]; } state.settings.tplEm = m; if (ids.length > 1) { FS.tselOn = false; FS.tsel = new Set(); } }
     else state.settings.tplPastas = tpPastas().map(f => f.id === id ? { ...f, pai: dest } : f);
-    const ord = { ...(state.settings.tplOrd || {}) }; delete ord[kind + ':' + id]; state.settings.tplOrd = ord;
+    const ord = { ...(state.settings.tplOrd || {}) }; ids.forEach(t => delete ord[kind + ':' + t]); state.settings.tplOrd = ord;
     closeModal(); tpSalvar(); toast('Movido');
   };
 }
@@ -1699,7 +1724,7 @@ async function tpSortable() {
     onEnd: () => { const ord = { ...(state.settings.tplOrd || {}) }; [...g.children].forEach((e, i) => { if (e.dataset.key) ord[e.dataset.key] = i; }); state.settings.tplOrd = ord; saveSettingsSoon(); },
   });
 }
-function showTpl(id) { const h = tplOcultos(); h.delete(id); state.settings.tplOcultos = [...h]; saveSettingsSoon(); fsTplFill(); toast('Template de volta'); }
+function showTpl(id) { if (id === '*') { state.settings.tplOcultos = []; saveSettingsSoon(); fsTplFill(); return toast('Templates de volta'); } const h = tplOcultos(); h.delete(id); state.settings.tplOcultos = [...h]; saveSettingsSoon(); fsTplFill(); toast('Template de volta'); }
 const pcName = (t, j) => FS.tById[t]?.labels?.[j] || ('nº ' + (j + 1));
 const tLabel = (t, j) => tplName(t) + ' · ' + pcName(t, j);
 const eraOf = (t, j) => { const tp = FS.tById[t]; return (tp?.eraList && tp.eraIdx && tp.eraList[tp.eraIdx[j]]) || ''; };
@@ -1739,7 +1764,7 @@ function loadCatalog() {
       const p = JSON.parse(new TextDecoder().decode(await fetchP('lib/pca.json', 'Preparando…', .35, .42)));
       FS.mu = new Float32Array(b64u(p.mu).buffer); FS.P = new Float32Array(b64u(p.P).buffer);
       const list = await fetch('templates/index.json').then(r => r.json());
-      FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); applyTplPrefs();
+      if (!FS.T.length) { FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); } applyTplPrefs();
       let i = 0;
       for (const t of FS.T) { fsSt(`Carregando templates… ${++i} de ${FS.T.length}`, .42 + .58 * i / FS.T.length); try { await loadTemplate(t); } catch { try { await loadTemplate(t); } catch { } } }
       FS.ready = true;
@@ -1768,7 +1793,7 @@ function ensureImg(t) {
 let imgRedraw = 0;
 function needImgs(ids) {
   const miss = [...new Set(ids)].map(id => FS.tById[id]).filter(t => t && !t.bmp); if (!miss.length) return;
-  Promise.allSettled(miss.map(ensureImg)).then(() => { clearTimeout(imgRedraw); imgRedraw = setTimeout(() => { fsRes(); fsTplFill(); }, 30); });
+  Promise.allSettled(miss.map(ensureImg)).then(() => { clearTimeout(imgRedraw); imgRedraw = setTimeout(() => { fsRes(); fsTplFill(); fillBusca(); }, 30); });
 }
 function thStyle(t, j, wpx) { const tp = FS.tById[t]; if (!tp) return ''; if (!tp.url) { needImgs([t]); return ''; } const [x, y, w, h] = tp.cards[j]; const s = wpx / w; return `background-image:url(${tp.url});background-size:${tp.w * s}px ${tp.h * s}px;background-position:-${x * s}px -${y * s}px;height:${h * s}px`; }
 
@@ -2106,8 +2131,19 @@ async function fsClick(e) {
     return true;
   }
   if ((x = A('[data-tpl]'))) { FS.curT = x.dataset.tpl; FS.flash = null; fsTplFill(); scrollTo(0, 0); return true; }
+  if ((x = A('[data-hit]'))) { const [tid, j] = x.dataset.hit.split(':'); fsHot(tid, +j); return true; }
   if ((x = A('[data-tplback]'))) { FS.curT = null; fsTplFill(); return true; }
   if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
+  if ((x = A('[data-tpick]'))) { const id = x.dataset.tpick; FS.tsel.has(id) ? FS.tsel.delete(id) : FS.tsel.add(id); fsTplFill(); return true; }
+  if ((x = A('[data-tsel]'))) {
+    const k = x.dataset.tsel;
+    if (k === 'on') { FS.tselOn = true; FS.tsel = new Set(); }
+    else if (k === 'off') { FS.tselOn = false; FS.tsel = new Set(); }
+    else if (k === 'all') { const ids = tpItens(FS.tdir || null).filter(i => i.t).map(i => i.t.id); const todos = ids.every(id => FS.tsel.has(id)); ids.forEach(id => todos ? FS.tsel.delete(id) : FS.tsel.add(id)); }
+    else if (k === 'apagar') { if (!armed(x, `Clique de novo para apagar ${FS.tsel.size}`)) return true; state.settings.tplOcultos = [...new Set([...tplOcultos(), ...FS.tsel])]; saveSettingsSoon(); toast(`${FS.tsel.size} templates apagados`); FS.tsel = new Set(); FS.tselOn = false; }
+    else if (k === 'mover') { tpMover('t', [...FS.tsel]); return true; }
+    fsTplFill(); return true;
+  }
   if ((x = A('[data-tdir]'))) { FS.tdir = x.dataset.tdir || null; FS.curT = null; fsTplFill(); return true; }
   if ((x = A('[data-tmove]'))) { tpMover('t', x.dataset.tmove); return true; }
   if ((x = A('[data-tfmove]'))) { tpMover('f', x.dataset.tfmove); return true; }
@@ -2134,19 +2170,23 @@ function fsTplFill() {
     const trail = []; for (let f = tpPasta(dir); f; f = tpPasta(f.pai)) trail.unshift(f);
     const crumbs = `<nav class="crumbs"><button data-tdir="">${ic('folder', 15)} Todos os templates</button>${trail.map(f => `<span>›</span><button data-tdir="${f.id}">${esc(f.nome)}</button>`).join('')}</nav>`;
     const tile = it => {
+      if (it.k[0] === 'f' && FS.tselOn) return '';
       if (it.k[0] === 'f') { const f = it.f, nt = tpConta(f.id), ns = tpPastas().filter(x => x.pai === f.id).length;
         return `<div class="tcw" data-key="${it.k}"><button class="tcard card fcard" data-tdir="${f.id}">${ic('folder', 40)}<b>${esc(f.nome)}</b><span>${nt} template${nt === 1 ? '' : 's'}${ns ? ` · ${ns} subpasta${ns === 1 ? '' : 's'}` : ''}</span></button>
           <div class="tcact"><button class="iconbtn" data-tfmove="${f.id}" title="Mover pasta" aria-label="Mover pasta">${ic('right', 15)}</button><button class="iconbtn" data-tfren="${f.id}" title="Renomear pasta" aria-label="Renomear pasta">${ic('pen', 15)}</button><button class="iconbtn" data-tfdel="${f.id}" title="Excluir pasta" aria-label="Excluir pasta">${ic('trash', 15)}</button></div></div>`; }
       const x = it.t, n = cnt(x);
+      const sel = FS.tsel?.has(x.id);
+      if (FS.tselOn) return `<div class="tcw" data-key="${it.k}"><button class="tcard card ${sel ? 'picked' : ''}" data-tpick="${esc(x.id)}"><span class="tchk">${sel ? ic('check', 16) : ''}</span><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><span>${x.cards.length} PCs</span></button></div>`;
       return `<div class="tcw" data-key="${it.k}"><button class="tcard card" data-tpl="${esc(x.id)}"><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><div class="bar"><i style="width:${n / x.cards.length * 100}%;--c:var(--ok)"></i></div><span>${n} de ${x.cards.length} na coleção</span></button>
         <div class="tcact"><button class="iconbtn" data-tmove="${esc(x.id)}" title="Mover para pasta" aria-label="Mover para pasta">${ic('folder', 15)}</button><button class="iconbtn" data-tplren="${esc(x.id)}" aria-label="Renomear" title="Renomear">${ic('pen', 15)}</button><button class="iconbtn" data-tpldel="${esc(x.id)}" aria-label="Apagar" title="Apagar">${ic('trash', 15)}</button></div></div>`;
     };
     el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste os cartões para mudar a ordem.</p>
-      <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button></div>
-      ${items.length ? `<div class="tgrid" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
+      <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span>${FS.tselOn ? `<button class="btn soft sm" data-tsel="all">Selecionar todos</button><button class="btn sm" data-tsel="off">Cancelar</button>` : `<button class="btn soft sm" data-tsel="on">${ic('check', 15)} Selecionar</button><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button>`}</div>
+      ${items.length ? `<div class="tgrid ${FS.tselOn ? 'selmode' : ''}" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
       ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
-        <div class="row">${hid.map(x => `<button class="btn soft sm" data-tplshow="${esc(x.id)}">${ic('plus', 15)} ${esc(x.name)}</button>`).join('')}</div>` : ''}`;
-    tpSortable();
+        <div class="row">${hid.map(x => `<button class="btn soft sm" data-tplshow="${esc(x.id)}">${ic('plus', 15)} ${esc(x.name)}</button>`).join('')}${hid.length > 1 ? `<button class="btn sm" data-tplshow="*">Restaurar todos</button>` : ''}</div>` : ''}`;
+    if (FS.tselOn) { const n = FS.tsel.size; el.insertAdjacentHTML('beforeend', `<div class="tselbar card ${n ? 'live' : ''}"><b>${n} selecionado${n === 1 ? '' : 's'}</b><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tsel="mover" ${n ? '' : 'disabled'}>${ic('folder', 15)} Mover para pasta</button><button class="btn bad sm" data-tsel="apagar" ${n ? '' : 'disabled'}>${ic('trash', 15)} Apagar</button></div>`); }
+    else tpSortable();
     return;
   }
   if (!t.url) needImgs([t.id]);
@@ -2168,7 +2208,7 @@ async function fsHot(tid, j) {
     const base = { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k, lista_id: estado === 'quero' ? await listaFromForm('h-lista', 'h-lista-nova') : null };
     if (q && estado === 'tenho') { q.estado = 'tenho'; if (membro) q.membro = membro; await save('cards', q); }
     else { const card = { id: uid(), tags: [], img: '', img_path: null, created_at: new Date().toISOString(), estado, ...base }; await setImg(card, await tplBlob(tid, j)); await save('cards', card); }
-    closeModal(); FS.flash = j; fsTplFill(); toast(estado === 'tenho' ? 'Adicionado à coleção' : 'Adicionado à wishlist');
+    closeModal(); FS.flash = j; fsTplFill(); fillBusca(); toast(estado === 'tenho' ? 'Adicionado à coleção' : 'Adicionado à wishlist');
   };
   $('#h-tenho') && ($('#h-tenho').onclick = () => mk('tenho'));
   $('#h-quero') && ($('#h-quero').onclick = () => mk('quero'));
