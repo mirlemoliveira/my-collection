@@ -180,3 +180,7 @@ create policy dono on colecao.pastas for all to authenticated using ((select aut
 grant select, insert, update, delete on colecao.pastas to authenticated;
 alter table colecao.cards add column if not exists pasta_id uuid references colecao.pastas on delete set null;
 commit;
+
+-- Binder: cor e estampa
+alter table colecao.binders add column if not exists cor text;
+alter table colecao.binders add column if not exists estilo text;
