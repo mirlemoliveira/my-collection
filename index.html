@@ -518,7 +518,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207235147';
+const BUILD = '20261207235252';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2326,7 +2326,7 @@ function viewMontarWl() {
     </div>`}
     <div class="bwrap">
       <div class="wlpags">${Array.from({ length: wlPags(b) }, (_, pg) => { const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b); return `<div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
-        ${wlEnfHtml(b)}<div class="wltit">${(b.emo || []).length ? `<i class="wlemo">${b.emo.join('')}</i>` : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 2).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.emo || []).length ? `<i class="wlemo">${[...b.emo].reverse().join('')}</i>` : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 2).reverse().map(k => ic(k, 22)).join('')}</div>
+        ${wlEnfHtml(b)}<div class="wltit">${(b.emo || []).length ? `<i class="wlemo">${b.emo.join('')}</i>` : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.emo || []).length ? `<i class="wlemo">${[...b.emo].reverse().join('')}</i>` : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).reverse().map(k => ic(k, 22)).join('')}</div>
         <div class="wlgrid" style="${(() => { const L = wlLayout(b); const r = v => `calc(var(--wlw) * ${(v / WLW).toFixed(5)})`; return `display:flex;flex-wrap:wrap;justify-content:center;margin:0 auto;width:${r(L.cols * L.cw + (L.cols - 1) * L.cgap + 1)};gap:${r(L.rgap)} ${r(L.cgap)};--cw:${r(L.cw)};--wfs:${r(L.fs)};top:${r(L.y0)}`; })()}">${Array.from({ length: i1 - i0 }, (_, ii) => { const i = i0 + ii; const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
           return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>${np > 1 ? `<span class="wlpgn">${pg + 1}/${np}</span>` : ''}</div>`; }).join('')}
       </div>
@@ -2352,7 +2352,9 @@ async function wlCanvas(b, pg = 0) {
   x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 70px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 105);
   const tw = x.measureText(tit).width;
   if ((b.emo || []).length) { x.font = `60px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; const e1 = b.emo.join(''), e2 = [...b.emo].reverse().join(''); x.textAlign = 'right'; x.fillText(e1, W / 2 - tw / 2 - 18, 103); x.textAlign = 'left'; x.fillText(e2, W / 2 + tw / 2 + 18, 103); x.textAlign = 'center'; }
-  else { x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 80, 34); heart(x, W / 2 + tw / 2 + 50, 80, 34); }
+  else { const tk = (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4);
+    if (tk.length) { const ims = await Promise.all(tk.map(k => enfImg(k, tink))), sz = 46, gp = 8; const n = ims.length; ims.forEach((im, i) => { if (!im) return; x.drawImage(im, W / 2 - tw / 2 - 22 - (n - i) * sz - (n - 1 - i) * gp, 82 - sz / 2 - 6, sz, sz); }); [...ims].reverse().forEach((im, j) => { if (im) x.drawImage(im, W / 2 + tw / 2 + 22 + j * (sz + gp), 82 - sz / 2 - 6, sz, sz); }); }
+    else { x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 80, 34); heart(x, W / 2 + tw / 2 + 50, 80, 34); } }
   const falhou = [];
   const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b);
   for (let i = i0; i < i1; i++) {
