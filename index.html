@@ -452,7 +452,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207215545';
+const BUILD = '20261207220634';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2241,6 +2241,65 @@ function rank(qs, col) {
   }
   out.sort((a, b) => b.f - a.f); return out;
 }
+// Conferência fina: compara a foto com os melhores candidatos, ponto a ponto (aceita corte e tamanho diferente)
+const NCW = 32, NCH = 48, NCM = .2, NCK = 40, NCSC = [.55, .65, .75, .85, .95, 1.05, 1.15];
+const ncCv = document.createElement('canvas'), ncCx = ncCv.getContext('2d', { willReadFrequently: true });
+function ncGrab(src, sx, sy, sw, sh, w, h) {
+  ncCv.width = w; ncCv.height = h; ncCx.imageSmoothingEnabled = true; ncCx.imageSmoothingQuality = 'high'; ncCx.fillStyle = '#fff'; ncCx.fillRect(0, 0, w, h);
+  ncCx.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+  const d = ncCx.getImageData(0, 0, w, h).data, a = new Float32Array(w * h * 3); for (let i = 0, p = 0; i < w * h; i++, p += 4) { a[i * 3] = d[p]; a[i * 3 + 1] = d[p + 1]; a[i * 3 + 2] = d[p + 2]; }
+  // desfoque leve 3x3
+  const b = new Float32Array(a.length), c = new Float32Array(a.length), K = [.25, .5, .25];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let ch = 0; ch < 3; ch++) { let s2 = 0; for (let k = -1; k <= 1; k++) { const xx = Math.min(w - 1, Math.max(0, x + k)); s2 += a[(y * w + xx) * 3 + ch] * K[k + 1]; } b[(y * w + x) * 3 + ch] = s2; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let ch = 0; ch < 3; ch++) { let s2 = 0; for (let k = -1; k <= 1; k++) { const yy = Math.min(h - 1, Math.max(0, y + k)); s2 += b[(yy * w + x) * 3 + ch] * K[k + 1]; } c[(y * w + x) * 3 + ch] = s2; }
+  return { a: c, w, h };
+}
+const ncCtxCache = new Map();
+async function ncCtx(tid, j) {
+  const k = tid + ':' + j; if (ncCtxCache.has(k)) return ncCtxCache.get(k);
+  const t = await ensureImg(FS.tById[tid]); const [x, y, w, h] = t.cards[j];
+  const W = Math.round(NCW * (1 + 2 * NCM)), H = Math.round(NCH * (1 + 2 * NCM));
+  const g = ncGrab(t.bmp, x - NCM * w, y - NCM * h, w * (1 + 2 * NCM), h * (1 + 2 * NCM), W, H);
+  // somas acumuladas por canal (soma e soma dos quadrados)
+  const S = [], S2 = [];
+  for (let ch = 0; ch < 3; ch++) { const s1 = new Float64Array((W + 1) * (H + 1)), s2 = new Float64Array((W + 1) * (H + 1));
+    for (let yy = 0; yy < H; yy++) { let r1 = 0, r2 = 0; for (let xx = 0; xx < W; xx++) { const v = g.a[(yy * W + xx) * 3 + ch]; r1 += v; r2 += v * v; s1[(yy + 1) * (W + 1) + xx + 1] = s1[yy * (W + 1) + xx + 1] + r1; s2[(yy + 1) * (W + 1) + xx + 1] = s2[yy * (W + 1) + xx + 1] + r2; } }
+    S.push(s1); S2.push(s2); }
+  const r = { ...g, S, S2 }; ncCtxCache.set(k, r); return r;
+}
+function ncQueries(src, b) {
+  const qar = b.w / b.h, out = [];
+  for (const s of NCSC) {
+    const hh = Math.round(NCH * s), ww = Math.round(hh * qar); if (ww < 6 || hh < 6) continue;
+    const g = ncGrab(src, b.x, b.y, b.w, b.h, ww, hh), n = ww * hh, m = [0, 0, 0];
+    for (let i = 0; i < n; i++) for (let ch = 0; ch < 3; ch++) m[ch] += g.a[i * 3 + ch];
+    for (let ch = 0; ch < 3; ch++) m[ch] /= n;
+    let nq = 0; const q = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let ch = 0; ch < 3; ch++) { const v = g.a[i * 3 + ch] - m[ch]; q[i * 3 + ch] = v; nq += v * v; }
+    out.push({ q, ww, hh, nq: Math.sqrt(nq) || 1 });
+  }
+  return out;
+}
+function ncScore(T, Qs) {
+  let best = -1; const W = T.w, H = T.h, a = T.a, W1 = W + 1;
+  for (const Q of Qs) {
+    const { q, ww, hh, nq } = Q; if (ww > W || hh > H) continue; const n = ww * hh;
+    for (let oy = 0; oy <= H - hh; oy++) for (let ox = 0; ox <= W - ww; ox++) {
+      let num = 0;
+      for (let y = 0; y < hh; y++) { let pt = ((oy + y) * W + ox) * 3, pq = y * ww * 3; for (let x = 0; x < ww * 3; x++) num += a[pt + x] * q[pq + x]; }
+      let den = 0; for (let ch = 0; ch < 3; ch++) { const s1 = T.S[ch], s2 = T.S2[ch], i0 = oy * W1 + ox, i1 = (oy + hh) * W1 + ox; const sum = s1[i1 + ww] - s1[i1] - s1[i0 + ww] + s1[i0], sq = s2[i1 + ww] - s2[i1] - s2[i0 + ww] + s2[i0]; den += sq - sum * sum / n; }
+      const v = num / (nq * Math.sqrt(Math.max(den, 1e-6))); if (v > best) best = v;
+    }
+  }
+  return best;
+}
+async function confere(all, src, b) {
+  const top = all.slice(0, NCK), Qs = ncQueries(src, b);
+  for (const c of top) { try { c.nc = ncScore(await ncCtx(c.t, c.j), Qs); } catch { c.nc = 0; } c.f2 = c.f + c.nc; }
+  top.sort((x, y) => y.f2 - x.f2);
+  const certo = top[0] && top[0].nc >= .75 && (!top[1] || top[0].f2 - top[1].f2 >= .03);
+  if (top[0]) top[0].certo = certo;
+  return [...top, ...all.slice(NCK)];
+}
 const isLocked = x => { if (!x?.pick) return false; const k = tkey(x.pick.t, x.pick.j); return x.ok || (!!x.ai && x.ai.k === k && x.ai.cert !== 'baixa'); };
 function lockedKeys(r) { const s = new Set(); for (const x of FS.results) if (x && x !== r && isLocked(x)) s.add(tkey(x.pick.t, x.pick.j)); return s; }
 function reconcile() {
@@ -2325,7 +2384,7 @@ async function fsIdentify() {
     const qs = []; for (const base of [31, 40]) { const full = base * 1.5, ar = b.w / b.h; let dw, dh; if (ar >= 2 / 3) { dw = base; dh = Math.max(8, Math.round(base / ar)); } else { dh = full; dw = Math.max(6, Math.round(full * ar)); } qs.push(await embed(FS.photo.bmp, b.x, b.y, b.w, b.h, dw, dh)); }
     const cropBlob = await toJpeg(FS.photo.bmp, b.x, b.y, b.w, b.h, 700);
     const ar = b.w / b.h, col = colorSig(FS.photo.bmp, b.x, b.y, b.w, b.h); col.full = ar > .58 && ar < .78;
-    const r = { box: b, cropBlob, crop: URL.createObjectURL(cropBlob), all: rank(qs, col), rej: new Set(), hair: b.hair || '', era: FS.gEra, membro: FS.lastMembro || '', ai: sample ? { busy: true } : null };
+    const r = { box: b, cropBlob, crop: URL.createObjectURL(cropBlob), all: await confere(rank(qs, col), FS.photo.bmp, b), rej: new Set(), hair: b.hair || '', era: FS.gEra, membro: FS.lastMembro || '', ai: sample ? { busy: true } : null };
     refilter(r); FS.results[i] = r; fsRes(); fsDraw();
   }
   fsSt('Pronto. ' + FS.boxes.length + (FS.boxes.length > 1 ? ' cards identificados.' : ' card identificado.') + (sample ? ' A IA vai conferir cada um.' : ' Compare e confirme.'), 0);
@@ -2458,7 +2517,7 @@ function fsRes() {
         <div class="cmp"><figure><img src="${r.crop}" alt=""><figcaption>Sua foto</figcaption></figure><figure><div class="big" style="${thStyle(p.t, p.j, 150)}"></div><figcaption>Template</figcaption></figure></div>
         <div class="info">
           <h3><span class="num">${i + 1}</span>${esc(tLabel(p.t, p.j))}</h3>
-          <p class="meta">${eraOf(p.t, p.j) ? esc(eraOf(p.t, p.j)) + ' · ' : ''}Semelhança ${simPct(p)}% ${tag} ${inC ? '<span class="chip ok">Na sua coleção</span>' : inW ? '<span class="chip bad">Na wishlist</span>' : ''}</p>
+          <p class="meta">${p.certo && p === r.all[0] ? '<span class="chip ok">Identificado ✓</span> ' : '<span class="chip warn">Talvez seja um destes: confira</span> '}${eraOf(p.t, p.j) ? esc(eraOf(p.t, p.j)) + ' · ' : ''}Semelhança ${simPct(p)}% ${tag} ${inC ? '<span class="chip ok">Na sua coleção</span>' : inW ? '<span class="chip bad">Na wishlist</span>' : ''}</p>
           ${chips}${era}
           <div class="fsera"><label>Membro <input class="memin" list="fsmembros" data-i="${i}" value="${esc(r.membro || '')}"></label></div>
           <label class="conf ${r.ok ? 'on' : ''}"><input type="checkbox" data-fa="conf" data-i="${i}" ${r.ok ? 'checked' : ''}> Confirmo: é o mesmo PC</label>
