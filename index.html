@@ -424,6 +424,11 @@ input[type=color]{padding:3px;height:42px}
 .vpreco{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--accent)}.vpreco input{width:100%}
 .vagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-height:52vh;overflow:auto;margin:12px 0}.vaitem{position:relative;border:2px solid transparent;background:var(--card);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit}.vaitem.on{border-color:var(--accent)}.vaitem.ja{opacity:.45}.vaitem i{font-size:11px;color:var(--muted);font-style:normal}.vaitem small{font-size:12px}
 #cfgbar{position:sticky;bottom:12px;margin-top:18px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 16px;z-index:5}#cfgbar.dirty{box-shadow:0 0 0 2px var(--accent),var(--sh)}#cfgbar span{margin-right:auto;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.logos{display:flex;flex-wrap:wrap;gap:6px}.logos button{border:2px solid var(--line);background:var(--card);color:var(--accent);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:64px}.logos button small{color:var(--muted);font-size:11px}.logos button.on{border-color:var(--accent)}.logos span{font-size:18px;line-height:22px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px}.sliders label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.pbadge{position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}.pbadge.cam{background:#3b82f6}.pbadge.falta{background:#ef4444}
+.pocket.b-falta img,.pcard .ph+.pbadge.falta~*{}.pocket.b-falta img{opacity:.55;filter:grayscale(.6)}.pcard{position:relative}
+.pfil{margin-bottom:8px}.pfil button{font-size:12px;padding:6px 10px}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -452,7 +457,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207220634';
+const BUILD = '20261207220917';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -482,6 +487,19 @@ const P = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  flor: '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 5 14 5 12 9.5M14.5 12c4.5-2 4.5 2 0 0M12 14.5c2 4.5-2 4.5 0 0M9.5 12c-4.5 2-4.5-2 0 0M13.8 10.2c3.5-3.5 4.6-.6 0 0M13.8 13.8c3.5 3.5.6 4.6 0 0M10.2 13.8c-3.5 3.5-4.6.6 0 0M10.2 10.2c-3.5-3.5-.6-4.6 0 0"/>',
+  coroa: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  borboleta: '<path d="M12 7v13M12 9C9 3 3 4 4 9s5 4 8 2M12 9c3-6 9-5 8 0s-5 4-8 2M12 13c-3 0-7 1-6 4s5 2 6-1M12 13c3 0 7 1 6 4s-5 2-6-1"/>',
+  laco: '<path d="M12 11c-3-4-8-5-8-1s5 3 8 1zM12 11c3-4 8-5 8-1s-5 3-8 1zM10.5 12l-3 7 3-1 1.5 2M13.5 12l3 7-3-1-1.5 2"/><circle cx="12" cy="11" r="1.5"/>',
+  nuvem: '<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18z"/>',
+  nota: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  trevo: '<path d="M12 12c-4-1-6-6-2-7s3 4 2 7zM12 12c1-4 6-6 7-2s-4 3-7 2zM12 12c4 1 6 6 2 7s-3-4-2-7zM12 12c-1 4-6 6-7 2s4-3 7-2zM12 12l3 9"/>',
+  cereja: '<circle cx="7" cy="16" r="3.5"/><circle cx="16" cy="17" r="3.5"/><path d="M7 12.5C9 7 12 4 17 3M16 13.5C16 9 15 6 17 3M17 3c-2 0-4 1-4 2"/>',
+  gato: '<path d="M5 20v-9L4 4l5 3h6l5-3-1 7v9z"/><circle cx="9.5" cy="13" r=".8"/><circle cx="14.5" cy="13" r=".8"/><path d="M11 16h2"/>',
+  lua2: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  estrela: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  brilho: '<path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7zM19 16c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z"/>',
+  plane: '<path d="M21 15.5 13.5 11V5a1.5 1.5 0 0 0-3 0v6L3 15.5V17l7.5-2.2V19L8.5 20.5V22l3.5-1 3.5 1v-1.5L13.5 19v-4.2L21 17z"/>',
   heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
   bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
@@ -677,6 +695,7 @@ const THEMES = [
   { id: 'pretorosa', nome: 'Black Pink', accent: '#111111', bg: '#fdf0f6' },
   { id: 'pretodourado', nome: 'Black & Gold', accent: '#1c1917', bg: '#faf6ea' },
 ];
+const LOGOS = [['heart', 'Coração'], ['estrela', 'Estrela'], ['brilho', 'Brilho'], ['flor', 'Flor'], ['lua2', 'Lua'], ['coroa', 'Coroa'], ['borboleta', 'Borboleta'], ['laco', 'Laço'], ['nuvem', 'Nuvem'], ['nota', 'Nota musical'], ['trevo', 'Trevo'], ['cereja', 'Cereja'], ['gato', 'Gatinho'], ['nenhum', 'Nenhum']];
 const FONTES = [
   ['jakarta', 'Plus Jakarta Sans', 'Padrão', '400;600;700;800'], ['nunito', 'Nunito', 'Arredondada', '400;600;700;800'], ['quicksand', 'Quicksand', 'Fofinha', '400;600;700'],
   ['fredoka', 'Fredoka', 'Bem fofinha', '400;600;700'], ['comfortaa', 'Comfortaa', 'Redondinha', '400;600;700'], ['baloo', 'Baloo 2', 'Divertida', '400;600;700;800'],
@@ -702,7 +721,9 @@ function applySettings() {
   r.style.setProperty('--veil', s.bg ? (s.veil ?? 0.6) : 0);
   $('#bg').style.backgroundImage = s.bg ? `url("${s.bg}")` : 'none';
   const nome = s.titulo || 'my collection';
-  $('#logo').innerHTML = `${esc(nome)} ${ic('heart', 22)}`;
+  const lg = LOGOS.find(l => l[0] === (s.logoIcone || 'heart')) || LOGOS[0];
+  $('#logo').innerHTML = `${esc(nome)} ${lg[0] === 'nenhum' ? '' : ic(lg[0], 22)}`;
+  const z = { P: .9, M: 1, G: 1.1, GG: 1.2 }[s.fonteTam || 'M'] || 1; $('#main').style.zoom = z; $('#side').style.zoom = z; $('#modal').style.zoom = z;
   $('#mlogo').textContent = nome;
   $('#logosub').textContent = s.subtitulo || 'seu cantinho de collector';
   document.title = nome;
@@ -774,8 +795,7 @@ function renderSide() {
   const s = state.settings, active = ['ceg', 'comunidade'].includes(state.view) ? 'cegs' : state.view;
   $('#me').innerHTML = `<button class="avatar" data-go="config" aria-label="Trocar foto">${avatarHtml()}</button>
     ${s.nome ? `<b>${esc(s.nome)}</b>` : `<button class="convite" data-go="config">Qual é o seu nome? ${ic('pen', 14)}</button>`}
-    ${s.arroba ? `<span class="at">@${esc(s.arroba.replace(/^@/, ''))}</span>` : store === Cloud ? (s.mostrarEmail ? `<span class="at">${esc(Cloud.user.email)}</span>` : '') : '<span class="at">neste navegador</span>'}
-    <button class="btn soft sm full" data-go="config">Editar perfil ${ic('right', 16)}</button>`;
+    ${s.arroba ? `<span class="at">@${esc(s.arroba.replace(/^@/, ''))}</span>` : store === Cloud ? (s.mostrarEmail ? `<span class="at">${esc(Cloud.user.email)}</span>` : '') : '<span class="at">neste navegador</span>'}`;
   $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
   const t = theme();
   $('#themebox').innerHTML = `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
@@ -994,7 +1014,7 @@ function openCard(id, preset = {}, presetBlob = null) {
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${c.img ? imgTag(c) : `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`}</button>
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
-        <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scan</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
+        <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scan</button><button type="button" class="btn soft sm" id="f-girar" title="Girar a foto">↻ Girar</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
         <p class="note" id="fscan">Tem um scan melhor? Toque em "Trocar scan" para escolher da galeria, ou cole o link da foto ao lado.</p>
         <p class="note" id="fnote">${isNew ? 'Pode escolher várias fotos: cada uma vira um PC com os mesmos dados.' : ''}</p></div>
       <div class="fields">
@@ -1011,9 +1031,16 @@ function openCard(id, preset = {}, presetBlob = null) {
   $('#f-estado').value = c.estado || 'tenho';
   const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = $('#f-estado').value !== 'tenho'; }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
   let semFoto = false;
-  const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
+  const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
   $('#f-trocar').onclick = () => $('#file').click();
+  $('#f-girar').onclick = async () => {
+    try {
+      let src = blobs[0]; if (!src) { const u = $('#f-link').value.trim() || (!semFoto && c.img); if (!u) return; src = await fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }); }
+      const bmp = await createImageBitmap(src), cv = await girarBitmap(bmp, 1), nb = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+      blobs = [nb]; semFoto = false; $('#f-link').value = ''; $('#drop').innerHTML = `<img src="${URL.createObjectURL(nb)}" alt="">`; updFoto();
+    } catch { toast('Não consegui girar essa foto (o site de origem não deixa). Baixe e envie pela galeria.', 5000); }
+  };
   $('#f-semfoto').onclick = () => { blobs = []; semFoto = true; $('#f-link').value = ''; $('#drop').innerHTML = `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`; $('#fnote').textContent = 'A foto sai quando você salvar.'; updFoto(); };
   if (presetBlob) { blobs = [presetBlob]; $('#drop').innerHTML = `<img src="${URL.createObjectURL(presetBlob)}" alt="">`; $('#fnote').textContent = c.cat ? 'Dados preenchidos pelo template. Confira o membro antes de salvar.' : ''; }
   updFoto();
@@ -1077,6 +1104,14 @@ const LAYOUT = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3] };
 const curBinder = () => state.binders.find(b => b.id === state.binderId) || state.binders[0];
 const perView = () => matchMedia('(max-width:760px)').matches ? 1 : 2;
 const cardById = id => state.cards.find(c => c.id === id);
+// o que está num bolso: PC da coleção, PC da wishlist (ainda não tenho) ou item de CEG (a caminho)
+function slotObj(v) {
+  if (!v) return null;
+  if (v.startsWith('i:')) { const i = state.ceg_itens.find(x => x.id === v.slice(2)); if (!i) return null; if (i.card_id && cardById(i.card_id)) return { ...cardById(i.card_id), tipoBolso: 'tenho' }; return { id: v, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }; }
+  const c = cardById(v); if (!c) return null; return { ...c, tipoBolso: c.estado === 'quero' ? 'falta' : 'tenho' };
+}
+const badgeBolso = c => c?.tipoBolso === 'cam' ? `<span class="pbadge cam" title="A caminho">${ic('plane', 12)}</span>` : c?.tipoBolso === 'falta' ? `<span class="pbadge falta" title="Ainda não tenho">${ic('x', 11)}</span>` : '';
+const PFILTROS = [['tenho', 'Tenho'], ['cam', 'A caminho'], ['falta', 'Não tenho']];
 function viewBinder() {
   const b = curBinder();
   if (!b) return `<div class="empty card"><h2>Nenhum binder ainda</h2><p>Crie um binder e escolha quantos bolsos tem cada página.</p><button class="btn pri" data-act="novo-binder">${ic('plus', 18)} Novo binder</button></div>`;
@@ -1092,6 +1127,7 @@ function viewBinder() {
       </div>
       <aside class="panel card">
         <h3>Sua coleção</h3>
+        <div class="seg pfil">${PFILTROS.map(([k, l]) => `<button type="button" data-pfil="${k}" class="${(state.pfil || 'tenho') === k ? 'on' : ''}">${k === 'cam' ? ic('plane', 13) + ' ' : k === 'falta' ? ic('x', 12) + ' ' : ''}${l}</button>`).join('')}</div>
         <label class="search">${ic('search', 18)}<input id="pq" type="search" placeholder="Buscar…" value="${esc(state.pq)}"></label>
         <select id="pm"><option value="">Todos os membros</option>${membros().map(m => `<option>${esc(m)}</option>`).join('')}</select>
         <label class="ck"><input type="checkbox" id="phide" ${state.hide ? 'checked' : ''}> Esconder os que já estão neste binder</label>
@@ -1101,8 +1137,9 @@ function viewBinder() {
     </div>`;
 }
 function panelCards(b) {
-  const inB = new Set(Object.values(b.slots));
-  return sorted(state.cards.filter(c => c.estado !== 'quero' && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id))));
+  const inB = new Set(Object.values(b.slots)), f = state.pfil || 'tenho';
+  if (f === 'cam') return state.ceg_itens.filter(i => cegOf(i) && pend(i) <= 0 && tot(i) > 0 && i.etapa !== 'recebido' && matches(i, state.pq, state.pm, '') && !(state.hide && inB.has('i:' + i.id))).map(i => ({ id: 'i:' + i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }));
+  return sorted(state.cards.filter(c => (f === 'falta' ? c.estado === 'quero' : c.estado !== 'quero') && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f }));
 }
 function fillBinder() {
   const b = curBinder(); if (!b || !$('#spread')) return;
@@ -1115,9 +1152,9 @@ function fillBinder() {
   for (let p = state.page; p < Math.min(b.paginas, state.page + per); p++) {
     let cells = '';
     for (let i = 0; i < b.bolsos; i++) {
-      const g = p * b.bolsos + i, c = cardById(b.slots[g]);
+      const g = p * b.bolsos + i, c = slotObj(b.slots[g]);
       const picked = state.pick?.type === 'slot' && state.pick.g === g;
-      cells += `<div class="pocket ${picked ? 'pick' : ''}" data-g="${g}" ${c ? `draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}"` : ''}>${c ? (imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`) + `<button class="x" data-unslot="${g}" aria-label="Tirar do binder">${ic('x', 14)}</button>` : ''}</div>`;
+      cells += `<div class="pocket ${picked ? 'pick' : ''} ${c ? 'b-' + c.tipoBolso : ''}" data-g="${g}" ${c ? `draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}"` : ''}>${c ? (imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`) + badgeBolso(c) + `<button class="x" data-unslot="${g}" aria-label="Tirar do binder">${ic('x', 14)}</button>` : ''}</div>`;
     }
     const w = `min(440px, calc((100vh - 280px) / ${rows} * ${55 / 85} * ${cols} + ${(cols - 1) * 10 + 24}px))`;
     html += `<div class="page" style="grid-template-columns:repeat(${cols},1fr);width:${w}">${cells}<div class="pn">página ${p + 1}</div></div>`;
@@ -1131,7 +1168,7 @@ function fillPanel(b = curBinder()) {
   if (!$('#plist')) return;
   const inB = new Set(Object.values(b.slots));
   $('#plist').innerHTML = panelCards(b).map(c => `<button class="pcard ${inB.has(c.id) ? 'in' : ''} ${state.pick?.type === 'card' && state.pick.id === c.id ? 'pick' : ''}" data-card="${c.id}" draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}">
-      ${phOf(c)}<small>${esc(c.membro || '')}</small></button>`).join('') || '<p class="note">Nenhum PC aqui.</p>';
+      ${phOf(c)}${badgeBolso(c)}<small>${esc(c.membro || '')}</small></button>`).join('') || `<p class="note">${(state.pfil || 'tenho') === 'cam' ? 'Nenhum item pago a caminho nas suas CEGs.' : (state.pfil || 'tenho') === 'falta' ? 'Sua wishlist está vazia.' : 'Nenhum PC aqui.'}</p>`;
 }
 const saveT = {};
 function saveBinderSoon(b) { clearTimeout(saveT[b.id]); saveT[b.id] = setTimeout(() => store.save('binders', b).catch(e => toast('Não consegui salvar o binder: ' + (e.message || e), 5000)), 400); }
@@ -1189,6 +1226,16 @@ function estampa(ctx, est, x, y, w, h, cor) {
   ctx.restore();
 }
 const BIMG_TEMAS = [['fofo', 'Fofo'], ['clean', 'Clean'], ['escuro', 'Escuro']];
+function desenhaFundo(x, f, W, H) {
+  const im = f.img, z = f.zoom || 1, ox = (f.px || 0) * W, oy = (f.py || 0) * H;
+  x.save(); if (f.blur) x.filter = `blur(${f.blur}px)`;
+  const put = (cx, cy, r) => { const iw = im.width * r, ih = im.height * r; x.drawImage(im, cx - iw / 2 + ox, cy - ih / 2 + oy, iw, ih); };
+  if (f.modo === 'inteira') put(W / 2, H / 2, Math.min(W / im.width, H / im.height) * z);
+  else if (f.modo === 'dupla') { const r = Math.min(W / 2 / im.width, H / im.height) * z; put(W / 4, H / 2, r); put(W * 3 / 4, H / 2, r); }
+  else if (f.modo === 'repetir') { const r = W / 4 / im.width * z, iw = im.width * r, ih = im.height * r; for (let yy = (oy % ih) - ih; yy < H; yy += ih) for (let xx = (ox % iw) - iw; xx < W; xx += iw) x.drawImage(im, xx, yy, iw, ih); }
+  else put(W / 2, H / 2, Math.max(W / im.width, H / im.height) * z);
+  x.restore();
+}
 async function binderCanvas(b, pages, fmt, tema, fundo) {
   const [cols, rows] = LAYOUT[b.bolsos] || [3, 3], cor = bCor(b), accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
   const font = getComputedStyle(document.body).fontFamily, s = state.settings;
@@ -1204,7 +1251,7 @@ async function binderCanvas(b, pages, fmt, tema, fundo) {
   const dark = tema === 'escuro';
   if (tema === 'fofo') { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, mixHex(accent, '#ffffff', .82)); g.addColorStop(1, mixHex(accent, '#ffffff', .64)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   else { x.fillStyle = dark ? '#15111d' : '#ffffff'; x.fillRect(0, 0, W, H); }
-  if (fundo?.img) { const im = fundo.img, r = Math.max(W / im.width, H / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih); x.fillStyle = dark ? `rgba(21,17,29,${fundo.veil})` : `rgba(255,255,255,${fundo.veil})`; x.fillRect(0, 0, W, H); }
+  if (fundo?.img) { desenhaFundo(x, fundo, W, H); x.fillStyle = dark ? `rgba(21,17,29,${fundo.veil})` : `rgba(255,255,255,${fundo.veil})`; x.fillRect(0, 0, W, H); }
   if (tema !== 'clean' && !fundo?.img) { x.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.7)'; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
     for (let k = 0; k < 38; k++) { const px = rnd() * W, py = rnd() * H, sz = 10 + rnd() * 18; if (k % 3) heart(x, px, py, sz); else star(x, px, py, sz * .5); } }
   else { x.fillStyle = accent; x.fillRect(0, 0, W, 10); }
@@ -1223,7 +1270,7 @@ async function binderCanvas(b, pages, fmt, tema, fundo) {
     const p = pages[k], ox = vertical ? coverPad : coverPad + k * (pageW + 20), oy = vertical ? coverPad + k * (pageH + 20) : coverPad;
     x.fillStyle = '#fbfbfe'; rr(x, ox, oy, pageW, pageH, 16); x.fill();
     for (let i = 0; i < b.bolsos; i++) {
-      const g = p * b.bolsos + i, card = cardById(b.slots[g]), col = i % cols, row = Math.floor(i / cols);
+      const g = p * b.bolsos + i, card = slotObj(b.slots[g]), col = i % cols, row = Math.floor(i / cols);
       const px = ox + pad + col * (pw + gap), py = oy + pad + row * (ph + gap);
       x.fillStyle = '#eef0f6'; rr(x, px, py, pw, ph, 12); x.fill();
       if (card) {
@@ -1232,6 +1279,9 @@ async function binderCanvas(b, pages, fmt, tema, fundo) {
         else { if (card.img) falhou.push(card.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 20px ${font}`; x.textAlign = 'center'; x.fillText(card.membro || 'PC', px + pw / 2, py + ph / 2); }
       }
       x.strokeStyle = 'rgba(0,0,0,.06)'; x.lineWidth = 2; rr(x, px, py, pw, ph, 12); x.stroke();
+      if (card && card.tipoBolso !== 'tenho') { const cam = card.tipoBolso === 'cam', r0 = Math.max(12, pw * .11), bx = px + pw - r0 - 8, by = py + ph - r0 - 8;
+        if (!cam) { x.fillStyle = 'rgba(255,255,255,.35)'; rr(x, px, py, pw, ph, 12); x.fill(); }
+        x.fillStyle = cam ? '#3b82f6' : '#ef4444'; x.beginPath(); x.arc(bx, by, r0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = `800 ${r0 * 1.2}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(cam ? '✈' : '✕', bx, by + 1); x.textBaseline = 'alphabetic'; }
     }
     x.fillStyle = '#a49cb8'; x.font = `600 18px ${font}`; x.textAlign = 'center'; x.fillText(`página ${p + 1}`, ox + pageW / 2, oy + pageH - 12);
   }
@@ -1246,13 +1296,17 @@ async function binderCanvas(b, pages, fmt, tema, fundo) {
 function openBaixarBinder() {
   const b = curBinder(); if (!b) return;
   const per = perView(), vis = []; for (let p = state.page; p < Math.min(b.paginas, state.page + per); p++) vis.push(p);
-  let fmt = 'lado', tema = 'fofo'; const fundo = { img: null, veil: .35 };
+  let fmt = 'lado', tema = 'fofo'; const fundo = { img: null, veil: .35, modo: 'preencher', zoom: 1, px: 0, py: 0, blur: 0 };
   showModal(`<h2>Baixar ou compartilhar</h2>
     <div class="fields"><div class="full"><p class="note" style="margin:0 0 8px">Páginas</p><div class="pgsel" id="pgsel">${Array.from({ length: b.paginas }, (_, p) => `<label><input type="checkbox" value="${p}" ${vis.includes(p) ? 'checked' : ''}> ${p + 1}</label>`).join('')}</div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Formato</p><div class="seg" id="bfmt"><button type="button" data-f="lado" class="on">Duas páginas lado a lado</button><button type="button" data-f="cada">Uma página por imagem</button><button type="button" data-f="story">Vertical (story)</button></div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="btema">${BIMG_TEMAS.map(([k, l], i) => `<button type="button" data-t="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Foto de fundo</p><div class="row"><button type="button" class="btn soft sm" id="bf-foto">${ic('image', 15)} Escolher foto</button>${state.settings.bg ? `<button type="button" class="btn soft sm" id="bf-site">Usar o fundo do site</button>` : ''}<button type="button" class="btn ghost sm" id="bf-tira" hidden>Tirar foto</button><input type="file" id="bf-file" accept="image/*" hidden></div>
-        <label id="bf-veil-l" hidden>Suavizar a foto<input type="range" id="bf-veil" min="0" max="0.9" step="0.05" value="0.35"></label></div>
+        <div id="bf-opts" hidden>
+          <div class="seg" id="bf-modo" style="margin:10px 0"><button type="button" data-m="preencher" class="on">Preencher</button><button type="button" data-m="inteira">Inteira</button><button type="button" data-m="dupla">2x lado a lado</button><button type="button" data-m="repetir">Repetida</button></div>
+          <div class="sliders"><label>Tamanho<input type="range" data-fk="zoom" min="0.4" max="2.5" step="0.05" value="1"></label><label>Para os lados<input type="range" data-fk="px" min="-0.5" max="0.5" step="0.01" value="0"></label>
+          <label>Para cima/baixo<input type="range" data-fk="py" min="-0.5" max="0.5" step="0.01" value="0"></label><label>Desfocar<input type="range" data-fk="blur" min="0" max="24" step="1" value="0"></label>
+          <label>Suavizar a foto<input type="range" data-fk="veil" min="0" max="0.9" step="0.05" value="0.35"></label></div></div></div>
       <div class="full bprev" id="bprev"><p class="muted">Montando a prévia…</p></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="bshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="bdown">${ic('down', 16)} Baixar</button></div>`);
   const sel = () => $$('#pgsel input:checked').map(i => +i.value).sort((a, c) => a - c);
@@ -1264,12 +1318,13 @@ function openBaixarBinder() {
     if (gs.length > 1) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Vão sair ${gs.length} imagens. A prévia mostra a primeira.</p>`);
     if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scan por uma foto da galeria resolve.</p>`); };
   $('#pgsel').onchange = prev;
-  const setFundo = im => { fundo.img = im; $('#bf-tira').hidden = !im; $('#bf-veil-l').hidden = !im; prev(); };
+  const setFundo = im => { fundo.img = im; $('#bf-tira').hidden = !im; $('#bf-opts').hidden = !im; prev(); };
+  $('#bf-modo').onclick = e => { const x = e.target.closest('[data-m]'); if (!x) return; fundo.modo = x.dataset.m; $$('#bf-modo button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   $('#bf-foto').onclick = () => $('#bf-file').click();
   $('#bf-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; const im = await loadImgCORS(URL.createObjectURL(await shrink(f, 2000, .9))); setFundo(im); };
   $('#bf-site') && ($('#bf-site').onclick = async () => { const im = await loadImgCORS(state.settings.bg); if (!im) return toast('Não consegui usar o fundo do site'); setFundo(im); });
   $('#bf-tira').onclick = () => setFundo(null);
-  let vT; $('#bf-veil').oninput = e => { fundo.veil = +e.target.value; clearTimeout(vT); vT = setTimeout(prev, 200); };
+  let vT; $('#bf-opts').oninput = e => { const k = e.target.dataset.fk; if (!k) return; fundo[k] = +e.target.value; clearTimeout(vT); vT = setTimeout(prev, 150); };
   $('#bfmt').onclick = e => { const x = e.target.closest('[data-f]'); if (!x) return; fmt = x.dataset.f; $$('#bfmt button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   $('#btema').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; tema = x.dataset.t; $$('#btema button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   const base = () => (b.nome || 'binder').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'binder';
@@ -1588,10 +1643,14 @@ function itemRow(i) {
     <div class="cell iact"><button class="iconbtn" data-edititem="${i.id}" aria-label="Editar">${ic('pen', 17)}</button><button class="iconbtn" data-dup="${i.id}" aria-label="Duplicar">${ic('copy', 17)}</button><button class="iconbtn bad" data-delitem="${i.id}" aria-label="Excluir">${ic('trash', 17)}</button></div>
   </div>`;
 }
+async function trocaBolsoItem(i) {
+  if (!i.card_id) return; const v = 'i:' + i.id;
+  for (const b of state.binders) { let ch = false; for (const k in b.slots) if (b.slots[k] === v) { b.slots[k] = i.card_id; ch = true; } if (ch) await store.save('binders', b); }
+}
 async function setEtapa(i, etapa) {
   if (etapa === 'pago') { LINES.forEach(([k]) => { if (!i.pagos[k]) i.pagos[k] = today(); }); }
   else if (etapa === 'a_caminho') { i.etapa = 'a_caminho'; i.enviado_em ||= today(); }
-  else if (etapa === 'recebido') { i.etapa = 'recebido'; i.recebido_em ||= today(); await toColecao(i); }
+  else if (etapa === 'recebido') { i.etapa = 'recebido'; i.recebido_em ||= today(); await toColecao(i); await trocaBolsoItem(i); }
   await save('ceg_itens', i);
 }
 async function toColecao(i) {
@@ -1875,6 +1934,9 @@ function viewConfig() {
       <div class="row"><label>Cor de destaque<input type="color" id="s-accent" value="${esc(s.accent || t.accent)}"></label>${s.accent ? '<button class="btn ghost sm" data-act="sem-accent">Usar a do tema</button>' : ''}</div>
       <label class="switch"><input type="checkbox" id="s-dark" ${s.dark ? 'checked' : ''}> Modo escuro</label>
     </section>
+    <section class="box card"><h3>Tamanho do texto</h3>
+      <div class="seg">${[['P', 'Pequeno'], ['M', 'Normal'], ['G', 'Grande'], ['GG', 'Bem grande']].map(([k, l]) => `<button type="button" data-ftam="${k}" class="${(s.fonteTam || 'M') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    </section>
     <section class="box card"><h3>Fonte</h3>
       <div class="fontes">${FONTES.map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
     </section>
@@ -1885,6 +1947,8 @@ function viewConfig() {
     <section class="box card"><h3>Nome do site</h3>
       <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
       <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
+      <p class="note" style="margin:6px 0 0">Desenho ao lado do nome</p>
+      <div class="logos">${LOGOS.map(([k, l]) => `<button type="button" data-logo="${k}" class="${(s.logoIcone || 'heart') === k ? 'on' : ''}" title="${l}">${k === 'nenhum' ? '<span>—</span>' : ic(k, 22)}<small>${l}</small></button>`).join('')}</div>
     </section>
     <section class="box card"><h3>Cópia dos meus dados</h3>
       <p class="muted sm">${state.cards.length} PCs, ${state.binders.length} binders, ${state.comunidades.length} comunidades, ${state.cegs.length} CEGs e ${state.ceg_itens.length} itens. A cópia vem num arquivo .zip com todas as fotos junto.</p>
@@ -1894,9 +1958,23 @@ function viewConfig() {
     <section class="box card"><h3>Conta</h3>
       ${store === Cloud ? `<p class="emailrow">Conta: <b id="s-email" class="${s.emailVisivel ? '' : 'blur'}">${esc(Cloud.user.email)}</b><button class="iconbtn" data-act="olho" aria-label="Mostrar ou esconder o e-mail">${ic(s.emailVisivel ? 'eye' : 'eyeoff', 16)}</button></p>
         <label class="switch"><input type="checkbox" id="s-mostraremail" ${s.mostrarEmail ? 'checked' : ''}> Mostrar meu e-mail no menu</label>
-        <button class="btn" data-act="sair">Sair</button>`
+        <div class="row"><button class="btn soft" data-act="trocar-senha">${ic('pen', 15)} Alterar senha</button><button class="btn soft" data-act="trocar-email">${ic('pen', 15)} Alterar e-mail</button><button class="btn" data-act="sair">Sair</button></div>`
       : '<p class="muted sm">Por enquanto tudo fica salvo só neste navegador. Quando o site estiver no ar com contas, exporte aqui e importe lá para levar tudo.</p>'}
     </section></div><div id="cfgbar" class="card"></div>`;
+}
+function openTrocarSenha() {
+  showModal(`<h2>Alterar senha</h2><div class="fields"><label class="full">Nova senha<input id="ts-1" type="password" minlength="6" autocomplete="new-password"></label><label class="full">Repita a nova senha<input id="ts-2" type="password" minlength="6" autocomplete="new-password"></label><p class="full note" id="ts-msg" style="margin:0"></p></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="ts-ok">Salvar senha</button></div>`);
+  $('#ts-1').focus();
+  $('#ts-ok').onclick = async () => { const a = $('#ts-1').value, b = $('#ts-2').value; if (a.length < 6) return $('#ts-msg').textContent = 'Use pelo menos 6 caracteres.'; if (a !== b) return $('#ts-msg').textContent = 'As duas senhas não são iguais.';
+    const { error } = await Cloud.sb.auth.updateUser({ password: a }); if (error) return $('#ts-msg').textContent = error.message; closeModal(); toast('Senha alterada!'); };
+}
+function openTrocarEmail() {
+  showModal(`<h2>Alterar e-mail</h2><div class="fields"><label class="full">Novo e-mail<input id="te-1" type="email" autocomplete="email"></label><p class="full note" style="margin:0">Vamos mandar um link de confirmação. A troca só vale depois que você clicar nele.</p><p class="full note" id="te-msg" style="margin:0"></p></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="te-ok">Enviar confirmação</button></div>`);
+  $('#te-1').focus();
+  $('#te-ok').onclick = async () => { const e = $('#te-1').value.trim(); if (!/^\S+@\S+\.\S+$/.test(e)) return $('#te-msg').textContent = 'Confira o e-mail.';
+    const { error } = await Cloud.sb.auth.updateUser({ email: e }, { emailRedirectTo: location.origin + location.pathname }); if (error) return $('#te-msg').textContent = error.message; closeModal(); toast('Enviamos o link de confirmação. Confira seu e-mail.', 5000); };
 }
 let setT;
 function cfgBar() { const b = $('#cfgbar'); if (!b) return; b.classList.toggle('dirty', !!state.cfgDirty); b.innerHTML = state.cfgDirty ? `<span>Você tem alterações não salvas</span><button class="btn ghost sm" data-act="cfg-desfazer">Desfazer</button><button class="btn pri" data-act="cfg-salvar">${ic('check', 16)} Salvar alterações</button>` : `<span class="muted">${ic('check', 15)} Tudo salvo</span>`; }
@@ -2106,6 +2184,17 @@ async function tpSortable() {
     animation: 160, draggable: '.tcw', filter: '.tcact', preventOnFilter: false, delay: 220, delayOnTouchOnly: true, ghostClass: 'tghost',
     onEnd: () => { const ord = { ...(state.settings.tplOrd || {}) }; [...g.children].forEach((e, i) => { if (e.dataset.key) ord[e.dataset.key] = i; }); state.settings.tplOrd = ord; saveSettingsSoon(); },
   });
+}
+async function baixarTemplates(ids) {
+  const nomeArq = t => (t.name || t.id).replace(/[^\p{L}\p{N}\-. ()]+/gu, '').trim() || t.id;
+  const salva = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  try {
+    if (ids.length === 1) { const t = FS.tById[ids[0]]; salva(await fetch(`templates/${t.id}.jpg`).then(r => r.blob()), nomeArq(t) + '.jpg'); return toast('Template baixado'); }
+    toast(`Juntando ${ids.length} templates…`);
+    const JSZip = await zipLib(), zip = new JSZip(), pasta = zip.folder('templates');
+    for (const id of ids) { const t = FS.tById[id]; pasta.file(nomeArq(t) + '.jpg', await fetch(`templates/${t.id}.jpg`).then(r => r.blob())); }
+    salva(await zip.generateAsync({ type: 'blob' }), 'templates.zip'); toast(`${ids.length} templates baixados (.zip)`);
+  } catch (e) { toast('Não consegui baixar: ' + (e.message || e), 5000); }
 }
 function showTpl(id) { if (id === '*') { state.settings.tplOcultos = (state.settings.tplOcultos || []).filter(x => (state.settings.tplRemovidos || []).includes(x)); saveSettingsSoon(); fsTplFill(); return toast('Templates de volta'); } const h = tplOcultos(); h.delete(id); state.settings.tplOcultos = [...h]; saveSettingsSoon(); fsTplFill(); toast('Template de volta'); }
 const pcName = (t, j) => FS.tById[t]?.labels?.[j] || ('nº ' + (j + 1));
@@ -2319,6 +2408,15 @@ async function toJpeg(src, sx, sy, sw, sh, max) { const s = Math.min(1, max / Ma
 async function tplBlob(t, j) { const tp = await ensureImg(FS.tById[t]); const [x, y, w, h] = tp.cards[j]; return toJpeg(tp.bmp, x, y, w, h, 600); }
 
 // foto
+async function girarBitmap(bmp, dir) {
+  const c = document.createElement('canvas'); c.width = bmp.height; c.height = bmp.width; const x = c.getContext('2d');
+  x.translate(c.width / 2, c.height / 2); x.rotate(dir * Math.PI / 2); x.drawImage(bmp, -bmp.width / 2, -bmp.height / 2); return c;
+}
+async function fsGirar(dir) {
+  if (!FS.photo) return; const c = await girarBitmap(FS.photo.bmp, dir), bmp = await createImageBitmap(c);
+  const shown = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); URL.revokeObjectURL(FS.photo.url);
+  FS.photo = { bmp, W: bmp.width, H: bmp.height, url: URL.createObjectURL(shown) }; FS.boxes = []; FS.sel = -1; FS.results = []; FS.run++; fsFill();
+}
 async function fsSetPhoto(file) {
   if (!file) return;
   fsSt('Abrindo a foto…');
@@ -2483,6 +2581,7 @@ function fsFill() {
       <button class="btn sm" data-fs="one">A foto é um card só</button>
       <button class="btn sm" data-fs="del" disabled>Apagar caixa</button>
       <button class="btn sm" data-fs="clr">Limpar caixas</button>
+      <button class="btn sm" data-fs="rotl" title="Girar para a esquerda">↺ Girar</button><button class="btn sm" data-fs="rotr" title="Girar para a direita">↻ Girar</button>
       <button class="btn sm pri" data-fs="run" disabled>${ic('search', 16)} Identificar</button></div>
     <div class="fsera"><label>Era da foto (opcional) <input id="fsera" list="fseras" value="${esc(FS.gEra)}"></label><button class="btn sm" data-fs="eraall">Aplicar a todos os cards</button></div>
     <datalist id="fseras">${eraNames().map(e => `<option value="${esc(e)}">`).join('')}</datalist>
@@ -2549,6 +2648,7 @@ async function fsClick(e) {
     else if (a === 'auto') fsAuto();
     else if (a === 'one') { FS.boxes = [{ x: 0, y: 0, w: FS.photo.W, h: FS.photo.H }]; FS.sel = -1; FS.results = []; fsDraw(); fsIdentify(); }
     else if (a === 'del') { if (FS.sel >= 0) { FS.boxes.splice(FS.sel, 1); FS.results.splice(FS.sel, 1); FS.sel = -1; fsDraw(); fsRes(); } }
+    else if (a === 'rotl' || a === 'rotr') { await fsGirar(a === 'rotr' ? 1 : -1); }
     else if (a === 'clr') { FS.boxes = []; FS.sel = -1; FS.results = []; fsDraw(); fsRes(); }
     else if (a === 'run') fsIdentify();
     else if (a === 'eraall') { FS.gEra = $('#fsera').value.trim(); for (let i = 0; i < FS.results.length; i++) if (FS.results[i]) await fsSetEra(i, FS.gEra); }
@@ -2577,6 +2677,7 @@ async function fsClick(e) {
   if ((x = A('[data-tplback]'))) { FS.curT = null; fsTplFill(); return true; }
   if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
   if ((x = A('[data-tplhist]'))) { if (!armed(x, 'Clique de novo: some da lista de vez')) return true; state.settings.tplRemovidos = [...new Set([...(state.settings.tplRemovidos || []), ...tplNoHistorico()])]; saveSettingsSoon(); fsTplFill(); toast('Histórico apagado'); return true; }
+  if ((x = A('[data-tbaixar]'))) { baixarTemplates([x.dataset.tbaixar]); return true; }
   if ((x = A('[data-tpick]'))) { const id = x.dataset.tpick; FS.tsel.has(id) ? FS.tsel.delete(id) : FS.tsel.add(id); fsTplFill(); return true; }
   if ((x = A('[data-tsel]'))) {
     const k = x.dataset.tsel;
@@ -2585,6 +2686,7 @@ async function fsClick(e) {
     else if (k === 'all') { const ids = tpItens(FS.tdir || null).filter(i => i.t).map(i => i.t.id); const todos = ids.every(id => FS.tsel.has(id)); ids.forEach(id => todos ? FS.tsel.delete(id) : FS.tsel.add(id)); }
     else if (k === 'apagar') { if (!armed(x, `Clique de novo para apagar ${FS.tsel.size}`)) return true; state.settings.tplOcultos = [...new Set([...tplOcultos(), ...FS.tsel])]; saveSettingsSoon(); toast(`${FS.tsel.size} templates apagados`); FS.tsel = new Set(); FS.tselOn = false; }
     else if (k === 'mover') { tpMover('t', [...FS.tsel]); return true; }
+    else if (k === 'baixar') { baixarTemplates([...FS.tsel]); return true; }
     fsTplFill(); return true;
   }
   if ((x = A('[data-tdir]'))) { FS.tdir = x.dataset.tdir || null; FS.curT = null; fsTplFill(); return true; }
@@ -2621,19 +2723,19 @@ function fsTplFill() {
       const sel = FS.tsel?.has(x.id);
       if (FS.tselOn) return `<div class="tcw" data-key="${it.k}"><button class="tcard card ${sel ? 'picked' : ''}" data-tpick="${esc(x.id)}"><span class="tchk">${sel ? ic('check', 16) : ''}</span><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><span>${x.cards.length} PCs</span></button></div>`;
       return `<div class="tcw" data-key="${it.k}"><button class="tcard card" data-tpl="${esc(x.id)}"><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><div class="bar"><i style="width:${n / x.cards.length * 100}%;--c:var(--ok)"></i></div><span>${n} de ${x.cards.length} na coleção</span></button>
-        <div class="tcact"><button class="iconbtn" data-tmove="${esc(x.id)}" title="Mover para pasta" aria-label="Mover para pasta">${ic('folder', 15)}</button><button class="iconbtn" data-tplren="${esc(x.id)}" aria-label="Renomear" title="Renomear">${ic('pen', 15)}</button><button class="iconbtn" data-tpldel="${esc(x.id)}" aria-label="Apagar" title="Apagar">${ic('trash', 15)}</button></div></div>`;
+        <div class="tcact"><button class="iconbtn" data-tbaixar="${esc(x.id)}" title="Baixar template" aria-label="Baixar template">${ic('down', 15)}</button><button class="iconbtn" data-tmove="${esc(x.id)}" title="Mover para pasta" aria-label="Mover para pasta">${ic('folder', 15)}</button><button class="iconbtn" data-tplren="${esc(x.id)}" aria-label="Renomear" title="Renomear">${ic('pen', 15)}</button><button class="iconbtn" data-tpldel="${esc(x.id)}" aria-label="Apagar" title="Apagar">${ic('trash', 15)}</button></div></div>`;
     };
     el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste os cartões para mudar a ordem.</p>
       <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span>${FS.tselOn ? `<button class="btn soft sm" data-tsel="all">Selecionar todos</button><button class="btn sm" data-tsel="off">Cancelar</button>` : `<button class="btn soft sm" data-tsel="on">${ic('check', 15)} Selecionar</button><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button>`}</div>
       ${items.length ? `<div class="tgrid ${FS.tselOn ? 'selmode' : ''}" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
       ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2><button class="btn ghost sm" data-tplhist="1">${ic('trash', 15)} Apagar histórico</button></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
         <div class="row">${hid.map(x => `<button class="btn soft sm" data-tplshow="${esc(x.id)}">${ic('plus', 15)} ${esc(x.name)}</button>`).join('')}${hid.length > 1 ? `<button class="btn sm" data-tplshow="*">Restaurar todos</button>` : ''}</div>` : ''}`;
-    if (FS.tselOn) { const n = FS.tsel.size; el.insertAdjacentHTML('beforeend', `<div class="tselbar card ${n ? 'live' : ''}"><b>${n} selecionado${n === 1 ? '' : 's'}</b><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tsel="mover" ${n ? '' : 'disabled'}>${ic('folder', 15)} Mover para pasta</button><button class="btn bad sm" data-tsel="apagar" ${n ? '' : 'disabled'}>${ic('trash', 15)} Apagar</button></div>`); }
+    if (FS.tselOn) { const n = FS.tsel.size; el.insertAdjacentHTML('beforeend', `<div class="tselbar card ${n ? 'live' : ''}"><b>${n} selecionado${n === 1 ? '' : 's'}</b><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tsel="baixar" ${n ? '' : 'disabled'}>${ic('down', 15)} Baixar</button><button class="btn soft sm" data-tsel="mover" ${n ? '' : 'disabled'}>${ic('folder', 15)} Mover para pasta</button><button class="btn bad sm" data-tsel="apagar" ${n ? '' : 'disabled'}>${ic('trash', 15)} Apagar</button></div>`); }
     else tpSortable();
     return;
   }
   if (!t.url) needImgs([t.id]);
-  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} ${esc(tpPasta(FS.tdir)?.nome || 'Todos os templates')}</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tplren="${esc(t.id)}">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-tpldel="${esc(t.id)}">${ic('trash', 15)} Apagar</button></div>
+  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} ${esc(tpPasta(FS.tdir)?.nome || 'Todos os templates')}</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tbaixar="${esc(t.id)}">${ic('down', 15)} Baixar</button><button class="btn soft sm" data-tplren="${esc(t.id)}">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-tpldel="${esc(t.id)}">${ic('trash', 15)} Apagar</button></div>
     <div class="legend"><span><i class="lg ok"></i> Na coleção</span><span><i class="lg want"></i> Na wishlist</span></div>
     <div class="vimg">${t.url ? `<img src="${t.url}" alt="${esc(t.name)}">` : '<p class="muted">Carregando a imagem…</p>'}${t.url ? t.cards.map(([x, y, w, h], j) => { const k = tkey(t.id, j), c = colCard(k), q = wishCard(k); return `<button class="hot ${c ? 'on' : q ? 'want' : ''} ${FS.flash === j ? 'flash' : ''}" data-j="${j}" title="${esc(tLabel(t.id, j))}" style="left:${x / t.w * 100}%;top:${y / t.h * 100}%;width:${w / t.w * 100}%;height:${h / t.h * 100}%"></button>`; }).join('') : ''}</div>`;
 }
@@ -2723,6 +2825,8 @@ document.addEventListener('click', async e => {
     case 'notas': return openNotas();
     case 'add-arquivo': { const inp = $('#hidfile'); inp.accept = 'application/pdf,image/*'; inp.onchange = () => { const f = inp.files[0]; inp.value = ''; addArquivo(f); }; return inp.click(); }
     case 'sair': return Cloud.sb.auth.signOut();
+    case 'trocar-senha': return openTrocarSenha();
+    case 'trocar-email': return openTrocarEmail();
     case 'olho': state.settings.emailVisivel = !state.settings.emailVisivel; saveSettingsSoon(false); return render();
     case 'dark': state.settings.dark = !state.settings.dark; saveSettingsSoon(); if (state.view === 'config') render(); return;
     case 'avatar': return pickImageInto('avatar', 400);
@@ -2755,6 +2859,8 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
   if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
   if ((x = A('[data-vfeito]'))) { const c = state.cards.find(y => y.id === x.dataset.vfeito); if (!armed(x, 'Clique de novo: sai da coleção')) return; await deleteCard(c.id); render(); return toast((state.vaba || 'wts') === 'wts' ? 'Vendido! Saiu da coleção' : 'Trocado! Saiu da coleção'); }
+  if ((x = A('[data-ftam]'))) { state.settings.fonteTam = x.dataset.ftam; saveSettingsSoon(); return render(); }
+  if ((x = A('[data-logo]'))) { state.settings.logoIcone = x.dataset.logo; saveSettingsSoon(); return render(); }
   if ((x = A('[data-fonte]'))) { state.settings.fonte = x.dataset.fonte; saveSettingsSoon(); return render(); }
   if ((x = A('[data-tema]'))) { state.settings.tema = x.dataset.tema; delete state.settings.accent; saveSettingsSoon(); if (state.view === 'config') render(); return; }
   if ((x = A('[data-wl]'))) { state.wl = x.dataset.wl; return render(); }
@@ -2819,6 +2925,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-cam]'))) { await setEtapa(state.ceg_itens.find(i => i.id === x.dataset.cam), 'a_caminho'); return render(); }
   // binder
   if ((x = A('[data-unslot]'))) { delete b.slots[x.dataset.unslot]; state.pick = null; return binderChanged(b); }
+  if ((x = A('[data-pfil]'))) { state.pfil = x.dataset.pfil; state.pick = null; return render(); }
   if ((x = A('[data-card]'))) { state.pick = state.pick?.type === 'card' && state.pick.id === x.dataset.card ? null : { type: 'card', id: x.dataset.card }; return fillBinder(); }
   if ((x = A('.pocket'))) {
     const g = +x.dataset.g;
