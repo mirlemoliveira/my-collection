@@ -475,7 +475,7 @@ input[type=color]{padding:3px;height:42px}
 .wlbar{margin-bottom:14px}.fontlist{height:auto;padding:4px;font-size:15px}.fontlist option{padding:6px 8px;border-radius:6px}
 .wlboard>.wlenf{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.wlenf span{position:absolute;display:block;line-height:0}.wlslot.over{outline:3px dashed var(--accent);outline-offset:2px}
 .wlboard{position:relative;overflow:hidden}.wlboard>*:not(.wlbg){position:relative;z-index:1}.wlbg{position:absolute;inset:0;z-index:0}.wlbg .bgi{position:absolute;inset:0}.wlbg.dupla .bgi{inset:0 50% 0 0}.wlbg.dupla .bgi+.bgi{inset:0 0 0 50%}.wlveil{position:absolute;inset:0;background:#fff}
-.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:0;padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .82);font-weight:700;border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
+.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:0;}.wlboard .wlera{margin-bottom:calc(var(--wlw) * .0097)}.wlboard .wlpob{margin-top:calc(var(--wlw) * .0097)}.wlboard .wlera,.wlboard .wlpob{padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .82);font-weight:700;border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
@@ -509,7 +509,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207233907';
+const BUILD = '20261207234042';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2251,8 +2251,8 @@ const wlTot = b => wlPP(b) * wlPags(b);
 function wlLayout(b) {
   const n = Math.max(1, wlPP(b)), k = b.txt || 1, areaW = WLW - 70, areaH = WLH - WLTOP - WLBOT; let best = null;
   for (const cols of (b.cols ? [b.cols] : [WL_COLS[n] || 4])) {
-    const rows = Math.ceil(n / cols), gap = 4 + (b.gap ?? .5) * 30; let cw = (areaW - gap * (cols - 1)) / cols, fs = 0, eraH = 0, capH = 0;
-    for (let it = 0; it < 3; it++) { fs = Math.max(17, Math.min(32, cw / 6)) * k; eraH = b.mEra !== false ? fs * .95 + 8 : 0; capH = (b.nomes ? fs + 6 : 0) + (b.mPob !== false ? fs * .95 + 8 : 0); cw = Math.min((areaW - gap * (cols - 1)) / cols, ((areaH - gap * (rows - 1)) / rows - eraH - capH) * 55 / 85); }
+    const rows = Math.ceil(n / cols), gap = 10 + (b.gap ?? .5) * 30; let cw = (areaW - gap * (cols - 1)) / cols, fs = 0, eraH = 0, capH = 0;
+    for (let it = 0; it < 3; it++) { fs = Math.max(17, Math.min(32, cw / 6)) * k; eraH = b.mEra !== false ? fs * .95 + 20 : 0; capH = (b.nomes ? fs + 6 : 0) + (b.mPob !== false ? fs * .95 + 20 : 0); cw = Math.min((areaW - gap * (cols - 1)) / cols, ((areaH - gap * (rows - 1)) / rows - eraH - capH) * 55 / 85); }
     if (!best || cw > best.cw) best = { cols, rows, cw, ch: cw * 85 / 55, gap, fs, eraH, capH };
   }
   const gw = best.cols * best.cw + (best.cols - 1) * best.gap, gh = best.rows * (best.eraH + best.ch + best.capH) + (best.rows - 1) * best.gap;
@@ -2319,12 +2319,12 @@ async function wlCanvas(b, pg = 0) {
   for (let i = i0; i < i1; i++) {
     const col = (i - i0) % cols, row = Math.floor((i - i0) / cols), naLinha = Math.min(cols, (i1 - i0) - row * cols), px = pad + (cols - naLinha) * (cw + gap) / 2 + col * (cw + gap), py0 = L.y0 + row * (eraH + ch + capH + gap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
     const fit = t => { while (t && x.measureText(t).width > cw) t = t.slice(0, -1); return t; };
-    if (eraH && tx.era) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, py0, cw, eraH - 4, (eraH - 4) / 2); x.fill(); } x.textAlign = 'center'; x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + fs * .8); }
+    if (eraH && tx.era) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, py0, cw, eraH - 12, (eraH - 12) / 2); x.fill(); } x.textAlign = 'center'; x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + (eraH - 12) / 2 + fs * .28); }
     x.save(); x.shadowColor = 'rgba(30,20,50,.2)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, px, py, cw, ch, 16); x.fill(); x.restore();
     if (card) { const im = await loadImgCORS(card.img); if (im) { x.save(); rr(x, px + 6, py + 6, cw - 12, ch - 12, 12); x.clip(); const r = Math.max((cw - 12) / im.width, (ch - 12) / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + 6 + (cw - 12 - iw) / 2, py + 6 + (ch - 12 - ih) / 2, iw, ih); if (b.tenho?.[i]) { x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(px, py, cw, ch); } x.restore(); }
       if (b.tenho?.[i]) { const bw = Math.min(cw * .7, 150), bh = Math.max(26, cw * .16); x.save(); x.shadowColor = 'rgba(30,20,50,.25)'; x.shadowBlur = 10; x.fillStyle = accent; rr(x, px + (cw - bw) / 2, py + ch / 2 - bh / 2, bw, bh, bh / 2); x.fill(); x.restore(); x.fillStyle = '#fff'; x.font = `800 ${bh * .5}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('✓ TENHO', px + cw / 2, py + ch / 2 + 1); x.textBaseline = 'alphabetic'; } else { if (card.img) falhou.push(card.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 ${Math.max(16, cw / 8)}px ${font}`; x.fillText(card.membro || 'PC', px + cw / 2, py + ch / 2); } }
     else { x.fillStyle = claro(b.cor) ? b.cor : mixHex(b.cor, '#ffffff', .6); heart(x, px + cw / 2, py + ch / 2 - cw * .14, cw * .28); x.fillStyle = '#b4abc7'; x.font = `700 ${Math.max(14, cw / 9)}px ${font}`; x.fillText(String(i + 1), px + cw / 2, py + ch / 2 + cw * .28); }
-    { let yy = py + ch + fs + 4; x.textAlign = 'center';
+    { let yy = py + ch + fs + 16; x.textAlign = 'center';
       if (b.nomes && card) { x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; x.fillText(fit(card.membro || ''), px + cw / 2, yy); yy += fs + 10; }
       if (b.mPob !== false && tx.pob) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, yy - fs * .8 - 4, cw, fs * .8 + 10, (fs * .8 + 10) / 2); x.fill(); } x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.globalAlpha = .9; x.font = `600 ${fs * .8}px ${font}`; x.fillText(fit(tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
   }
