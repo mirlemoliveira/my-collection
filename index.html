@@ -81,6 +81,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .theme .row1{display:flex;align-items:center;gap:10px}
 .theme .row1 div{flex:1}
 .theme small{display:block;color:var(--muted);font-size:11px}
+@media(min-width:901px) and (max-height:1000px){.side{padding:16px 14px 14px;gap:10px}.logo small{display:none}.me{padding:10px 12px;grid-template-columns:44px 1fr}.me .avatar{width:44px;height:44px;font-size:16px}.nav{padding:8px 12px}.nav small{display:none}.nav svg{grid-row:auto}.theme{padding:10px 12px;gap:8px}.theme .dots{display:none}}
 .dots{display:flex;gap:8px;flex-wrap:wrap}
 .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);padding:0}
 .dot.on{box-shadow:0 0 0 2px var(--ink)}
@@ -514,7 +515,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207234749';
+const BUILD = '20261207234905';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
