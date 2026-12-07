@@ -216,6 +216,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .irow{padding:16px;margin-bottom:12px;align-items:start}
 .irow>label{grid-area:ck}.irow>.ph{grid-area:th}.idet{grid-area:det}.ival{grid-area:val}.ipay{grid-area:pay}.ist{grid-area:st}.iact{grid-area:act}
 .irow.flash{box-shadow:0 0 0 3px var(--accent)}
+#pendbox.flash{box-shadow:0 0 0 3px var(--warn)}
 .irow .cell{border-left:1px solid var(--line);padding-left:14px;align-self:stretch;display:flex;flex-direction:column;gap:6px}
 .irow .idet{border-left:0;padding-left:0}
 .irow .ph{border-radius:10px}
@@ -390,6 +391,9 @@ input[type=color]{padding:3px;height:42px}
 .more{flex:none;width:72px;aspect-ratio:2/3;border-radius:8px;border:1px dashed var(--line);background:none;font-size:12px;color:var(--muted)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
 .top h1 .hi{color:var(--accent);vertical-align:-3px}
+.photobtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photobtns .btn{flex:1;justify-content:center}
+.stat.link{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat.link:hover{transform:translateY(-3px)}
+.convite{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:0}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -667,8 +671,8 @@ const navList = () => store === Cloud && Cloud.admin ? [...NAV, ['admin', 'chart
 function renderSide() {
   const s = state.settings, active = state.view === 'ceg' ? 'cegs' : state.view;
   $('#me').innerHTML = `<button class="avatar" data-go="config" aria-label="Trocar foto">${avatarHtml()}</button>
-    <b>${esc(s.nome || 'Collector')}</b>
-    <span class="at">${s.arroba ? '@' + esc(s.arroba.replace(/^@/, '')) : store === Cloud ? esc(Cloud.user.email) : 'neste navegador'}</span>
+    ${s.nome ? `<b>${esc(s.nome)}</b>` : `<button class="convite" data-go="config">Qual é o seu nome? ${ic('pen', 14)}</button>`}
+    ${s.arroba ? `<span class="at">@${esc(s.arroba.replace(/^@/, ''))}</span>` : store === Cloud ? (s.mostrarEmail ? `<span class="at">${esc(Cloud.user.email)}</span>` : '') : '<span class="at">neste navegador</span>'}
     <button class="btn soft sm full" data-go="config">Editar perfil ${ic('right', 16)}</button>`;
   $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
   const t = theme();
@@ -680,8 +684,8 @@ function top(title, sub = '', actions = '') {
   return `<div class="top"><div>${title.startsWith('<') ? title : `<h1>${title}</h1>`}${sub ? `<p class="sub">${sub}</p>` : ''}</div>
     <div class="top-act">${actions}<button class="iconbtn bell" data-go="inicio" aria-label="Lembretes">${ic('bell')}${n ? `<i>${n}</i>` : ''}</button><button class="avatar sm" data-go="config" aria-label="Perfil">${avatarHtml()}</button></div></div>`;
 }
-function stat(icon, cls, label, value, sub, barPct, barColor) {
-  return `<div class="stat card"><span class="ico ${cls}">${ic(icon)}</span><small>${label}</small><b>${value}</b><span>${sub || ''}</span>${barPct !== undefined ? `<div class="bar"><i style="width:${Math.min(100, barPct)}%;--c:${barColor || 'var(--accent)'}"></i></div>` : ''}</div>`;
+function stat(icon, cls, label, value, sub, barPct, barColor, go) {
+  return `<div class="stat card${go ? ' link' : ''}"${go ? ` data-go="${go}" role="button" tabindex="0"` : ''}><span class="ico ${cls}">${ic(icon)}</span><small>${label}</small><b>${value}</b><span>${sub || ''}</span>${barPct !== undefined ? `<div class="bar"><i style="width:${Math.min(100, barPct)}%;--c:${barColor || 'var(--accent)'}"></i></div>` : ''}</div>`;
 }
 const imgTag = (o, cls = '') => o.img ? `<img class="${cls}" loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">` : '';
 const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro || 'PC'))}</div>`;
@@ -695,9 +699,10 @@ function render() {
   if (state.view === 'colecao') state.sub === 'binders' ? fillBinder() : fillGrid();
   if (state.view === 'ceg') fillCeg();
   if (state.view === 'admin') fillAdmin();
+  if (state.focusPend) { state.focusPend = false; setTimeout(() => { const r = $('#pendbox'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.add('flash'); } }, 60); }
   if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') fsTplFill(); else fsFill(); loadCatalog(); } }
 }
-function go(v) { state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
+function go(v) { if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
 
 // ===== Início =====
 function viewInicio() {
@@ -709,10 +714,10 @@ function viewInicio() {
   return top(`<h1>Olá, ${esc(s.nome || 'collector')} <span class="hi">${ic('heart', 26)}</span></h1>`, 'Que bom te ver por aqui! Olha só o que está chegando, o que falta pagar e as novidades da sua coleção.',
     `<button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button>`) +
     `<div class="stats">
-      ${stat('album', '', 'PCs na coleção', state.cards.filter(c => c.estado !== 'quero').length, `${state.binders.length} binder${state.binders.length === 1 ? '' : 's'}`)}
-      ${stat('heart', 'bad', 'Wishlist', quero, 'PCs que você quer')}
-      ${stat('bag', 'info', 'CEGs em andamento', andamento, `${state.cegs.length} no total`)}
-      ${stat('alert', 'warn', 'Falta pagar', fm(sm.pend), `${pend_.length} ite${pend_.length === 1 ? 'm' : 'ns'} pendente${pend_.length === 1 ? '' : 's'}`, pct(sm.pago, sm.total), 'var(--warn)')}
+      ${stat('album', '', 'PCs na coleção', state.cards.filter(c => c.estado !== 'quero').length, `${state.binders.length} binder${state.binders.length === 1 ? '' : 's'}`, undefined, undefined, 'colecao')}
+      ${stat('heart', 'bad', 'Wishlist', quero, 'PCs que você quer', undefined, undefined, 'wishlist')}
+      ${stat('bag', 'info', 'CEGs em andamento', andamento, `${state.cegs.length} no total`, undefined, undefined, 'cegs')}
+      ${stat('alert', 'warn', 'Falta pagar', fm(sm.pend), `${pend_.length} ite${pend_.length === 1 ? 'm' : 'ns'} pendente${pend_.length === 1 ? '' : 's'}`, pct(sm.pago, sm.total), 'var(--warn)', 'pendentes')}
     </div>
     <div class="cols2">
       <section class="box card"><h3>Lembretes de pagamento <span class="chip bad">${pend_.length} pendência${pend_.length === 1 ? '' : 's'}</span></h3>
@@ -761,7 +766,7 @@ function pcTile(c, placed) {
 }
 function viewColecao() {
   const tabs = `<div class="tabs card"><button class="tab ${state.sub === 'pcs' ? 'on' : ''}" data-sub="pcs">${ic('album', 18)} Photocards</button><button class="tab ${state.sub === 'binders' ? 'on' : ''}" data-sub="binders">${ic('book', 18)} Binders</button></div>`;
-  const head = top('Minha coleção', 'Seus photocards e binders, organizados do seu jeito.', `<button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button>`) + tabs;
+  const head = top('Minha coleção', 'Meus photocards e binders, do meu jeito.', `<button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button>`) + tabs;
   if (state.sub === 'binders') return head + viewBinder();
   if (!state.cards.length) return head + `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Adicione o primeiro PC. Dá para escolher várias fotos de uma vez.</p><button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button></div>`;
   return head + `<div class="tabs card">
@@ -829,24 +834,28 @@ function openCard(id, preset = {}, presetBlob = null) {
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${c.img ? imgTag(c) : `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`}</button>
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
+        <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scan</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
+        <p class="note" id="fscan">Tem um scan melhor? Toque em "Trocar scan" para escolher da galeria, ou cole o link da foto ao lado.</p>
         <p class="note" id="fnote">${isNew ? 'Pode escolher várias fotos: cada uma vira um PC com os mesmos dados.' : ''}</p></div>
       <div class="fields">
-        <label class="full">Ou link da foto<input id="f-link" placeholder="https://…" value="${isLink ? esc(c.img) : ''}"></label>
+        <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
         ${f('membro', 'Membro')}${f('album', 'Álbum / era')}${f('versao', 'Set / versão')}${f('pob', 'POB / loja')}
-        <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}" placeholder="ex.: selfie com boné"></label>
+        <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
         <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option></select></label>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
-        <label>Outras etiquetas<input id="f-tags" value="${esc(others)}" placeholder="separe por vírgula"></label>
-        <div class="full toggles" id="qt">${QUICK_TAGS.map(t => `<button type="button" data-t="${t}" class="${on.has(t) ? 'on' : ''}">${t}</button>`).join('')}</div>
       </div>
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
   const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; }; $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova');
-  photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; } });
+  let semFoto = false;
+  const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
+  photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
+  $('#f-trocar').onclick = () => $('#file').click();
+  $('#f-semfoto').onclick = () => { blobs = []; semFoto = true; $('#f-link').value = ''; $('#drop').innerHTML = `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`; $('#fnote').textContent = 'A foto sai quando você salvar.'; updFoto(); };
   if (presetBlob) { blobs = [presetBlob]; $('#drop').innerHTML = `<img src="${URL.createObjectURL(presetBlob)}" alt="">`; $('#fnote').textContent = c.cat ? 'Dados preenchidos pelo template. Confira o membro antes de salvar.' : ''; }
-  $('#f-link').oninput = e => { const v = e.target.value.trim(); if (v) { blobs = []; $('#drop').innerHTML = `<img referrerpolicy="no-referrer" src="${esc(v)}" alt="">`; } };
-  $('#qt').onclick = e => e.target.closest('[data-t]')?.classList.toggle('on');
+  updFoto();
+  $('#f-link').oninput = e => { const v = e.target.value.trim(); if (v) { blobs = []; semFoto = false; $('#drop').innerHTML = `<img referrerpolicy="no-referrer" src="${esc(v)}" alt="">`; } updFoto(); };
   if (!isNew) $('#del').onclick = async e => { if (!armed(e.currentTarget, 'Clique de novo para excluir')) return; closeModal(); await deleteCard(c.id); };
   $('#save').onclick = async () => {
     const btn = $('#save'); btn.disabled = true; btn.textContent = 'Salvando…';
@@ -854,9 +863,9 @@ function openCard(id, preset = {}, presetBlob = null) {
       for (const k of ['membro', 'album', 'versao', 'pob', 'nome']) c[k] = $('#f-' + k).value.trim();
       c.estado = $('#f-estado').value;
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
-      c.tags = [...$$('#qt .on').map(b => b.dataset.t), ...$('#f-tags').value.split(',').map(s => s.trim()).filter(Boolean)];
       const link = $('#f-link').value.trim();
-      if (link && !blobs.length && link !== c.img) { c.img = link; c.img_path = null; }
+      if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
+      else if (semFoto && !blobs.length && !link) { if (c.img_path) store.dropFile(c.img_path); c.img = ''; c.img_path = null; }
       if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); }
       else {
         let i = 0;
@@ -957,7 +966,7 @@ function openBinder(edit) {
   const mini = n => { const [c, r] = LAYOUT[n]; return `<span class="mini" style="grid-template-columns:repeat(${c},1fr)">${'<i></i>'.repeat(c * r)}</span>`; };
   showModal(`<h2>${edit ? 'Ajustar binder' : 'Novo binder'}</h2>
     <div class="fields">
-      <label class="full">Nome<input id="b-nome" value="${esc(b.nome)}" placeholder="ex.: Binder do Sunghoon"></label>
+      <label class="full">Nome<input id="b-nome" value="${esc(b.nome)}"></label>
       <div class="full"><p class="note" style="margin:0 0 8px">Bolsos por página</p><div class="sizes" id="sizes">${[2, 4, 6, 9].map(n => `<button type="button" data-n="${n}" class="${n === bolsos ? 'on' : ''}">${mini(n)}${n} bolsos</button>`).join('')}</div></div>
       ${edit ? '' : '<label>Páginas para começar<input id="b-pag" type="number" min="1" max="200" value="10"></label>'}
     </div>
@@ -985,7 +994,7 @@ function viewBuscar() {
   const head = top('Buscar photocards', m === 'foto' ? 'Mande a foto e o site encontra o PC nos templates.' : m === 'tpl' ? 'Veja os templates e quais PCs você já tem.' : 'Procure na coleção e nos itens das CEGs por membro, POB, set ou álbum.') + tabs;
   if (m === 'foto') return head + viewFoto();
   if (m === 'tpl') return head + viewTpl();
-  return head + `<div class="tabs card"><label class="search big">${ic('search', 20)}<input id="bq" type="search" placeholder="ex.: Sunghoon Weverse, Orange Blood, lucky draw…" value="${esc(state.bq)}"></label></div>
+  return head + `<div class="tabs card"><label class="search big">${ic('search', 20)}<input id="bq" type="search" value="${esc(state.bq)}"></label></div>
     <div id="bres"></div>`;
 }
 function fillBusca() {
@@ -1043,7 +1052,7 @@ function openLista(edit) {
   const l = edit ? structuredClone(state.listas.find(x => x.id === state.wl)) : { id: uid(), nome: '', cor: LCORES[state.listas.length % LCORES.length], ordem: state.listas.length, created_at: new Date().toISOString() };
   if (!l) return;
   showModal(`<h2>${edit ? 'Renomear pasta' : 'Nova pasta'}</h2>
-    <div class="fields"><label class="full">Nome da pasta<input id="l-nome" value="${esc(l.nome)}" placeholder="ex.: Stray Kids · ATE"></label>
+    <div class="fields"><label class="full">Nome da pasta<input id="l-nome" value="${esc(l.nome)}"></label>
       <div class="full"><small class="muted">Cor</small><div class="lcores" id="l-cores">${LCORES.map(c => `<button type="button" data-c="${c}" class="${c === l.cor ? 'on' : ''}" style="background:${c}" aria-label="Cor"></button>`).join('')}</div></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="l-save">Salvar</button></div>`);
   $('#l-nome').focus();
@@ -1075,7 +1084,7 @@ function viewCegs() {
       ${state.cegs.length ? `<div class="cegs">${[...state.cegs].reverse().map(cegCard).join('')}</div>`
       : `<div class="empty card"><h2>Nenhuma CEG ainda</h2><p>Cadastre as compras em grupo que você participa, de qualquer GOM, e acompanhe pagamentos e entregas.</p><button class="btn pri" data-act="nova-ceg">${ic('plus', 18)} Nova CEG</button></div>`}
     </div>
-    <aside class="rail"><section class="box card"><h3>Lembretes <span class="chip bad">${pend_.length} pendência${pend_.length === 1 ? '' : 's'}</span></h3>${pend_.length ? `<div class="list">${pend_.slice(0, 4).map(remHtml).join('')}</div>` : '<p class="muted sm">Nada para pagar agora.</p>'}</section></aside></div>`;
+    <aside class="rail"><section class="box card" id="pendbox"><h3>Lembretes <span class="chip bad">${pend_.length} pendência${pend_.length === 1 ? '' : 's'}</span></h3>${pend_.length ? `<div class="list">${pend_.slice(0, 4).map(remHtml).join('')}</div>` : '<p class="muted sm">Nada para pagar agora.</p>'}</section></aside></div>`;
 }
 function cegCard(c) {
   const s = sumOf(itensOf(c.id)), p = pct(s.pago, s.total);
@@ -1197,7 +1206,7 @@ function openItem(id, preset = {}, presetBlob = null) {
         <p class="note">${src ? '' : 'Várias fotos de uma vez criam um item para cada foto, com os mesmos valores.'}</p></div>
       <div class="fields">
         ${f('membro', 'Membro')}${f('tipo', 'POB / loja', 'ex.: Weverse POB')}${f('album', 'Álbum / era', 'ex.: ROMANCE: UNTOLD')}${f('versao', 'Versão', 'ex.: Blue')}
-        <label class="full">Observação<input id="i-obs" value="${esc(i.obs)}" placeholder="ex.: primeira tiragem"></label>
+        <label class="full">Observação<input id="i-obs" value="${esc(i.obs)}"></label>
         <fieldset><legend>Valores e pagamentos (R$)</legend>
           ${LINES.map(([k, l]) => `<div style="display:flex;flex-direction:column;gap:6px"><label>${k === 'item' ? 'Valor do item' : l}<input type="number" inputmode="decimal" step="0.01" min="0" id="v-${k}" value="${i.valores[k] ?? ''}" placeholder="0,00"></label>
             <label class="pg"><input type="checkbox" id="p-${k}" ${i.pagos[k] ? 'checked' : ''}> Pago</label></div>`).join('')}
@@ -1229,8 +1238,8 @@ function openCeg(edit) {
     <div class="edit">
       <div><button type="button" class="drop sq" id="drop">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : `${ic('image', 28)}<span>Capa (opcional)</span>`}</button><input type="file" id="file" accept="image/*" hidden></div>
       <div class="fields">
-        <label class="full">Nome da CEG<input id="c-nome" value="${esc(c.nome)}" placeholder="ex.: Weverse ENHYPEN"></label>
-        <label>GOM (@)<input id="c-gom" value="${esc(c.gom)}" placeholder="ex.: moon_ceg"></label>
+        <label class="full">Nome da CEG<input id="c-nome" value="${esc(c.nome)}"></label>
+        <label>GOM (@)<input id="c-gom" value="${esc(c.gom)}"></label>
         <label>Prazo de pagamento<input type="date" id="c-prazo" value="${esc(c.prazo || '')}"></label>
         <label>Situação<select id="c-status"><option value="andamento">Em andamento</option><option value="finalizada">Finalizada</option></select></label>
         <label class="full">Notas<textarea id="c-notas" placeholder="Uma nota por linha">${esc(c.notas || '')}</textarea></label>
@@ -1258,7 +1267,7 @@ function openCeg(edit) {
 }
 function openNotas() {
   const c = state.cegs.find(x => x.id === state.cegId);
-  showModal(`<h2>Notas da CEG</h2><div class="fields"><label class="full">Uma nota por linha<textarea id="n-txt" rows="8" placeholder="ex.: Frete internacional incluso no valor final&#10;Previsão de chegada: final de dezembro">${esc(c.notas || '')}</textarea></label></div>
+  showModal(`<h2>Notas da CEG</h2><div class="fields"><label class="full">Uma nota por linha<textarea id="n-txt" rows="8">${esc(c.notas || '')}</textarea></label></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="n-save">Salvar</button></div>`);
   $('#n-save').onclick = async () => { c.notas = $('#n-txt').value; await save('cegs', c); closeModal(); fillCeg(); toast('Notas salvas'); };
 }
@@ -1334,8 +1343,8 @@ function viewConfig() {
     <section class="box card"><h3>Perfil</h3>
       <div class="row"><button class="avatar" data-act="avatar" aria-label="Trocar foto de perfil" style="width:72px;height:72px">${avatarHtml()}</button>
         <div><button class="btn sm" data-act="avatar">${ic('image', 16)} Trocar foto</button>${s.avatar ? ` <button class="btn ghost sm" data-act="sem-avatar">Tirar</button>` : ''}</div></div>
-      <label>Seu nome ou apelido<input id="s-nome" value="${esc(s.nome || '')}" placeholder="ex.: moonlover"></label>
-      <label>@ (Instagram ou X)<input id="s-arroba" value="${esc(s.arroba || '')}" placeholder="ex.: moonlover"></label>
+      <label>Seu nome ou apelido<input id="s-nome" value="${esc(s.nome || '')}"></label>
+      <label>@ (Instagram ou X)<input id="s-arroba" value="${esc(s.arroba || '')}"></label>
     </section>
     <section class="box card"><h3>Tema</h3>
       <div class="presets">${THEMES.map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
@@ -1503,7 +1512,7 @@ function tpSalvar() { saveSettingsSoon(); fsTplFill(); }
 function tpNomePasta(f) {
   const novo = !f.nome;
   showModal(`<h2>${novo ? (f.pai ? 'Nova subpasta' : 'Nova pasta') : 'Renomear pasta'}</h2>
-    <div class="fields"><label class="full">Nome<input id="tp-nome" value="${esc(f.nome || '')}" placeholder="ex.: Felix, Hyunjin, era ATE…"></label>
+    <div class="fields"><label class="full">Nome<input id="tp-nome" value="${esc(f.nome || '')}"></label>
     ${f.pai ? `<p class="full note" style="margin:0">Dentro de: ${esc(tpPasta(f.pai)?.nome || '')}</p>` : ''}</div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="tp-ok">Salvar</button></div>`);
   $('#tp-nome').focus();
@@ -1819,7 +1828,7 @@ async function fsSetHair(i, h) {
 }
 async function fsSetEra(i, v) {
   const r = FS.results[i]; if (!r || r.ai?.busy) return; r.era = v.trim(); r.rej = new Set(); refilter(r); r.ai = null; fsRes(); fsDraw();
-  if (!r.cands.length) { fsSt('Nenhum PC' + (r.hair ? ' com esse cabelo' : '') + ' nessa era. Confira o nome ou troque o filtro de cabelo para “Todos”.', 0); return; }
+  if (!r.cands.length) { fsSt('Nenhum PC nessa era. Confira o nome ou apague a era.', 0); return; }
   if (await getSample()) { try { await fsVerifyCard(i); } catch { r.ai = null; } fsRes(); fsDraw(); fsSt(r.ai?.n > 0 ? 'A IA achou o card ' + (i + 1) + (r.era ? ' na era escolhida' : '') + '. Compare e confirme.' : 'A IA não achou o card ' + (i + 1) + (r.era ? ' nessa era' : '') + '. Veja as opções abaixo.', 0); }
 }
 async function fsMore(i) {
@@ -1862,7 +1871,7 @@ function fsFill() {
       <button class="btn sm" data-fs="del" disabled>Apagar caixa</button>
       <button class="btn sm" data-fs="clr">Limpar caixas</button>
       <button class="btn sm pri" data-fs="run" disabled>${ic('search', 16)} Identificar</button></div>
-    <div class="fsera"><label>Era da foto (opcional) <input id="fsera" list="fseras" value="${esc(FS.gEra)}" placeholder="ex.: The World EP.2 Outlaw"></label><button class="btn sm" data-fs="eraall">Aplicar a todos os cards</button></div>
+    <div class="fsera"><label>Era da foto (opcional) <input id="fsera" list="fseras" value="${esc(FS.gEra)}"></label><button class="btn sm" data-fs="eraall">Aplicar a todos os cards</button></div>
     <datalist id="fseras">${eraNames().map(e => `<option value="${esc(e)}">`).join('')}</datalist>
     <p class="note">Arraste na foto para desenhar uma caixa em volta de cada card, mesmo que só apareça um pedaço. Toque numa caixa para selecionar, arraste para mover e use a bolinha do canto para mudar o tamanho.</p>
     <div class="stage"><img src="${FS.photo.url}" alt="Sua foto"><svg id="ov" viewBox="0 0 ${FS.photo.W} ${FS.photo.H}" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -1883,9 +1892,9 @@ function fsRes() {
     FS.results.map((r, i) => {
       if (!r) return `<div class="fsrow card"><span class="num">${i + 1}</span> <span class="muted">Esperando…</span></div>`;
       const p = r.pick, k = p && tkey(p.t, p.j), inC = p && colCard(k), inW = p && wishCard(k), busy = r.ai?.busy;
-      const chips = `<div class="hchips"><span>Cabelo:</span>${HAIR.map(([c, n]) => `<button class="hchip ${(r.hair || '') === c ? 'on' : ''}" data-fa="hair" data-i="${i}" data-h="${c}" ${busy ? 'disabled' : ''}>${n}</button>`).join('')}</div>`;
-      const era = `<div class="fsera"><label>Era <input class="erain" list="fseras" data-i="${i}" value="${esc(r.era || '')}" placeholder="ex.: Golden Hour Part 2" ${busy ? 'disabled' : ''}></label><button class="btn sm" data-fa="era" data-i="${i}" ${busy ? 'disabled' : ''}>Buscar nessa era</button></div>`;
-      if (!p) return `<div class="fsrow card"><h3><span class="num">${i + 1}</span>Nenhum PC com esse filtro</h3>${chips}${era}<p class="muted sm">Troque a cor do cabelo, apague a era ou escolha “Todos”.</p></div>`;
+      const chips = '';
+      const era = `<div class="fsera"><label>Era <input class="erain" list="fseras" data-i="${i}" value="${esc(r.era || '')}" ${busy ? 'disabled' : ''}></label><button class="btn sm" data-fa="era" data-i="${i}" ${busy ? 'disabled' : ''}>Buscar nessa era</button></div>`;
+      if (!p) return `<div class="fsrow card"><h3><span class="num">${i + 1}</span>Nenhum PC com esse filtro</h3>${chips}${era}<p class="muted sm">Apague a era para ver todas as opções.</p></div>`;
       let tag = '';
       if (busy) tag = '<span class="chip">IA conferindo…</span>';
       else if (r.ai?.k) tag = r.ai.k === k ? `<span class="chip">IA: é a mesma foto${r.ai.cert ? ' · certeza ' + esc(r.ai.cert) : ''}</span>` : '<span class="chip warn">A IA escolheu outra opção (marcada com IA)</span>';
@@ -1897,7 +1906,7 @@ function fsRes() {
           <h3><span class="num">${i + 1}</span>${esc(tLabel(p.t, p.j))}</h3>
           <p class="meta">${eraOf(p.t, p.j) ? esc(eraOf(p.t, p.j)) + ' · ' : ''}Semelhança ${simPct(p)}% ${tag} ${inC ? '<span class="chip ok">Na sua coleção</span>' : inW ? '<span class="chip bad">Na wishlist</span>' : ''}</p>
           ${chips}${era}
-          <div class="fsera"><label>Membro <input class="memin" list="fsmembros" data-i="${i}" value="${esc(r.membro || '')}" placeholder="quem está no card"></label></div>
+          <div class="fsera"><label>Membro <input class="memin" list="fsmembros" data-i="${i}" value="${esc(r.membro || '')}"></label></div>
           <label class="conf ${r.ok ? 'on' : ''}"><input type="checkbox" data-fa="conf" data-i="${i}" ${r.ok ? 'checked' : ''}> Confirmo: é o mesmo PC</label>
           <div class="row">${inC ? `<button class="btn" data-open="${inC.id}">${ic('pen', 16)} Ver na coleção</button>` : `<button class="btn ok" data-fa="add" data-i="${i}" ${r.ok ? '' : 'disabled title="Confirme primeiro"'}>${ic('plus', 16)} Adicionar à coleção</button>`}
             ${inC || inW ? '' : `<button class="btn" data-fa="wish" data-i="${i}">${ic('heart', 16)} Wishlist</button>`}
@@ -2015,7 +2024,7 @@ async function fsHot(tid, j) {
     <div class="edit"><div><div class="big tplbig" style="${thStyle(tid, j, 180)}"></div></div>
       <div class="fields"><p class="full muted" style="margin:0">${esc(t.name)}${eraOf(tid, j) ? ' · ' + esc(eraOf(tid, j)) : ''}</p>
         <p class="full" style="margin:0">${c ? '<span class="chip ok">Está na sua coleção</span>' : q ? '<span class="chip bad">Está na sua wishlist</span>' : '<span class="chip gray">Você ainda não tem</span>'}</p>
-        ${c ? '' : `<label class="full">Membro<input id="h-membro" list="dl-hm" placeholder="quem está no card">${dl('hm', membros())}</label>`}
+        ${c ? '' : `<label class="full">Membro<input id="h-membro" list="dl-hm">${dl('hm', membros())}</label>`}
         ${c || q ? '' : `<label class="full">Pasta da wishlist (se for "Quero")${listaSelect(wlAtual(), 'h-lista')}<input id="h-lista-nova" placeholder="nome da nova pasta" hidden></label>`}</div></div>
     <div class="actions">${c ? `<button class="btn" data-open="${c.id}">${ic('pen', 16)} Ver na coleção</button>` : `<button class="btn ok" id="h-tenho">${ic('check', 16)} Tenho</button>${q ? '' : `<button class="btn" id="h-quero">${ic('heart', 16)} Quero</button>`}`}<span class="sp"></span><button class="btn" data-act="close">Fechar</button></div>`);
   const mk = async estado => {
