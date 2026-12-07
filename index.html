@@ -174,7 +174,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .bwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
 @media(max-width:1000px){.bwrap{grid-template-columns:minmax(0,1fr)}}
 .bnav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;color:var(--muted);font-weight:600}
-.spread{display:flex;justify-content:center;width:fit-content;max-width:100%;margin:0 auto;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 70%,#1d1530),color-mix(in srgb,var(--accent) 45%,#1d1530));padding:14px;border-radius:20px;box-shadow:var(--sh)}
+.spread{display:flex;justify-content:center;width:fit-content;max-width:100%;margin:0 auto;background-color:var(--bc,var(--accent));background-image:var(--pat,none),linear-gradient(160deg,rgba(255,255,255,.12),rgba(0,0,0,.18));background-size:var(--patsz,auto),auto;padding:14px;border-radius:20px;box-shadow:var(--sh)}
 .page{background:#fbfbfe;padding:12px;border-radius:10px;display:grid;gap:10px;flex:0 1 auto;max-width:calc(100vw - 60px);align-content:start}
 .page+.page{margin-left:14px}
 .page .pn{grid-column:1/-1;font-size:11px;color:#8a83a0;text-align:center;margin-top:-4px}
@@ -404,6 +404,20 @@ input[type=color]{padding:3px;height:42px}
 .tselbar{position:sticky;bottom:12px;display:flex;align-items:center;gap:10px;padding:12px 16px;margin-top:16px;z-index:5}
 .aviso{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);background:var(--soft2);padding:10px 12px;border-radius:12px;margin:0 0 12px}.aviso svg{flex:none;margin-top:2px;color:var(--warn)}
 .hitc{border:0;padding:8px;text-align:left;display:flex;flex-direction:column;gap:4px;align-items:flex-start;cursor:pointer}.hitc .th{width:100%;aspect-ratio:55/85;border-radius:10px;background-color:var(--soft)}.hitc small{color:var(--muted);font-size:12px}
+.est-bolinhas{--pat:radial-gradient(rgba(255,255,255,.28) 2.5px,transparent 3px);--patsz:18px 18px}
+.est-listras{--pat:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 7px,transparent 7px 18px)}
+.est-xadrez{--pat:conic-gradient(rgba(255,255,255,.16) 25%,transparent 0 50%,rgba(255,255,255,.16) 0 75%,transparent 0);--patsz:28px 28px}
+.est-estrelas{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 6l2.4 5 5.6.6-4.2 3.8 1.2 5.5L15 18l-5 2.9 1.2-5.5L7 11.6l5.6-.6z' fill='white' fill-opacity='.3'/%3E%3C/svg%3E");--patsz:30px 30px}
+.est-coracoes{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 22s-7-4.4-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.6-7 9-7 9z' fill='white' fill-opacity='.3'/%3E%3C/svg%3E");--patsz:30px 30px}
+.bdot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}.bhead h2{margin:0;font-size:20px}
+.bcores{display:flex;flex-wrap:wrap;gap:8px}.bcores button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.bcores button.on{outline:3px solid var(--ink);outline-offset:2px}
+.bcor-livre{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;cursor:pointer;position:relative;color:var(--muted)}.bcor-livre input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.bests{display:flex;flex-wrap:wrap;gap:8px}.bests button{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px;font:inherit;font-size:12px;cursor:pointer;color:inherit}.bests button.on{border-color:var(--accent)}.bests i{width:56px;height:40px;border-radius:8px;display:block;padding:0}
+.pgsel{display:flex;flex-wrap:wrap;gap:8px}.pgsel label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.bprev{background:var(--soft2);border-radius:14px;padding:12px;text-align:center}.bprevimg{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:var(--sh)}
+#novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -432,6 +446,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
+const BUILD = '20261207214630';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -511,7 +526,7 @@ const dataURLToBlob = async d => (await fetch(d)).blob();
 const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
   cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'created_at'],
-  binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'created_at'],
+  binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
   ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'transportadora', 'rastreio', 'created_at'],
@@ -583,6 +598,16 @@ let store;
 const useCloud = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
 try { const v = JSON.parse(sessionStorage.getItem('mc-view') || 'null'); if (v) Object.assign(state, v); } catch { }
 
+// Aviso de versão nova do site
+async function checaVersao() {
+  try {
+    const h = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+    const m = h.match(/const BUILD = '([^']+)'/);
+    if (m && m[1] !== BUILD && !document.getElementById('novaver')) document.body.insertAdjacentHTML('beforeend', `<div id="novaver"><span>Tem uma versão nova do site.</span><button class="btn pri sm" onclick="location.reload()">Atualizar</button></div>`);
+  } catch { }
+}
+setTimeout(checaVersao, 8000); setInterval(checaVersao, 10 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checaVersao(); });
 async function boot() {
   try {
     if (useCloud) {
@@ -690,7 +715,7 @@ function dueText(prazo) {
 const NAV = [
   ['inicio', 'home', 'Início', 'Resumo e lembretes'],
   ['colecao', 'album', 'Minha coleção', 'Photocards e binders'],
-  ['buscar', 'search', 'Buscar photocards', 'POBs, sets e álbuns'],
+  ['buscar', 'search', 'Buscar itens', 'POBs, sets e álbuns'],
   ['wishlist', 'heart', 'Wishlist', 'Lista de desejos'],
   ['cegs', 'bag', 'Minhas CEGs', 'Compras e pagamentos'],
   ['caminho', 'truck', 'A caminho', 'Itens em trânsito'],
@@ -939,6 +964,10 @@ async function deleteCard(id) {
 }
 
 // ===== Binders =====
+const BCORES = ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ec4899', '#f472b6', '#fbcfe8', '#ef4444', '#b91c1c', '#7f1d1d', '#f97316', '#fdba74', '#eab308', '#fde68a', '#84cc16', '#22c55e', '#166534', '#14b8a6', '#06b6d4', '#7dd3fc', '#3b82f6', '#1e3a8a', '#6366f1', '#92400e', '#d6b48a', '#94a3b8', '#475569', '#111827', '#ffffff'];
+const BESTILOS = [['lisa', 'Lisa'], ['bolinhas', 'Bolinhas'], ['listras', 'Listras'], ['xadrez', 'Xadrez'], ['estrelas', 'Estrelinhas'], ['coracoes', 'Coraçõezinhos']];
+const bCor = b => b?.cor || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
+const claro = hex => { const h = (hex || '').replace('#', ''); if (h.length < 6) return false; const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 170; };
 const LAYOUT = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3] };
 const curBinder = () => state.binders.find(b => b.id === state.binderId) || state.binders[0];
 const perView = () => matchMedia('(max-width:760px)').matches ? 1 : 2;
@@ -947,12 +976,13 @@ function viewBinder() {
   const b = curBinder();
   if (!b) return `<div class="empty card"><h2>Nenhum binder ainda</h2><p>Crie um binder e escolha quantos bolsos tem cada página.</p><button class="btn pri" data-act="novo-binder">${ic('plus', 18)} Novo binder</button></div>`;
   state.binderId = b.id;
-  return `<div class="btabs">${state.binders.map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-binder="${x.id}">${esc(x.nome)}</button>`).join('')}
-      <button class="btn sm soft" data-act="novo-binder">${ic('plus', 16)} Novo binder</button><button class="btn sm ghost" data-act="editar-binder">${ic('gear', 16)} Ajustar este binder</button></div>
+  return `<div class="btabs">${state.binders.map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-binder="${x.id}"><i class="bdot" style="background:${bCor(x)}"></i>${esc(x.nome)}</button>`).join('')}
+      <button class="btn sm soft" data-act="novo-binder">${ic('plus', 16)} Novo binder</button></div>
+    <div class="bhead"><h2>${esc(b.nome)}</h2><button class="btn sm soft" data-act="editar-binder">${ic('pen', 15)} Editar nome e cor</button><span class="sp" style="flex:1"></span><button class="btn sm pri" data-act="baixar-binder">${ic('down', 15)} Baixar / compartilhar</button></div>
     <div class="bwrap">
       <div>
         <div class="bnav"><button class="iconbtn" data-act="prev" aria-label="Página anterior">${ic('left')}</button><span id="pinfo"></span><button class="iconbtn" data-act="next" aria-label="Próxima página">${ic('right')}</button></div>
-        <div class="spread" id="spread"></div>
+        <div class="spread est-${b.estilo || 'lisa'}" id="spread" style="--bc:${bCor(b)}"></div>
         <div class="bfoot"><button class="btn sm" data-act="add-page">${ic('plus', 16)} Página</button><button class="btn sm" data-act="del-page">Tirar última página</button><button class="btn sm soft" data-act="autofill">Preencher com a lista ao lado</button></div>
       </div>
       <aside class="panel card">
@@ -1011,12 +1041,18 @@ function openBinder(edit) {
   showModal(`<h2>${edit ? 'Ajustar binder' : 'Novo binder'}</h2>
     <div class="fields">
       <label class="full">Nome<input id="b-nome" value="${esc(b.nome)}"></label>
+      <div class="full"><p class="note" style="margin:0 0 8px">Cor da capa</p><div class="bcores" id="bcores">${BCORES.map(c => `<button type="button" data-c="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="bcor-livre" title="Escolher outra cor">${ic('plus', 15)}<input type="color" id="b-cor" value="${b.cor || '#8b5cf6'}"></label></div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Estampa</p><div class="bests" id="bests">${BESTILOS.map(([k, l]) => `<button type="button" data-e="${k}" class="${k === (b.estilo || 'lisa') ? 'on' : ''}"><i class="spread est-${k}" style="--bc:${bCor(b)}"></i>${l}</button>`).join('')}</div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Bolsos por página</p><div class="sizes" id="sizes">${[2, 4, 6, 9].map(n => `<button type="button" data-n="${n}" class="${n === bolsos ? 'on' : ''}">${mini(n)}${n} bolsos</button>`).join('')}</div></div>
       ${edit ? '' : '<label>Páginas para começar<input id="b-pag" type="number" min="1" max="200" value="10"></label>'}
     </div>
     ${edit ? '<p class="note">Se mudar a quantidade de bolsos, os PCs continuam na mesma ordem e só são redistribuídos pelas páginas.</p>' : ''}
     <div class="actions">${edit ? `<button class="btn bad" id="b-del">${ic('trash', 16)} Excluir binder</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="b-save">${edit ? 'Salvar' : 'Criar'}</button></div>`);
   $('#sizes').onclick = e => { const x = e.target.closest('[data-n]'); if (!x) return; bolsos = +x.dataset.n; $$('#sizes button').forEach(y => y.classList.toggle('on', y === x)); };
+  const setCor = c => { b.cor = c; $$('#bcores [data-c]').forEach(y => y.classList.toggle('on', y.dataset.c === c)); $$('#bests i').forEach(i => i.style.setProperty('--bc', c)); };
+  $('#bcores').onclick = e => { const x = e.target.closest('[data-c]'); if (x) setCor(x.dataset.c); };
+  $('#b-cor').oninput = e => setCor(e.target.value);
+  $('#bests').onclick = e => { const x = e.target.closest('[data-e]'); if (!x) return; b.estilo = x.dataset.e; $$('#bests button').forEach(y => y.classList.toggle('on', y === x)); };
   if (edit) $('#b-del').onclick = async e => { if (!armed(e.currentTarget, 'Clique de novo: os PCs continuam na coleção')) return; closeModal(); await removeRow('binders', b.id); state.binderId = null; render(); toast('Binder excluído'); };
   $('#b-save').onclick = async () => {
     b.nome = $('#b-nome').value.trim() || `Binder ${state.binders.length + (edit ? 0 : 1)}`;
@@ -1031,11 +1067,108 @@ function openBinder(edit) {
   };
 }
 
+// ===== Imagem do binder para baixar / compartilhar =====
+function loadImgCORS(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+function mixHex(a, b, t) { const p = h => { h = (h || '').trim(); if (h.startsWith('rgb')) return h.match(/\d+/g).slice(0, 3).map(Number); h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) || 0); }; const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v * (1 - t) + B[i] * t)).join(',')})`; }
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function heart(ctx, x, y, s) { ctx.beginPath(); ctx.moveTo(x, y + s * .3); ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s); ctx.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3); ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); ctx.fill(); }
+function star(ctx, x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr2 = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.closePath(); ctx.fill(); }
+function estampa(ctx, est, x, y, w, h, cor) {
+  ctx.save(); rr(ctx, x, y, w, h, 28); ctx.clip();
+  ctx.fillStyle = claro(cor) ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.18)'; ctx.strokeStyle = ctx.fillStyle;
+  if (est === 'bolinhas') for (let yy = y + 12; yy < y + h; yy += 26) for (let xx = x + 12 + ((yy - y) / 26 % 2) * 13; xx < x + w; xx += 26) { ctx.beginPath(); ctx.arc(xx, yy, 4, 0, 7); ctx.fill(); }
+  else if (est === 'listras') { ctx.lineWidth = 12; for (let k = -h; k < w + h; k += 32) { ctx.beginPath(); ctx.moveTo(x + k, y); ctx.lineTo(x + k + h, y + h); ctx.stroke(); } }
+  else if (est === 'xadrez') for (let yy = y; yy < y + h; yy += 36) for (let xx = x; xx < x + w; xx += 36) if (((xx - x) / 36 + (yy - y) / 36) % 2 === 0) ctx.fillRect(xx, yy, 36, 36);
+  else if (est === 'estrelas') for (let yy = y + 20; yy < y + h; yy += 48) for (let xx = x + 20 + ((yy - y) / 48 % 2) * 24; xx < x + w; xx += 48) star(ctx, xx, yy, 7);
+  else if (est === 'coracoes') for (let yy = y + 12; yy < y + h; yy += 48) for (let xx = x + 22 + ((yy - y) / 48 % 2) * 24; xx < x + w; xx += 48) heart(ctx, xx, yy, 14);
+  ctx.restore();
+}
+const BIMG_TEMAS = [['fofo', 'Fofo'], ['clean', 'Clean'], ['escuro', 'Escuro']];
+async function binderCanvas(b, pages, fmt, tema) {
+  const [cols, rows] = LAYOUT[b.bolsos] || [3, 3], cor = bCor(b), accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
+  const font = getComputedStyle(document.body).fontFamily, s = state.settings;
+  const vertical = fmt === 'story', pageW = vertical ? 760 : fmt === 'cada' ? 860 : 700;
+  const pad = 22, gap = 14, pw = (pageW - pad * 2 - gap * (cols - 1)) / cols, ph = pw * 85 / 55, pageH = pad * 2 + rows * ph + gap * (rows - 1) + 26;
+  const n = pages.length, coverPad = 26;
+  const coverW = vertical ? pageW + coverPad * 2 : pageW * n + coverPad * 2 + (n - 1) * 20, coverH = vertical ? pageH * n + coverPad * 2 + (n - 1) * 20 : pageH + coverPad * 2;
+  const W = vertical ? 1080 : Math.max(1080, coverW + 160), headH = 190, footH = 110;
+  const H = vertical ? 1920 : headH + coverH + footH + 40;
+  const scale = vertical ? Math.min(1, (1920 - headH - footH - 80) / coverH, (W - 80) / coverW) : 1;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  // fundo
+  const dark = tema === 'escuro';
+  if (tema === 'fofo') { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, mixHex(accent, '#ffffff', .82)); g.addColorStop(1, mixHex(accent, '#ffffff', .64)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  else { x.fillStyle = dark ? '#15111d' : '#ffffff'; x.fillRect(0, 0, W, H); }
+  if (tema !== 'clean') { x.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.7)'; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let k = 0; k < 38; k++) { const px = rnd() * W, py = rnd() * H, sz = 10 + rnd() * 18; if (k % 3) heart(x, px, py, sz); else star(x, px, py, sz * .5); } }
+  else { x.fillStyle = accent; x.fillRect(0, 0, W, 10); }
+  // título
+  const ink = dark ? '#ffffff' : '#241d33';
+  x.textAlign = 'center'; x.fillStyle = dark ? accent : ink; x.font = `800 64px ${font}`;
+  const titulo = b.nome || 'my binder'; x.fillText(titulo, W / 2, 112);
+  const tw = x.measureText(titulo).width; x.fillStyle = accent; heart(x, W / 2 + tw / 2 + 34, 70, 34);
+  x.font = `600 26px ${font}`; x.fillStyle = dark ? '#b9b0cc' : '#7a7090'; x.fillText(n > 1 ? `páginas ${pages[0] + 1}–${pages[n - 1] + 1}` : `página ${pages[0] + 1}`, W / 2, 156);
+  // capa do binder
+  x.save(); const cw = coverW * scale, ch = coverH * scale, cx = (W - cw) / 2, cy = vertical ? headH + (H - headH - footH - ch) / 2 : headH; x.translate(cx, cy); x.scale(scale, scale);
+  x.shadowColor = 'rgba(30,20,50,.25)'; x.shadowBlur = 30; x.shadowOffsetY = 12; x.fillStyle = cor; rr(x, 0, 0, coverW, coverH, 28); x.fill(); x.shadowColor = 'transparent';
+  estampa(x, b.estilo || 'lisa', 0, 0, coverW, coverH, cor);
+  const falhou = [];
+  for (let k = 0; k < n; k++) {
+    const p = pages[k], ox = vertical ? coverPad : coverPad + k * (pageW + 20), oy = vertical ? coverPad + k * (pageH + 20) : coverPad;
+    x.fillStyle = '#fbfbfe'; rr(x, ox, oy, pageW, pageH, 16); x.fill();
+    for (let i = 0; i < b.bolsos; i++) {
+      const g = p * b.bolsos + i, card = cardById(b.slots[g]), col = i % cols, row = Math.floor(i / cols);
+      const px = ox + pad + col * (pw + gap), py = oy + pad + row * (ph + gap);
+      x.fillStyle = '#eef0f6'; rr(x, px, py, pw, ph, 12); x.fill();
+      if (card) {
+        const im = await loadImgCORS(card.img);
+        if (im) { x.save(); rr(x, px, py, pw, ph, 12); x.clip(); const r = Math.max(pw / im.width, ph / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih); x.restore(); }
+        else { if (card.img) falhou.push(card.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 20px ${font}`; x.textAlign = 'center'; x.fillText(card.membro || 'PC', px + pw / 2, py + ph / 2); }
+      }
+      x.strokeStyle = 'rgba(0,0,0,.06)'; x.lineWidth = 2; rr(x, px, py, pw, ph, 12); x.stroke();
+    }
+    x.fillStyle = '#a49cb8'; x.font = `600 18px ${font}`; x.textAlign = 'center'; x.fillText(`página ${p + 1}`, ox + pageW / 2, oy + pageH - 12);
+  }
+  x.restore();
+  // rodapé
+  x.textAlign = 'left'; x.fillStyle = dark ? '#d8d0ea' : '#4a4160'; x.font = `700 28px ${font}`;
+  const quem = s.arroba ? '@' + s.arroba.replace(/^@/, '') : (s.nome || '');
+  x.fillText([quem, new Date().toLocaleDateString('pt-BR')].filter(Boolean).join('  ·  '), 60, H - 50);
+  x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('my collection', W - 96, H - 50); heart(x, W - 72, H - 76, 24);
+  return { canvas: c, falhou };
+}
+function openBaixarBinder() {
+  const b = curBinder(); if (!b) return;
+  const per = perView(), vis = []; for (let p = state.page; p < Math.min(b.paginas, state.page + per); p++) vis.push(p);
+  let fmt = 'lado', tema = 'fofo';
+  showModal(`<h2>Baixar ou compartilhar</h2>
+    <div class="fields"><div class="full"><p class="note" style="margin:0 0 8px">Páginas</p><div class="pgsel" id="pgsel">${Array.from({ length: b.paginas }, (_, p) => `<label><input type="checkbox" value="${p}" ${vis.includes(p) ? 'checked' : ''}> ${p + 1}</label>`).join('')}</div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Formato</p><div class="seg" id="bfmt"><button type="button" data-f="lado" class="on">Duas páginas lado a lado</button><button type="button" data-f="cada">Uma página por imagem</button><button type="button" data-f="story">Vertical (story)</button></div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="btema">${BIMG_TEMAS.map(([k, l], i) => `<button type="button" data-t="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div></div>
+      <div class="full bprev" id="bprev"><p class="muted">Montando a prévia…</p></div></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="bshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="bdown">${ic('down', 16)} Baixar</button></div>`);
+  const sel = () => $$('#pgsel input:checked').map(i => +i.value).sort((a, c) => a - c);
+  const grupos = () => { const ps = sel(); if (!ps.length) return []; if (fmt === 'cada') return ps.map(p => [p]); const out = []; for (let i = 0; i < ps.length; i += 2) out.push(ps.slice(i, i + 2)); return out; };
+  let gen = 0;
+  const prev = async () => { const my = ++gen, gs = grupos(); if (!gs.length) { $('#bprev').innerHTML = '<p class="muted">Marque pelo menos uma página.</p>'; return; }
+    const { canvas, falhou } = await binderCanvas(b, gs[0], fmt, tema); if (my !== gen || !$('#bprev')) return;
+    $('#bprev').innerHTML = ''; canvas.className = 'bprevimg'; $('#bprev').append(canvas);
+    if (gs.length > 1) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Vão sair ${gs.length} imagens. A prévia mostra a primeira.</p>`);
+    if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scan por uma foto da galeria resolve.</p>`); };
+  $('#pgsel').onchange = prev;
+  $('#bfmt').onclick = e => { const x = e.target.closest('[data-f]'); if (!x) return; fmt = x.dataset.f; $$('#bfmt button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
+  $('#btema').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; tema = x.dataset.t; $$('#btema button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
+  const arquivos = async () => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema); const blob = await new Promise(r => canvas.toBlob(r, 'image/png')); out.push(new File([blob], `${(b.nome || 'binder').replace(/[^\w\- ]+/g, '').trim() || 'binder'} - pagina ${g.map(p => p + 1).join('-')}.png`, { type: 'image/png' })); } return out; };
+  $('#bdown').onclick = async () => { const fs = await arquivos(); if (!fs.length) return toast('Marque pelo menos uma página'); for (const f of fs) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); await new Promise(r => setTimeout(r, 300)); } toast(fs.length > 1 ? `${fs.length} imagens baixadas` : 'Imagem baixada'); };
+  $('#bshare') && ($('#bshare').onclick = async () => { const fs = await arquivos(); if (!fs.length) return; try { if (navigator.canShare({ files: fs })) await navigator.share({ files: fs, title: b.nome || 'my binder' }); else toast('Este aparelho não compartilha imagens; use Baixar.'); } catch { } });
+  prev();
+}
+
 // ===== Buscar =====
 function viewBuscar() {
   const m = state.bmode;
   const tabs = `<div class="tabs card"><button class="tab ${m === 'foto' ? 'on' : ''}" data-bmode="foto">${ic('image', 18)} Por foto</button><button class="tab ${m === 'texto' ? 'on' : ''}" data-bmode="texto">${ic('search', 18)} Por texto</button><button class="tab ${m === 'tpl' ? 'on' : ''}" data-bmode="tpl">${ic('book', 18)} Templates</button></div>`;
-  const head = top('Buscar photocards', m === 'foto' ? 'Mande a foto e o site encontra o PC nos templates.' : m === 'tpl' ? 'Veja os templates e quais PCs você já tem.' : 'Procure na coleção e nos itens das CEGs por membro, POB, set ou álbum.') + tabs;
+  const head = top('Buscar itens', m === 'foto' ? 'Mande a foto e o site encontra o PC nos templates.' : m === 'tpl' ? 'Veja os templates e quais PCs você já tem.' : 'Procure na coleção e nos itens das CEGs por membro, POB, set ou álbum.') + tabs;
   if (m === 'foto') return head + viewFoto();
   if (m === 'tpl') return head + viewTpl();
   return head + `<div class="tabs card"><label class="search big">${ic('search', 20)}<input id="bq" type="search" value="${esc(state.bq)}"></label></div>
@@ -1643,7 +1776,8 @@ const FS = { T: [], tById: {}, sess: null, mu: null, P: null, loading: null, rea
 const b64u = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const tkey = (t, j) => t + '_' + j;
 const tplName = id => FS.tById[id]?.name || id;
-const tplOcultos = () => new Set(state.settings.tplOcultos || []);
+const tplOcultos = () => new Set([...(state.settings.tplOcultos || []), ...(state.settings.tplRemovidos || [])]);
+const tplNoHistorico = () => { const r = new Set(state.settings.tplRemovidos || []); return (state.settings.tplOcultos || []).filter(id => !r.has(id)); };
 const tplsVis = () => { const h = tplOcultos(); return (FS.T || []).filter(t => !h.has(t.id)); };
 function applyTplPrefs() { const n = state.settings.tplNomes || {}; for (const t of FS.T || []) { t.nome0 ??= t.name; t.name = n[t.id] || t.nome0; } }
 function renameTpl(id) {
@@ -1724,7 +1858,7 @@ async function tpSortable() {
     onEnd: () => { const ord = { ...(state.settings.tplOrd || {}) }; [...g.children].forEach((e, i) => { if (e.dataset.key) ord[e.dataset.key] = i; }); state.settings.tplOrd = ord; saveSettingsSoon(); },
   });
 }
-function showTpl(id) { if (id === '*') { state.settings.tplOcultos = []; saveSettingsSoon(); fsTplFill(); return toast('Templates de volta'); } const h = tplOcultos(); h.delete(id); state.settings.tplOcultos = [...h]; saveSettingsSoon(); fsTplFill(); toast('Template de volta'); }
+function showTpl(id) { if (id === '*') { state.settings.tplOcultos = (state.settings.tplOcultos || []).filter(x => (state.settings.tplRemovidos || []).includes(x)); saveSettingsSoon(); fsTplFill(); return toast('Templates de volta'); } const h = tplOcultos(); h.delete(id); state.settings.tplOcultos = [...h]; saveSettingsSoon(); fsTplFill(); toast('Template de volta'); }
 const pcName = (t, j) => FS.tById[t]?.labels?.[j] || ('nº ' + (j + 1));
 const tLabel = (t, j) => tplName(t) + ' · ' + pcName(t, j);
 const eraOf = (t, j) => { const tp = FS.tById[t]; return (tp?.eraList && tp.eraIdx && tp.eraList[tp.eraIdx[j]]) || ''; };
@@ -2134,6 +2268,7 @@ async function fsClick(e) {
   if ((x = A('[data-hit]'))) { const [tid, j] = x.dataset.hit.split(':'); fsHot(tid, +j); return true; }
   if ((x = A('[data-tplback]'))) { FS.curT = null; fsTplFill(); return true; }
   if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
+  if ((x = A('[data-tplhist]'))) { if (!armed(x, 'Clique de novo: some da lista de vez')) return true; state.settings.tplRemovidos = [...new Set([...(state.settings.tplRemovidos || []), ...tplNoHistorico()])]; saveSettingsSoon(); fsTplFill(); toast('Histórico apagado'); return true; }
   if ((x = A('[data-tpick]'))) { const id = x.dataset.tpick; FS.tsel.has(id) ? FS.tsel.delete(id) : FS.tsel.add(id); fsTplFill(); return true; }
   if ((x = A('[data-tsel]'))) {
     const k = x.dataset.tsel;
@@ -2163,7 +2298,7 @@ function fsTplFill() {
   const cnt = t => { let n = 0; for (let j = 0; j < t.cards.length; j++) if (colCard(tkey(t.id, j))) n++; return n; };
   const t = FS.curT && FS.tById[FS.curT];
   if (!t) {
-    const vis = tplsVis(), hid = FS.T.filter(x => tplOcultos().has(x.id));
+    const vis = tplsVis(), hist = new Set(tplNoHistorico()), hid = FS.T.filter(x => hist.has(x.id));
     const tot = vis.reduce((a, x) => a + x.cards.length, 0), have = vis.reduce((a, x) => a + cnt(x), 0);
     if (FS.tdir && !tpPasta(FS.tdir)) FS.tdir = null;
     const dir = FS.tdir || null, items = tpItens(dir);
@@ -2183,7 +2318,7 @@ function fsTplFill() {
     el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste os cartões para mudar a ordem.</p>
       <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span>${FS.tselOn ? `<button class="btn soft sm" data-tsel="all">Selecionar todos</button><button class="btn sm" data-tsel="off">Cancelar</button>` : `<button class="btn soft sm" data-tsel="on">${ic('check', 15)} Selecionar</button><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button>`}</div>
       ${items.length ? `<div class="tgrid ${FS.tselOn ? 'selmode' : ''}" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
-      ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
+      ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2><button class="btn ghost sm" data-tplhist="1">${ic('trash', 15)} Apagar histórico</button></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
         <div class="row">${hid.map(x => `<button class="btn soft sm" data-tplshow="${esc(x.id)}">${ic('plus', 15)} ${esc(x.name)}</button>`).join('')}${hid.length > 1 ? `<button class="btn sm" data-tplshow="*">Restaurar todos</button>` : ''}</div>` : ''}`;
     if (FS.tselOn) { const n = FS.tsel.size; el.insertAdjacentHTML('beforeend', `<div class="tselbar card ${n ? 'live' : ''}"><b>${n} selecionado${n === 1 ? '' : 's'}</b><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tsel="mover" ${n ? '' : 'disabled'}>${ic('folder', 15)} Mover para pasta</button><button class="btn bad sm" data-tsel="apagar" ${n ? '' : 'disabled'}>${ic('trash', 15)} Apagar</button></div>`); }
     else tpSortable();
@@ -2262,6 +2397,7 @@ document.addEventListener('click', async e => {
     case 'del-lista': return delLista(A('[data-act]'));
     case 'novo-binder': return openBinder(false);
     case 'editar-binder': return openBinder(true);
+    case 'baixar-binder': return openBaixarBinder();
     case 'nova-ceg': return openCeg(false);
     case 'nova-com': return openCom(false);
     case 'editar-com': return openCom(true);
