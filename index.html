@@ -435,6 +435,7 @@ input[type=color]{padding:3px;height:42px}
 .vermais{margin-top:8px}
 .ftam{display:flex;align-items:center;gap:12px;font-size:13px}.ftam input{flex:1;max-width:320px}.ftam b{min-width:48px}
 .corestxt{display:flex;flex-direction:column;gap:10px}.cortxt{display:flex;flex-direction:column;gap:6px}.cortxt>span{font-size:13px;font-weight:600}
+.ntstage{max-height:55vh;overflow:auto}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -463,7 +464,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207222243';
+const BUILD = '20261207223614';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -570,7 +571,8 @@ const dataURLToBlob = async d => (await fetch(d)).blob();
 const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
   pastas: ['id', 'nome', 'pai', 'cor', 'created_at'],
-  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'created_at'],
+  tpl_usuario: ['id', 'nome', 'img', 'img_path', 'meta', 'emb', 'col', 'publico', 'ordem', 'created_at'],
+  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
@@ -581,7 +583,7 @@ const TABLES = Object.keys(KEYS);
 // ===== Armazenamento local (IndexedDB) =====
 function openIDB() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('colecao-pc', 5);
+    const r = indexedDB.open('colecao-pc', 6);
     r.onupgradeneeded = () => { for (const s of [...TABLES, 'kv']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
@@ -634,7 +636,7 @@ const Cloud = {
 
 // ===== Estado =====
 const state = {
-  listas: [], pastas: [], cdir: null, cards: [], binders: [], comunidades: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
+  listas: [], pastas: [], tpl_usuario: [], cdir: null, cards: [], binders: [], comunidades: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
   view: 'inicio', sub: 'pcs', q: '', membro: '', estado: '', ordem: 'recentes',
   binderId: null, page: 0, pq: '', pm: '', hide: false, pick: null,
   cegId: null, ctab: 'todos', cq: '', csort: 'recentes', sel: new Set(), bq: '', bmode: 'foto',
@@ -747,8 +749,8 @@ function applySettings() {
     bgEl.innerHTML = modo === 'dupla' ? `<div class="bgi" style='${st}'></div><div class="bgi" style='${st}'></div>` : `<div class="bgi" style='${st}'></div>`;
   }
   const nome = s.titulo || 'my collection';
-  const lg = LOGOS.find(l => l[0] === (s.logoIcone || 'heart')) || LOGOS[0];
-  $('#logo').innerHTML = `${esc(nome)} ${lg[0] === 'nenhum' ? '' : ic(lg[0], 22)}`;
+  const antes = s.logoAntes || [], depois = s.logoDepois || (s.logoIcone ? (s.logoIcone === 'nenhum' ? [] : [s.logoIcone]) : ['heart']);
+  $('#logo').innerHTML = `${antes.map(k => ic(k, 22)).join('')}${antes.length ? ' ' : ''}${esc(nome)}${depois.length ? ' ' : ''}${depois.map(k => ic(k, 22)).join('')}`;
   const z = s.fonteZoom || ({ P: .9, M: 1, G: 1.1, GG: 1.1 }[s.fonteTam || 'M'] || 1); $('#main').style.zoom = z; $('#side').style.zoom = z; $('#modal').style.zoom = z;
   $('#mlogo').textContent = nome;
   $('#logosub').textContent = s.subtitulo || 'seu cantinho de collector';
@@ -1383,7 +1385,7 @@ function viewBuscar() {
 async function ensureTplMeta() {
   if (FS.metaOk) return; if (FS.metaP) return FS.metaP;
   FS.metaP = (async () => {
-    if (!FS.T.length) { const list = await fetch('templates/index.json').then(r => r.json()); FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); applyTplPrefs(); }
+    if (!FS.T.length) { const list = await fetch('templates/index.json').then(r => r.json()); FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); juntaTplUsuario(); applyTplPrefs(); }
     const meta = await fetch('templates/meta.json').then(r => r.json());
     for (const t of FS.T) if (!t.labels) Object.assign(t, meta[t.id] || {});
     FS.metaOk = true; fillBusca();
@@ -1959,8 +1961,8 @@ function viewConfig() {
     <section class="box card"><h3>Nome do site</h3>
       <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
       <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
-      <p class="note" style="margin:6px 0 0">Desenho ao lado do nome</p>
-      <div class="logos">${LOGOS.map(([k, l]) => `<button type="button" data-logo="${k}" class="${(s.logoIcone || 'heart') === k ? 'on' : ''}" title="${l}">${k === 'nenhum' ? '<span>—</span>' : ic(k, 22)}<small>${l}</small></button>`).join('')}</div>
+      ${[['logoAntes', 'Desenhos antes do nome (até 2)'], ['logoDepois', 'Desenhos depois do nome (até 2)']].map(([lado, tit]) => { const sel = lado === 'logoAntes' ? (s.logoAntes || []) : (s.logoDepois || (s.logoIcone ? (s.logoIcone === 'nenhum' ? [] : [s.logoIcone]) : ['heart']));
+        return `<p class="note" style="margin:10px 0 4px">${tit}</p><div class="logos">${LOGOS.filter(l => l[0] !== 'nenhum').map(([k, l]) => `<button type="button" data-logo="${k}" data-lado="${lado}" class="${sel.includes(k) ? 'on' : ''}" title="${l}">${ic(k, 22)}<small>${l}</small></button>`).join('')}${sel.length ? `<button type="button" class="btn ghost sm" data-logo="" data-lado="${lado}">Tirar</button>` : ''}</div>`; }).join('')}
     </section>
     <section class="box card"><h3>Imagem de fundo</h3>
       <div class="row"><button class="btn" data-act="fundo">${ic('image', 16)} ${s.bg ? 'Trocar imagem' : 'Escolher imagem'}</button>${s.bg ? '<button class="btn ghost" data-act="sem-fundo">Tirar</button>' : ''}</div>
@@ -1978,7 +1980,7 @@ function viewConfig() {
       <p class="note" style="margin:12px 0 6px">Cores das letras</p>
       <div class="corestxt">${[['corTitulo', 'Títulos'], ['corTexto', 'Texto'], ['corSuave', 'Textos menores']].map(([k, l]) => `<div class="cortxt"><span>${l}</span><div class="bcores">${['#231d33', '#000000', '#3f3f46', '#1e3a8a', '#4c1d95', '#7c2d92', '#9d174d', '#7f1d1d', '#14532d', '#78350f', '#8b5cf6', '#ec4899', '#ffffff'].map(c => `<button type="button" data-cortxt="${k}" data-c="${c}" class="${s[k] === c ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="bcor-livre" title="Outra cor">${ic('plus', 15)}<input type="color" data-cortxtl="${k}" value="${s[k] || '#231d33'}"></label>${s[k] ? `<button type="button" class="btn ghost sm" data-cortxt="${k}" data-c="">Padrão</button>` : ''}</div></div>`).join('')}</div>
     </section>
-    <section class="box card"><h3>Tema</h3>
+    <section class="box card"><h3>Temas prontos</h3>
       <div class="presets">${THEMES.filter((x, i) => state.cfgTemas || i < 8 || x.id === t.id).map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
       <button type="button" class="btn ghost sm vermais" data-act="cfg-temas">${state.cfgTemas ? 'Mostrar menos ▴' : `Ver todos os ${THEMES.length} temas ▾`}</button>
       <div class="row"><label>Cor de destaque<input type="color" id="s-accent" value="${esc(s.accent || t.accent)}"></label>${s.accent ? '<button class="btn ghost sm" data-act="sem-accent">Usar a do tema</button>' : ''}</div>
@@ -2223,10 +2225,10 @@ async function baixarTemplates(ids) {
   const nomeArq = t => (t.name || t.id).replace(/[^\p{L}\p{N}\-. ()]+/gu, '').trim() || t.id;
   const salva = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   try {
-    if (ids.length === 1) { const t = FS.tById[ids[0]]; salva(await fetch(`templates/${t.id}.jpg`).then(r => r.blob()), nomeArq(t) + '.jpg'); return toast('Template baixado'); }
+    if (ids.length === 1) { const t = FS.tById[ids[0]]; salva(await fetch(tSrc(t)).then(r => r.blob()), nomeArq(t) + '.jpg'); return toast('Template baixado'); }
     toast(`Juntando ${ids.length} templates…`);
     const JSZip = await zipLib(), zip = new JSZip(), pasta = zip.folder('templates');
-    for (const id of ids) { const t = FS.tById[id]; pasta.file(nomeArq(t) + '.jpg', await fetch(`templates/${t.id}.jpg`).then(r => r.blob())); }
+    for (const id of ids) { const t = FS.tById[id]; pasta.file(nomeArq(t) + '.jpg', await fetch(tSrc(t)).then(r => r.blob())); }
     salva(await zip.generateAsync({ type: 'blob' }), 'templates.zip'); toast(`${ids.length} templates baixados (.zip)`);
   } catch (e) { toast('Não consegui baixar: ' + (e.message || e), 5000); }
 }
@@ -2271,7 +2273,7 @@ function loadCatalog() {
       const p = JSON.parse(new TextDecoder().decode(await fetchP('lib/pca.json', 'Preparando…', .35, .42)));
       FS.mu = new Float32Array(b64u(p.mu).buffer); FS.P = new Float32Array(b64u(p.P).buffer);
       const list = await fetch('templates/index.json').then(r => r.json());
-      if (!FS.T.length) { FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); } applyTplPrefs();
+      if (!FS.T.length) { FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); } juntaTplUsuario(); applyTplPrefs();
       let i = 0;
       for (const t of FS.T) { fsSt(`Carregando templates… ${++i} de ${FS.T.length}`, .42 + .58 * i / FS.T.length); try { await loadTemplate(t); } catch { try { await loadTemplate(t); } catch { } } }
       FS.ready = true;
@@ -2281,6 +2283,98 @@ function loadCatalog() {
     } catch (e) { console.error(e); FS.loading = null; fsSt('A busca por foto não carregou. Verifique a conexão e abra esta aba de novo.', 0); }
   })();
   return FS.loading;
+}
+// Templates enviados pelas pessoas (e os públicos da administradora)
+function tplDeLinha(r) {
+  const m = r.meta || {}, n = (m.cards || []).length, t = { id: 'u_' + r.id, rowId: r.id, name: r.nome, order: 1000 + (r.ordem || 0), user: true, publico: !!r.publico, src: r.img, thumb: r.img, w: m.w, h: m.h, cards: m.cards || [], labels: m.labels || [], eraList: m.eraList || [], eraIdx: m.eraIdx || [] };
+  try { t.vec = new Int8Array(b64u(r.emb).buffer); const u = b64u(r.col); t.top = new Float32Array(n * 108); t.bot = new Float32Array(n * 108); t.bg = new Float32Array(n * 108); for (let j = 0; j < n; j++) for (let i = 0; i < 108; i++) { t.top[j * 108 + i] = u[j * 324 + i] / 255; t.bot[j * 108 + i] = u[j * 324 + 108 + i] / 255; t.bg[j * 108 + i] = u[j * 324 + 216 + i] / 255; } } catch { }
+  return t;
+}
+function juntaTplUsuario() {
+  const ids = new Set(state.tpl_usuario.map(r => 'u_' + r.id));
+  FS.T = FS.T.filter(t => !t.user || ids.has(t.id));
+  for (const r of state.tpl_usuario) { const id = 'u_' + r.id; if (FS.tById[id] && FS.T.includes(FS.tById[id])) continue; const t = tplDeLinha(r); t.nome0 = t.name; FS.tById[id] = t; FS.T.push(t); }
+}
+const tThumb = t => t.thumb || `templates/${t.id}_thumb.jpg`;
+const tSrc = t => t.src || `templates/${t.id}.jpg`;
+const b64e = u8 => { let s2 = ''; for (let i = 0; i < u8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s2); };
+// acha os cards na imagem do template: áreas de foto sobre fundo claro
+function detectaCards(bmp) {
+  const W = 360, s0 = W / bmp.width, H = Math.round(bmp.height * s0), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data; let m = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b); m[i] = (mn < 200 || mx - mn > 40) ? 1 : 0; }
+  const morf = (a, er) => { const o = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { let v = er ? 1 : 0; for (let dy = -1; dy <= 1 && (er ? v : !v); dy++) for (let dx = -1; dx <= 1; dx++) { const yy = Math.min(H - 1, Math.max(0, y + dy)), x2 = Math.min(W - 1, Math.max(0, xx + dx)), q = a[yy * W + x2]; if (er && !q) { v = 0; break; } if (!er && q) { v = 1; break; } } o[y * W + xx] = v; } return o; };
+  m = morf(morf(m, 1), 1); m = morf(morf(m, 0), 0);
+  const lab = new Int32Array(W * H), out = []; let n = 0;
+  for (let i = 0; i < W * H; i++) { if (!m[i] || lab[i]) continue; n++; let x0 = W, y0 = H, x1 = 0, y1 = 0, a = 0; const st = [i]; lab[i] = n;
+    while (st.length) { const k = st.pop(), yy = (k / W) | 0, xx = k % W; a++; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+      for (const nb of [k - 1, k + 1, k - W, k + W]) { if (nb < 0 || nb >= W * H || lab[nb] || !m[nb]) continue; if ((nb === k - 1 && xx === 0) || (nb === k + 1 && xx === W - 1)) continue; lab[nb] = n; st.push(nb); } }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, ar = h / w, fill = a / (w * h);
+    if (w >= 8 && h >= 8 && ar > 1.05 && ar < 2.1 && fill > .55 && w * h > W * W * .002) out.push([Math.round(x0 / s0), Math.round(y0 / s0), Math.round(w / s0), Math.round(h / s0)]);
+  }
+  return out.sort((a, b) => Math.abs(a[1] - b[1]) > a[3] * .4 ? a[1] - b[1] : a[0] - b[0]);
+}
+async function preparaTemplate(bmp, cards, prog) {
+  const n = cards.length, vec = new Int8Array(n * NV * FD), col = new Uint8Array(n * 324);
+  for (let j = 0; j < n; j++) {
+    const [x, y, w, h] = cards[j];
+    for (let k = 0; k < NV; k++) {
+      const [a, b, c2, d2] = FV[k], sw = (c2 - a) * w, sh = (d2 - b) * h, ar = sw / sh, base = 31; let dw, dh;
+      if (ar >= 2 / 3) { dw = base; dh = Math.max(8, Math.round(base / ar)); } else { dh = Math.round(base * 1.5); dw = Math.max(6, Math.round(base * 1.5 * ar)); }
+      const v = await embed(bmp, x + a * w, y + b * h, sw, sh, dw, dh);
+      for (let i = 0; i < FD; i++) vec[(j * NV + k) * FD + i] = Math.max(-127, Math.min(127, Math.round(v[i] * 127)));
+    }
+    const cs = colorSig(bmp, x, y, w, h); for (let i = 0; i < 108; i++) { col[j * 324 + i] = Math.round(cs.top[i] * 255); col[j * 324 + 108 + i] = Math.round(cs.bot[i] * 255); col[j * 324 + 216 + i] = Math.round(cs.bg[i] * 255); }
+    prog?.(j + 1, n);
+  }
+  return { emb: b64e(new Uint8Array(vec.buffer)), col: b64e(col) };
+}
+function openNovoTemplate() {
+  let bmp = null, blob = null, boxes = [], sel = -1;
+  showModal(`<h2>Adicionar template</h2>
+    <div class="fields"><label class="full">Nome do template<input id="nt-nome"></label>
+      <div class="full row"><button type="button" class="btn soft" id="nt-esc">${ic('image', 16)} Escolher imagem</button><input type="file" id="nt-file" accept="image/*" hidden>
+        ${Cloud.admin ? '<label class="pg"><input type="checkbox" id="nt-pub"> Mostrar para todo mundo</label>' : ''}</div>
+      <div class="full" id="nt-area"><p class="muted sm">Envie a imagem do template (aquela com vários PCs). O site encontra os cards sozinho e você confere.</p></div></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="nt-ok" disabled>Salvar template</button></div>`);
+  const draw = () => {
+    const a = $('#nt-area'); if (!bmp) return;
+    a.innerHTML = `<p class="note" style="margin:0 0 6px">${boxes.length} cards encontrados. Toque numa caixa para selecionar; arraste num espaço vazio para criar uma caixa.</p>
+      <div class="row" style="margin-bottom:6px"><button type="button" class="btn sm" id="nt-del" ${sel < 0 ? 'disabled' : ''}>Apagar caixa</button><button type="button" class="btn sm" id="nt-redo">Encontrar de novo</button><button type="button" class="btn sm ghost" id="nt-clr">Limpar tudo</button></div>
+      <div class="stage ntstage"><img src="${URL.createObjectURL(blob)}" alt=""><svg id="nt-ov" viewBox="0 0 ${bmp.width} ${bmp.height}">${boxes.map((b, i) => `<rect data-i="${i}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" class="${i === sel ? 'sel' : ''}"/>`).join('')}</svg></div>`;
+    $('#nt-ok').disabled = !boxes.length;
+    $('#nt-del').onclick = () => { if (sel >= 0) { boxes.splice(sel, 1); sel = -1; draw(); } };
+    $('#nt-redo').onclick = () => { boxes = detectaCards(bmp); sel = -1; draw(); };
+    $('#nt-clr').onclick = () => { boxes = []; sel = -1; draw(); };
+    const ov = $('#nt-ov'), pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * bmp.width, (e.clientY - r.top) / r.height * bmp.height]; };
+    let ini = null;
+    ov.onpointerdown = e => { const r = e.target.closest('rect'); if (r) { sel = +r.dataset.i; draw(); return; } ini = pt(e); ov.setPointerCapture(e.pointerId); };
+    ov.onpointerup = e => { if (!ini) return; const p = pt(e), x0 = Math.min(ini[0], p[0]), y0 = Math.min(ini[1], p[1]), w = Math.abs(p[0] - ini[0]), h = Math.abs(p[1] - ini[1]); ini = null; if (w > 10 && h > 10) { boxes.push([Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)]); sel = boxes.length - 1; } draw(); };
+  };
+  $('#nt-esc').onclick = () => $('#nt-file').click();
+  $('#nt-file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { blob = await shrink(f, 2600, .9); bmp = await createImageBitmap(blob); } catch { return toast('Não consegui abrir essa imagem'); }
+    if (!$('#nt-nome').value) $('#nt-nome').value = f.name.replace(/\.[^.]+$/, '');
+    boxes = detectaCards(bmp); sel = -1; draw();
+  };
+  $('#nt-ok').onclick = async () => {
+    const nome = $('#nt-nome').value.trim(); if (!nome) return $('#nt-nome').focus();
+    const btn = $('#nt-ok'); btn.disabled = true;
+    try {
+      btn.textContent = 'Preparando a busca…'; await loadCatalog(); if (!FS.sess) throw new Error('a busca por foto não carregou');
+      const { emb, col } = await preparaTemplate(bmp, boxes, (i, n) => { btn.textContent = `Preparando ${i} de ${n}…`; });
+      btn.textContent = 'Salvando…';
+      const r = { id: uid(), nome, meta: { w: bmp.width, h: bmp.height, cards: boxes, labels: [] }, emb, col, publico: !!$('#nt-pub')?.checked, ordem: state.tpl_usuario.length, created_at: new Date().toISOString() };
+      await setImg(r, blob); await save('tpl_usuario', r);
+      juntaTplUsuario(); applyTplPrefs(); closeModal(); FS.curT = 'u_' + r.id; fsTplFill(); scrollTo(0, 0); toast('Template adicionado!');
+    } catch (e2) { console.error(e2); toast('Não consegui salvar o template: ' + (e2.message || e2), 6000); btn.disabled = false; btn.textContent = 'Salvar template'; }
+  };
+}
+async function excluiTplUsuario(id, btn) {
+  const t = FS.tById[id]; if (!t?.user) return; const r = state.tpl_usuario.find(x => x.id === t.rowId); if (!r) return toast('Esse template não é seu');
+  if (!armed(btn, 'Clique de novo para excluir de vez')) return;
+  await removeRow('tpl_usuario', r.id); store.dropFile(r.img_path); FS.curT = null; juntaTplUsuario(); fsTplFill(); toast('Template excluído');
 }
 async function loadTemplate(t) {
   if (t.vec) return;
@@ -2293,7 +2387,7 @@ async function loadTemplate(t) {
 const imgWait = {};
 function ensureImg(t) {
   if (t.bmp) return Promise.resolve(t);
-  if (!imgWait[t.id]) imgWait[t.id] = fetch(`templates/${t.id}.jpg`).then(r => r.blob()).then(async ib => { t.bmp = await createImageBitmap(ib); t.url = URL.createObjectURL(ib); return t; }).catch(e => { delete imgWait[t.id]; throw e; });
+  if (!imgWait[t.id]) imgWait[t.id] = fetch(tSrc(t)).then(r => r.blob()).then(async ib => { t.bmp = await createImageBitmap(ib); t.url = URL.createObjectURL(ib); return t; }).catch(e => { delete imgWait[t.id]; throw e; });
   return imgWait[t.id];
 }
 let imgRedraw = 0;
@@ -2513,7 +2607,7 @@ async function fsIdentify() {
   for (let i = 0; i < FS.boxes.length; i++) {
     if (my !== FS.run) return; if (FS.results[i]) continue; const b = FS.boxes[i];
     fsSt('Identificando card ' + (i + 1) + ' de ' + FS.boxes.length + '…', (i + 1) / FS.boxes.length);
-    const qs = []; for (const base of [31, 40]) { const full = base * 1.5, ar = b.w / b.h; let dw, dh; if (ar >= 2 / 3) { dw = base; dh = Math.max(8, Math.round(base / ar)); } else { dh = full; dw = Math.max(6, Math.round(full * ar)); } qs.push(await embed(FS.photo.bmp, b.x, b.y, b.w, b.h, dw, dh)); }
+    const qs = []; for (const base of [31, 40]) { const full = base * 1.5, ar = b.w / b.h; let dw, dh; if (ar >= 2 / 3) { dw = base; dh = Math.max(8, Math.round(base / ar)); } else { dh = Math.round(full); dw = Math.max(6, Math.round(full * ar)); } qs.push(await embed(FS.photo.bmp, b.x, b.y, b.w, b.h, dw, dh)); }
     const cropBlob = await toJpeg(FS.photo.bmp, b.x, b.y, b.w, b.h, 700);
     const ar = b.w / b.h, col = colorSig(FS.photo.bmp, b.x, b.y, b.w, b.h); col.full = ar > .58 && ar < .78;
     const r = { box: b, cropBlob, crop: URL.createObjectURL(cropBlob), all: await confere(rank(qs, col), FS.photo.bmp, b), rej: new Set(), hair: b.hair || '', era: FS.gEra, membro: FS.lastMembro || '', ai: sample ? { busy: true } : null };
@@ -2715,6 +2809,7 @@ async function fsClick(e) {
   if ((x = A('[data-tplback]'))) { FS.curT = null; fsTplFill(); return true; }
   if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
   if ((x = A('[data-tplhist]'))) { if (!armed(x, 'Clique de novo: some da lista de vez')) return true; state.settings.tplRemovidos = [...new Set([...(state.settings.tplRemovidos || []), ...tplNoHistorico()])]; saveSettingsSoon(); fsTplFill(); toast('Histórico apagado'); return true; }
+  if ((x = A('[data-tplexc]'))) { excluiTplUsuario(x.dataset.tplexc, x); return true; }
   if ((x = A('[data-tbaixar]'))) { baixarTemplates([x.dataset.tbaixar]); return true; }
   if ((x = A('[data-tpick]'))) { const id = x.dataset.tpick; FS.tsel.has(id) ? FS.tsel.delete(id) : FS.tsel.add(id); fsTplFill(); return true; }
   if ((x = A('[data-tsel]'))) {
@@ -2759,12 +2854,12 @@ function fsTplFill() {
           <div class="tcact"><button class="iconbtn" data-tfmove="${f.id}" title="Mover pasta" aria-label="Mover pasta">${ic('right', 15)}</button><button class="iconbtn" data-tfren="${f.id}" title="Renomear pasta" aria-label="Renomear pasta">${ic('pen', 15)}</button><button class="iconbtn" data-tfdel="${f.id}" title="Excluir pasta" aria-label="Excluir pasta">${ic('trash', 15)}</button></div></div>`; }
       const x = it.t, n = cnt(x);
       const sel = FS.tsel?.has(x.id);
-      if (FS.tselOn) return `<div class="tcw" data-key="${it.k}"><button class="tcard card ${sel ? 'picked' : ''}" data-tpick="${esc(x.id)}"><span class="tchk">${sel ? ic('check', 16) : ''}</span><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><span>${x.cards.length} PCs</span></button></div>`;
-      return `<div class="tcw" data-key="${it.k}"><button class="tcard card" data-tpl="${esc(x.id)}"><img src="templates/${x.id}_thumb.jpg" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><div class="bar"><i style="width:${n / x.cards.length * 100}%;--c:var(--ok)"></i></div><span>${n} de ${x.cards.length} na coleção</span></button>
+      if (FS.tselOn) return `<div class="tcw" data-key="${it.k}"><button class="tcard card ${sel ? 'picked' : ''}" data-tpick="${esc(x.id)}"><span class="tchk">${sel ? ic('check', 16) : ''}</span><img src="${esc(tThumb(x))}" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><span>${x.cards.length} PCs</span></button></div>`;
+      return `<div class="tcw" data-key="${it.k}"><button class="tcard card" data-tpl="${esc(x.id)}"><img src="${esc(tThumb(x))}" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><div class="bar"><i style="width:${n / x.cards.length * 100}%;--c:var(--ok)"></i></div><span>${n} de ${x.cards.length} na coleção</span></button>
         <div class="tcact"><button class="iconbtn" data-tbaixar="${esc(x.id)}" title="Baixar template" aria-label="Baixar template">${ic('down', 15)}</button><button class="iconbtn" data-tmove="${esc(x.id)}" title="Mover para pasta" aria-label="Mover para pasta">${ic('folder', 15)}</button><button class="iconbtn" data-tplren="${esc(x.id)}" aria-label="Renomear" title="Renomear">${ic('pen', 15)}</button><button class="iconbtn" data-tpldel="${esc(x.id)}" aria-label="Apagar" title="Apagar">${ic('trash', 15)}</button></div></div>`;
     };
     el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste os cartões para mudar a ordem.</p>
-      <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span>${FS.tselOn ? `<button class="btn soft sm" data-tsel="all">Selecionar todos</button><button class="btn sm" data-tsel="off">Cancelar</button>` : `<button class="btn soft sm" data-tsel="on">${ic('check', 15)} Selecionar</button><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button>`}</div>
+      <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span>${FS.tselOn ? `<button class="btn soft sm" data-tsel="all">Selecionar todos</button><button class="btn sm" data-tsel="off">Cancelar</button>` : `<button class="btn pri sm" data-act="tpl-novo">${ic('plus', 15)} Adicionar template</button><button class="btn soft sm" data-tsel="on">${ic('check', 15)} Selecionar</button><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button>`}</div>
       ${items.length ? `<div class="tgrid ${FS.tselOn ? 'selmode' : ''}" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
       ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2><button class="btn ghost sm" data-tplhist="1">${ic('trash', 15)} Apagar histórico</button></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
         <div class="row">${hid.map(x => `<button class="btn soft sm" data-tplshow="${esc(x.id)}">${ic('plus', 15)} ${esc(x.name)}</button>`).join('')}${hid.length > 1 ? `<button class="btn sm" data-tplshow="*">Restaurar todos</button>` : ''}</div>` : ''}`;
@@ -2773,7 +2868,7 @@ function fsTplFill() {
     return;
   }
   if (!t.url) needImgs([t.id]);
-  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} ${esc(tpPasta(FS.tdir)?.nome || 'Todos os templates')}</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tbaixar="${esc(t.id)}">${ic('down', 15)} Baixar</button><button class="btn soft sm" data-tplren="${esc(t.id)}">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-tpldel="${esc(t.id)}">${ic('trash', 15)} Apagar</button></div>
+  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} ${esc(tpPasta(FS.tdir)?.nome || 'Todos os templates')}</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tbaixar="${esc(t.id)}">${ic('down', 15)} Baixar</button><button class="btn soft sm" data-tplren="${esc(t.id)}">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-tpldel="${esc(t.id)}">${ic('trash', 15)} Apagar</button>${t.user && state.tpl_usuario.some(r => r.id === t.rowId && (store !== Cloud || !r.user_id || r.user_id === Cloud.user.id)) ? `<button class="btn bad sm" data-tplexc="${esc(t.id)}">${ic('trash', 15)} Excluir de vez</button>` : ''}${t.publico ? '<span class="chip">para todos</span>' : t.user ? '<span class="chip gray">só seu</span>' : ''}</div>
     <div class="legend"><span><i class="lg ok"></i> Na coleção</span><span><i class="lg want"></i> Na wishlist</span></div>
     <div class="vimg">${t.url ? `<img src="${t.url}" alt="${esc(t.name)}">` : '<p class="muted">Carregando a imagem…</p>'}${t.url ? t.cards.map(([x, y, w, h], j) => { const k = tkey(t.id, j), c = colCard(k), q = wishCard(k); return `<button class="hot ${c ? 'on' : q ? 'want' : ''} ${FS.flash === j ? 'flash' : ''}" data-j="${j}" title="${esc(tLabel(t.id, j))}" style="left:${x / t.w * 100}%;top:${y / t.h * 100}%;width:${w / t.w * 100}%;height:${h / t.h * 100}%"></button>`; }).join('') : ''}</div>`;
 }
@@ -2845,6 +2940,7 @@ document.addEventListener('click', async e => {
     case 'novo-pc': return openCard(null);
     case 'novo-quero': return openCard(null, { estado: 'quero' });
     case 'nova-lista': return openLista(false);
+    case 'tpl-novo': return openNovoTemplate();
     case 'tpl-nova-pasta': return tpNomePasta({ id: uid(), nome: '', pai: FS.tdir || null });
     case 'editar-lista': return openLista(true);
     case 'del-lista': return delLista(A('[data-act]'));
@@ -2906,7 +3002,10 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-bgmodo]'))) { state.settings.bgModo = x.dataset.bgmodo; saveSettingsSoon(false); $$('[data-bgmodo]').forEach(y => y.classList.toggle('on', y === x)); return; }
   if ((x = A('[data-cortxt]'))) { const k = x.dataset.cortxt; if (x.dataset.c) state.settings[k] = x.dataset.c; else delete state.settings[k]; saveSettingsSoon(); return render(); }
   if ((x = A('[data-fzoom]'))) { const d = +x.dataset.fzoom, cur = state.settings.fonteZoom || 1; state.settings.fonteZoom = d === 0 ? 1 : Math.min(1.2, Math.max(.85, Math.round((cur + d * .05) * 100) / 100)); saveSettingsSoon(); return render(); }
-  if ((x = A('[data-logo]'))) { state.settings.logoIcone = x.dataset.logo; saveSettingsSoon(); return render(); }
+  if ((x = A('[data-logo]'))) { const st = state.settings, lado = x.dataset.lado, k = x.dataset.logo;
+    if (!st.logoDepois) st.logoDepois = st.logoIcone ? (st.logoIcone === 'nenhum' ? [] : [st.logoIcone]) : ['heart']; delete st.logoIcone;
+    let l = [...(st[lado] || [])]; if (!k) l = []; else if (l.includes(k)) l = l.filter(y => y !== k); else { l.push(k); if (l.length > 2) l.shift(); }
+    st[lado] = l; saveSettingsSoon(); return render(); }
   if ((x = A('[data-fonte]'))) { state.settings.fonte = x.dataset.fonte; saveSettingsSoon(); return render(); }
   if ((x = A('[data-tema]'))) { state.settings.tema = x.dataset.tema; delete state.settings.accent; saveSettingsSoon(); if (state.view === 'config') render(); return; }
   if ((x = A('[data-wl]'))) { state.wl = x.dataset.wl; return render(); }
