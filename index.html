@@ -464,7 +464,7 @@ input[type=color]{padding:3px;height:42px}
 .wlgot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.92);color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .wlslot.got .wlgot{background:var(--accent);color:#fff;bottom:50%;transform:translate(-50%,50%);font-size:12px;padding:6px 14px}
 .wlslot .wln{z-index:1}
-.wlbar{margin-bottom:14px}
+.wlbar{margin-bottom:14px}.fontlist{height:auto;padding:4px;font-size:15px}.fontlist option{padding:6px 8px;border-radius:6px}
 .wlboard>.wlenf{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.wlenf span{position:absolute;display:block;line-height:0}.wlslot.over{outline:3px dashed var(--accent);outline-offset:2px}
 .wlboard{position:relative;overflow:hidden}.wlboard>*:not(.wlbg){position:relative;z-index:1}.wlbg{position:absolute;inset:0;z-index:0}.wlbg .bgi{position:absolute;inset:0}.wlbg.dupla .bgi{inset:0 50% 0 0}.wlbg.dupla .bgi+.bgi{inset:0 0 0 50%}.wlveil{position:absolute;inset:0;background:#fff}
 .wlcell{display:flex;flex-direction:column;gap:4px}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(11px * var(--wt,1));padding:3px 4px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
@@ -497,7 +497,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207231153';
+const BUILD = '20261207231255';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2236,7 +2236,7 @@ function viewMontarWl() {
       <label>Vagas (digite o número)<input type="text" inputmode="numeric" id="wl-vagas" value="${b.vagas}" autocomplete="off"></label>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="full"><small class="muted">Textos de cada vaga</small><div class="seg"><label class="pg"><input type="checkbox" id="wl-mera" ${b.mEra !== false ? 'checked' : ''}> Era em cima</label><label class="pg"><input type="checkbox" id="wl-mpob" ${b.mPob !== false ? 'checked' : ''}> Photocard embaixo</label><label class="pg"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Nome do membro</label></div></div>
-      <label>Fonte<select id="wl-fonte"><option value="">A mesma do site</option>${FONTES.map(([id, fam, desc]) => `<option value="${id}" ${b.fonte === id ? 'selected' : ''}>${fam} · ${desc}</option>`).join('')}</select></label>
+      <label>Fonte <small class="muted">(use as setinhas ou role e toque)</small><select id="wl-fonte" size="7" class="fontlist"><option value="" ${!b.fonte ? 'selected' : ''}>A mesma do site</option>${FONTES.map(([id, fam, desc]) => { carregaFonte(fam); return `<option value="${id}" ${b.fonte === id ? 'selected' : ''} style="font-family:'${fam}'">${fam} · ${desc}</option>`; }).join('')}</select></label>
       <div class="full"><small class="muted">Cor do título</small><div class="bcores">${['#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a', '#7f1d1d'].map(c => `<button type="button" data-wlct="corTit" data-c="${c}" class="${b.corTit === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corTit" value="${b.corTit || '#ffffff'}"></label></div></div>
       <div class="full"><small class="muted">Cor dos textos (era, photocard e nomes)</small><div class="bcores">${['#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a', '#7f1d1d'].map(c => `<button type="button" data-wlct="corTxt" data-c="${c}" class="${b.corTxt === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corTxt" value="${b.corTxt || '#3b2a4d'}"></label></div></div>
       <label>Tamanho dos textos<input type="range" id="wl-txt" min="0.6" max="1.5" step="0.05" value="${b.txt || 1}"></label>
@@ -3239,7 +3239,6 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'wl-fonte') { wlBoard().fonte = t.value; if (t.value) carregaFonte(fonteOf(t.value)[1]); wlSalva(); render(); return; }
   if (t.id === 'wl-vagas') { const b = wlBoard(); b.vagas = Math.max(1, Math.min(60, parseInt(t.value) || 1)); for (const k in b.slots || {}) if (+k >= b.vagas) delete b.slots[k]; wlSalva(); render(); return; }
   if (t.id === 'estado') { state.estado = t.value; fillGrid(); }
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
@@ -3250,6 +3249,7 @@ document.addEventListener('change', async e => {
   else if (t.dataset?.vrep) { const id = t.dataset.vrep, v = parseFloat(String(t.value).replace(',', '.')), val = isNaN(v) ? 0 : r2(v); const o = id.startsWith('i:') ? state.ceg_itens.find(y => y.id === id.slice(2)) : state.cards.find(y => y.id === id); o.repasse = val; clearTimeout(t._t); t._t = setTimeout(() => save(id.startsWith('i:') ? 'ceg_itens' : 'cards', o), 500); }
   else if (t.dataset?.vrepceg) { const c = state.cards.find(y => y.id === t.dataset.vrepceg); c.repasse_ceg = t.value.trim(); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseFloat(String(t.value).replace(',', '.')); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
+  else if (t.id === 'wl-fonte') { const b = wlBoard(); b.fonte = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.fontFamily = t.value ? `'${fonteOf(t.value)[1]}'` : ''; }
   else if (t.dataset?.wlctl) { wlBoard()[t.dataset.wlctl] = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.setProperty(t.dataset.wlctl === 'corTit' ? '--wct' : '--wcx', t.value); }
   else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
   else if (t.id === 'wl-txt') { wlBoard().txt = +t.value; $('.wlboard')?.style.setProperty('--wt', t.value); wlSalva(); }
