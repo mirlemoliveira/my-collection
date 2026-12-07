@@ -488,7 +488,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207224500';
+const BUILD = '20261207224758';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2331,13 +2331,12 @@ function renderLogin() {
     <input id="l-email" type="email" placeholder="E-mail" required autocomplete="email">
     <input id="l-senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" autocomplete="current-password">
     <button class="btn pri full" type="submit">Entrar</button>
-    <label class="pg aceite"><input type="checkbox" id="l-aceite"> Li e aceito os <button type="button" class="link" data-act="termos">Termos de uso e a Política de privacidade</button></label>
     <button type="button" class="btn full" id="l-criar">Criar conta</button>
     <button type="button" class="btn ghost full" id="l-esqueci">Esqueci a senha</button>
     <p class="note" id="l-msg"></p></form>`;
   const em = () => $('#l-email').value.trim(), pw = () => $('#l-senha').value, say = t => { $('#l-msg').textContent = t; };
   $('#login').onsubmit = async e => { e.preventDefault(); say('Entrando…'); const { error } = await Cloud.sb.auth.signInWithPassword({ email: em(), password: pw() }); if (error) say(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message); else { $('#side').hidden = false; document.body.style.gridTemplateColumns = ''; } };
-  $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); if (!$('#l-aceite').checked) return say('Para criar a conta, marque que aceita os Termos de uso e a Política de privacidade.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection', aceite_termos: new Date().toISOString() } } }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
+  $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection'} } }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
   $('#l-esqueci').onclick = async () => { if (!em()) return say('Escreva seu e-mail primeiro.'); const { error } = await Cloud.sb.auth.resetPasswordForEmail(em(), { redirectTo: location.origin + location.pathname }); say(error ? error.message : 'Enviamos um link para trocar a senha.'); };
 }
 
