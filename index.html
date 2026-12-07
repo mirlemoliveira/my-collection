@@ -430,6 +430,7 @@ input[type=color]{padding:3px;height:42px}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
 .emailrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.blur{filter:blur(5px);user-select:none}
 .vpc{position:relative}.vpc.picked{outline:3px solid var(--accent)}.vchk{position:absolute;top:14px;left:14px;z-index:2;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:#fff;cursor:pointer}.vpc.picked .vchk{background:var(--accent);border-color:var(--accent)}
+.vceg{display:block;margin:2px 0}.vceg2{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-top:4px}.vceg2 input{width:100%;font-size:12px}
 .vpreco{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--accent)}.vpreco input{width:100%}
 .vagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-height:52vh;overflow:auto;margin:12px 0}.vaitem{position:relative;border:2px solid transparent;background:var(--card);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit}.vaitem.on{border-color:var(--accent)}.vaitem.ja{opacity:.45}.vaitem i{font-size:11px;color:var(--muted);font-style:normal}.vaitem small{font-size:12px}
 #cfgbar{position:sticky;bottom:12px;margin-top:18px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 16px;z-index:5}#cfgbar.dirty{box-shadow:0 0 0 2px var(--accent),var(--sh)}#cfgbar span{margin-right:auto;font-weight:600;display:inline-flex;gap:6px;align-items:center}
@@ -488,7 +489,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207224758';
+const BUILD = '20261207225654';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -596,11 +597,11 @@ const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
   pastas: ['id', 'nome', 'pai', 'cor', 'created_at'],
   tpl_usuario: ['id', 'nome', 'img', 'img_path', 'meta', 'emb', 'col', 'publico', 'ordem', 'created_at'],
-  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'created_at'],
+  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'repasse', 'repasse_ceg', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
-  ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'transportadora', 'rastreio', 'created_at'],
+  ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'transportadora', 'rastreio', 'repasse', 'created_at'],
 };
 const TABLES = Object.keys(KEYS);
 
@@ -1123,6 +1124,7 @@ function openCard(id, preset = {}, presetBlob = null) {
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
       else if (semFoto && !blobs.length && !link) { if (c.img_path) store.dropFile(c.img_path); c.img = ''; c.img_path = null; }
       if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); }
+      if (c.estado === 'vitrine' && state.vsel) vSel(state.vaba || 'wts').add(c.id);
       else {
         let i = 0;
         for (const b of blobs) {
@@ -1913,21 +1915,32 @@ function viewStats() {
 
 // ===== Perfil público =====
 // ===== Minha vitrine: Vendo (WTS), Troco (WTT), Procuro (WTB) =====
-const VABAS = [['wts', 'Vendo', 'WTS'], ['wtt', 'Troco', 'WTT'], ['wtb', 'Procuro', 'WTB']];
-const vItens = aba => aba === 'wts' ? state.cards.filter(c => c.estado !== 'quero' && c.venda != null) : aba === 'wtt' ? state.cards.filter(c => c.estado !== 'quero' && c.troca) : state.cards.filter(c => c.estado === 'quero' || (c.estado === 'vitrine' && (c.tags || []).includes('wtb')));
+const VABAS = [['wts', 'Vendo', 'WTS'], ['wtt', 'Troco', 'WTT'], ['wtb', 'Procuro', 'WTB'], ['rep', 'Repasse', 'REPASSE']];
+const repItens = () => [...state.cards.filter(c => c.repasse != null).map(c => ({ ...c, repCeg: c.repasse_ceg || '' })), ...state.ceg_itens.filter(i => i.repasse != null && cegOf(i)).map(i => ({ id: 'i:' + i.id, itemId: i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, repasse: i.repasse, repCeg: cegLabel(cegOf(i)), created_at: i.created_at }))].sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''));
+const vItens = aba => aba === 'rep' ? repItens() : aba === 'wts' ? state.cards.filter(c => c.estado !== 'quero' && c.venda != null) : aba === 'wtt' ? state.cards.filter(c => c.estado !== 'quero' && c.troca) : state.cards.filter(c => c.estado === 'quero' || (c.estado === 'vitrine' && (c.tags || []).includes('wtb')));
 const vSel = aba => { state.vsel ||= {}; if (!state.vsel[aba]) state.vsel[aba] = new Set(aba === 'wtb' ? [] : vItens(aba).map(c => c.id)); return state.vsel[aba]; };
 const pcDesc = c => [c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · ');
 function viewPerfil() {
   const aba = state.vaba || 'wts', its = vItens(aba), sel = vSel(aba), nSel = its.filter(c => sel.has(c.id)).length;
   const tabs = `<div class="tabs card">${VABAS.map(([k, l, sg]) => `<button class="tab ${k === aba ? 'on' : ''}" data-vaba="${k}">${l} <small class="muted">(${sg})</small> <span class="chip gray">${vItens(k).length}</span></button>`).join('')}</div>`;
-  const vazio = aba === 'wts' ? 'Escolha da sua coleção os PCs que você quer vender e coloque o valor de cada um.' : aba === 'wtt' ? 'Escolha da sua coleção os PCs que você quer trocar.' : 'Os PCs da sua wishlist aparecem aqui. Marque os que quer colocar na imagem.';
+  const vazio = aba === 'rep' ? 'Coloque aqui os itens das suas CEGs (ou avulsos) que você quer repassar, com o valor e o nome da CEG.' : aba === 'wts' ? 'Escolha da sua coleção os PCs que você quer vender e coloque o valor de cada um.' : aba === 'wtt' ? 'Escolha da sua coleção os PCs que você quer trocar.' : 'Os PCs da sua wishlist aparecem aqui. Marque os que quer colocar na imagem.';
   const tile = c => { const on = sel.has(c.id);
     return `<div class="pc vpc ${on ? 'picked' : ''}"><button class="vchk" data-vpick="${c.id}" aria-label="Marcar">${on ? ic('check', 15) : ''}</button>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div>
       ${aba === 'wts' ? `<label class="vpreco">R$<input type="number" inputmode="decimal" min="0" step="0.01" data-vpreco="${c.id}" value="${c.venda ?? ''}"></label>` : ''}
-      <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
-  return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + vitrineLinkHtml() + tabs +
+      ${aba === 'rep' ? `<label class="vpreco">R$<input type="number" inputmode="decimal" min="0" step="0.01" data-vrep="${c.id}" value="${c.repasse ?? ''}"></label>${c.itemId ? `<small class="muted vceg">CEG: ${esc(c.repCeg)}</small>` : `<label class="vceg2">CEG<input data-vrepceg="${c.id}" value="${esc(c.repasse_ceg || '')}" placeholder="nome da CEG"></label>`}` : ''}
+      <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'rep' ? `<button class="btn ok sm" data-vrepok="${c.id}">${ic('check', 15)} Repassado</button><button class="iconbtn" data-vreptira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
+  return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba === 'rep' ? `<button class="btn soft" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + vitrineLinkHtml() + tabs +
     (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn ghost sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? 'Desmarcar todos' : 'Marcar todos'}</button><span class="muted sm">Marcados entram na imagem.</span></div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
-      : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p><div class="row" style="justify-content:center">${aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button></div><p class="note">Item avulso é um PC que entra só na vitrine, sem ir para a sua coleção${aba === 'wtb' ? ' nem para a wishlist' : ''}.</p></div>`);
+      : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p><div class="row" style="justify-content:center">${aba === 'rep' ? `<button class="btn pri" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button></div><p class="note">Item avulso é um PC que entra só na vitrine, sem ir para a sua coleção${aba === 'wtb' ? ' nem para a wishlist' : ''}.</p></div>`);
+}
+function openVitrineAddCeg() {
+  const its = state.ceg_itens.filter(i => cegOf(i) && i.etapa !== 'recebido'), esc2 = new Set();
+  showModal(`<h2>O que você quer repassar?</h2><label class="search">${ic('search', 18)}<input id="vc-q" type="search" placeholder="Buscar…"></label><div class="vagrid" id="vc-list"></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="vc-ok">Adicionar</button></div>`);
+  const fill = () => { const q = $('#vc-q').value; $('#vc-list').innerHTML = its.filter(i => matches(i, q, '', '') || norm(cegLabel(cegOf(i))).includes(norm(q))).map(i => `<button type="button" class="vaitem ${i.repasse != null ? 'ja' : ''} ${esc2.has(i.id) ? 'on' : ''}" data-vc="${i.id}" ${i.repasse != null ? 'disabled' : ''}>${phOf(i)}<small>${esc(i.membro || '')}</small><i>${esc(cegOf(i).nome)}</i></button>`).join('') || '<p class="muted">Nenhum item nas suas CEGs.</p>'; };
+  $('#vc-q').oninput = fill; fill();
+  $('#vc-list').onclick = e => { const b = e.target.closest('[data-vc]'); if (!b) return; const id = b.dataset.vc; esc2.has(id) ? esc2.delete(id) : esc2.add(id); b.classList.toggle('on'); $('#vc-ok').textContent = esc2.size ? `Adicionar ${esc2.size}` : 'Adicionar'; };
+  $('#vc-ok').onclick = async () => { for (const id of esc2) { const i = state.ceg_itens.find(x => x.id === id); i.repasse = i.repasse ?? (tot(i) || 0); await save('ceg_itens', i); vSel('rep').add('i:' + id); } closeModal(); render(); toast(esc2.size ? `${esc2.size} no repasse` : 'Nada escolhido'); };
 }
 function openVitrineAdd() {
   const aba = state.vaba || 'wts', ja = new Set(vItens(aba).map(c => c.id)), list = state.cards.filter(c => ehMeu(c));
@@ -1959,10 +1972,10 @@ async function vitrineCanvas(aba, itens, fmt, tema, titulo) {
   x.textAlign = 'center'; x.fillStyle = accent; x.font = `800 ${fmt === 'x' ? 78 : 96}px ${font}`;
   const sigla = VABAS.find(v => v[0] === aba)[2]; x.fillText(sigla, W / 2, fmt === 'story' ? 170 : 120);
   const sw = x.measureText(sigla).width; heart(x, W / 2 + sw / 2 + 40, fmt === 'story' ? 104 : 58, 40);
-  x.fillStyle = ink; x.font = `700 ${fmt === 'x' ? 30 : 36}px ${font}`; x.fillText(titulo || ({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro' })[aba], W / 2, fmt === 'story' ? 228 : fmt === 'x' ? 166 : 176);
+  x.fillStyle = ink; x.font = `700 ${fmt === 'x' ? 30 : 36}px ${font}`; x.fillText(titulo || ({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro', rep: 'Repasse' })[aba], W / 2, fmt === 'story' ? 228 : fmt === 'x' ? 166 : 176);
   // grade
   const top = fmt === 'story' ? 290 : fmt === 'x' ? 200 : 214, bottom = H - (fmt === 'story' ? 170 : 110), area = { x: 60, y: top, w: W - 120, h: bottom - top };
-  const n = itens.length, capH = aba === 'wts' ? 64 : 40, gap = 18;
+  const n = itens.length, capH = aba === 'rep' ? 92 : aba === 'wts' ? 64 : 40, gap = 18;
   let best = null;
   for (let cols = 1; cols <= Math.min(n, 8); cols++) { const rows = Math.ceil(n / cols), cw = Math.min((area.w - gap * (cols - 1)) / cols, ((area.h - gap * (rows - 1)) / rows - capH) * 55 / 85); if (!best || cw > best.cw) best = { cols, rows, cw }; }
   const { cols, rows, cw } = best, chh = cw * 85 / 55, gw = cols * cw + (cols - 1) * gap, gh = rows * (chh + capH) + (rows - 1) * gap;
@@ -1976,6 +1989,7 @@ async function vitrineCanvas(aba, itens, fmt, tema, titulo) {
     else { if (it.img) falhou.push(it.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 ${Math.max(16, cw / 8)}px ${font}`; x.textAlign = 'center'; x.fillText(it.membro || 'PC', px + cw / 2, py + chh / 2); }
     x.textAlign = 'center'; const fs = Math.max(16, Math.min(28, cw / 7));
     x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; let nome = it.membro || ''; while (nome && x.measureText(nome).width > cw) nome = nome.slice(0, -1); x.fillText(nome, px + cw / 2, py + chh + fs + 6);
+    if (aba === 'rep') { x.fillStyle = accent; x.font = `800 ${fs}px ${font}`; x.fillText(it.repasse ? fm(it.repasse) : 'a combinar', px + cw / 2, py + chh + fs * 2 + 12); x.fillStyle = sub; x.font = `600 ${Math.max(13, fs * .7)}px ${font}`; let cg = it.repCeg || ''; while (cg && x.measureText(cg).width > cw) cg = cg.slice(0, -1); x.fillText(cg, px + cw / 2, py + chh + fs * 3 + 14); }
     if (aba === 'wts') { x.fillStyle = accent; x.font = `800 ${fs}px ${font}`; x.fillText(it.venda ? fm(it.venda) : 'a combinar', px + cw / 2, py + chh + fs * 2 + 12); }
   }
   // rodapé
@@ -1987,14 +2001,14 @@ async function vitrineCanvas(aba, itens, fmt, tema, titulo) {
 }
 function legendaVitrine(aba, itens) {
   const sig = VABAS.find(v => v[0] === aba)[2], s = state.settings;
-  const linhas = itens.map(c => `• ${pcDesc(c) || 'PC'}${aba === 'wts' ? ' — ' + (c.venda ? fm(c.venda) : 'a combinar') : ''}`);
-  return `${sig} 💜\n\n${linhas.join('\n')}\n\n${aba === 'wtb' ? 'Procuro! Me chama na DM ✨' : aba === 'wtt' ? 'Aceito propostas de troca, me chama na DM ✨' : 'DM aberta ✨'}${s.arroba ? '\n@' + s.arroba.replace(/^@/, '') : ''}`;
+  const linhas = itens.map(c => `• ${pcDesc(c) || 'PC'}${aba === 'wts' ? ' — ' + (c.venda ? fm(c.venda) : 'a combinar') : aba === 'rep' ? ' — ' + (c.repasse ? fm(c.repasse) : 'a combinar') + (c.repCeg ? ` (CEG ${c.repCeg})` : '') : ''}`);
+  return `${sig} 💜\n\n${linhas.join('\n')}\n\n${aba === 'rep' ? 'Repasse! Me chama na DM ✨' : aba === 'wtb' ? 'Procuro! Me chama na DM ✨' : aba === 'wtt' ? 'Aceito propostas de troca, me chama na DM ✨' : 'DM aberta ✨'}${s.arroba ? '\n@' + s.arroba.replace(/^@/, '') : ''}`;
 }
 function openVitrineImg() {
   const aba = state.vaba || 'wts', sel = vSel(aba), itens = vItens(aba).filter(c => sel.has(c.id)).reverse(); if (!itens.length) return;
   let fmt = 'quadrado', tema = 'fofo';
   showModal(`<h2>Imagem da vitrine</h2>
-    <div class="fields"><label class="full">Frase do título<input id="v-tit" value="${esc(({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro' })[aba])}"></label>
+    <div class="fields"><label class="full">Frase do título<input id="v-tit" value="${esc(({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro', rep: 'Repasse' })[aba])}"></label>
       <div class="full"><p class="note" style="margin:0 0 8px">Formato</p><div class="seg" id="vfmt"><button type="button" data-f="quadrado" class="on">Quadrado (post)</button><button type="button" data-f="x">Horizontal (X)</button><button type="button" data-f="story">Vertical (story)</button></div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="vtema">${BIMG_TEMAS.map(([k, l], i) => `<button type="button" data-t="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div></div>
       <div class="full bprev" id="vprev"><p class="muted">Montando a prévia…</p></div>
@@ -2288,13 +2302,14 @@ async function renderVitrinePublica(slug) {
   const { data: v, error } = await Cloud.sb.rpc('vitrine_publica', { p_slug: slug });
   if (error || !v) { $('#main').innerHTML = `<div class="empty card"><h2>Vitrine não encontrada</h2><p>Esse link não existe ou a vitrine não está pública.</p><a class="btn pri" href="${location.pathname}">Conhecer o my collection</a></div>`; return; }
   const t = THEMES.find(x => x.id === v.tema) || THEMES[0]; document.documentElement.style.setProperty('--accent', v.accent || t.accent); document.documentElement.style.setProperty('--bg', t.bg);
-  const grade = (l, venda) => l.length ? `<div class="grid">${l.map(c => `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || ' ')}</small>${venda ? `<b class="vpv">${c.venda ? fm(c.venda) : 'a combinar'}</b>` : ''}</div></div>`).join('')}</div>` : '<p class="muted">Nada aqui no momento.</p>';
+  const grade = (l, venda) => l.length ? `<div class="grid">${l.map(c => `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || ' ')}</small>${venda ? `<b class="vpv">${c.venda ? fm(c.venda) : 'a combinar'}</b>` : ''}${c.ceg ? `<small>CEG ${esc(c.ceg)}</small>` : ''}</div></div>`).join('')}</div>` : '<p class="muted">Nada aqui no momento.</p>';
   const quem = v.arroba ? '@' + v.arroba.replace(/^@/, '') : (v.nome || '');
   document.title = `Vitrine ${quem}`;
   $('#main').innerHTML = `<div class="top"><div><h1>Vitrine ${esc(quem)} ${ic('heart', 26)}</h1><p class="sub">${v.nome && v.arroba ? esc(v.nome) + ' · ' : ''}Chame na DM para comprar, trocar ou se tiver algum que eu procuro.</p></div></div>
     <div class="sec"><h2>Vendo (WTS) <span class="chip">${v.wts.length}</span></h2></div>${grade(v.wts, true)}
     <div class="sec"><h2>Troco (WTT) <span class="chip">${v.wtt.length}</span></h2></div>${grade(v.wtt)}
     <div class="sec"><h2>Procuro (WTB) <span class="chip">${v.wtb.length}</span></h2></div>${grade(v.wtb)}
+    ${(v.rep || []).length ? `<div class="sec"><h2>Repasse <span class="chip">${v.rep.length}</span></h2></div>${grade(v.rep, true)}` : ''}
     <p class="note" style="text-align:center;margin-top:30px">Feito com <a href="${location.pathname}">my collection</a> ${ic('heart', 14)}</p>`;
 }
 const slugify = x => norm(x || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
@@ -3178,6 +3193,8 @@ document.addEventListener('change', async e => {
   else if (t.id === 'phide') { state.hide = t.checked; fillPanel(); }
   else if (t.id === 'csort') { state.csort = t.value; fillCeg(); }
   else if (t.id === 's-dark') { state.settings.dark = t.checked; saveSettingsSoon(); }
+  else if (t.dataset?.vrep) { const id = t.dataset.vrep, v = parseFloat(String(t.value).replace(',', '.')), val = isNaN(v) ? 0 : r2(v); const o = id.startsWith('i:') ? state.ceg_itens.find(y => y.id === id.slice(2)) : state.cards.find(y => y.id === id); o.repasse = val; clearTimeout(t._t); t._t = setTimeout(() => save(id.startsWith('i:') ? 'ceg_itens' : 'cards', o), 500); }
+  else if (t.dataset?.vrepceg) { const c = state.cards.find(y => y.id === t.dataset.vrepceg); c.repasse_ceg = t.value.trim(); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseFloat(String(t.value).replace(',', '.')); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.id === 'wl-nome') { wlBoard().nome = t.value; wlSalva(); const tt = $('.wltit span'); if (tt) tt.textContent = t.value || 'my wishlist'; $$('[data-wlb]').forEach(b2 => { if (b2.dataset.wlb === state.wlBoard) b2.textContent = t.value || 'wishlist'; }); }
   else if (t.id === 'wl-q') { state.wlq = t.value; clearTimeout(t._t); t._t = setTimeout(() => { render(); const q2 = $('#wl-q'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } }, 250); }
@@ -3210,13 +3227,14 @@ document.addEventListener('click', async e => {
     case 'editar-binder': return openBinder(true);
     case 'baixar-binder': return openBaixarBinder();
     case 'vadd': return openVitrineAdd();
+    case 'vaddceg': return openVitrineAddCeg();
     case 'wl-novo': novoWlBoard(); state.wlTab = 'montar'; return render();
     case 'wl-baixar': return wlBaixar();
     case 'wl-auto': { const b = wlBoard(), q = state.cards.filter(c => c.estado === 'quero').reverse(), usados = new Set(Object.values(b.slots || {})); b.slots ||= {}; let k = 0; for (let i = 0; i < b.vagas; i++) { if (b.slots[i] && cardById(b.slots[i])) continue; while (k < q.length && usados.has(q[k].id)) k++; if (k < q.length) { b.slots[i] = q[k].id; usados.add(q[k++].id); } } wlSalva(); return render(); }
     case 'wl-limpar': { const b = wlBoard(); b.slots = {}; wlSalva(); return render(); }
     case 'wl-excluir': { if (!armed(A('[data-act]'), 'Clique de novo para excluir')) return; state.settings.wlBoards = wlBoards().filter(x => x.id !== state.wlBoard); state.wlBoard = null; wlSalva(); return render(); }
     case 'vcopiar': { const u = $('#s-vurl').value; navigator.clipboard?.writeText(u).then(() => toast('Link copiado!'), () => { $('#s-vurl').select(); toast('Selecionei o link: é só copiar'); }); return; }
-    case 'vavulso': { const aba = state.vaba || 'wts'; state.vNovo = true; return openCard(null, { estado: 'vitrine', venda: aba === 'wts' ? 0 : null, troca: aba === 'wtt', tags: aba === 'wtb' ? ['wtb'] : [] }); }
+    case 'vavulso': { const aba = state.vaba || 'wts'; state.vNovo = true; return openCard(null, { estado: 'vitrine', repasse: aba === 'rep' ? 0 : null, venda: aba === 'wts' ? 0 : null, troca: aba === 'wtt', tags: aba === 'wtb' ? ['wtb'] : [] }); }
     case 'cpasta-nova': return cPastaNome({ id: uid(), nome: '', pai: state.cdir || null, created_at: new Date().toISOString() });
     case 'cpasta-ren': { const f = cPasta(state.cdir); if (f) cPastaNome(f); return; }
     case 'cpasta-del': return cPastaExcluir(A('[data-act]'));
@@ -3278,6 +3296,12 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-vaba]'))) { state.vaba = x.dataset.vaba; return render(); }
   if ((x = A('[data-vpick]'))) { const sel = vSel(state.vaba || 'wts'), id = x.dataset.vpick; sel.has(id) ? sel.delete(id) : sel.add(id); return render(); }
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
+  if ((x = A('[data-vreptira]')) || (x = A('[data-vrepok]'))) {
+    const id = x.dataset.vreptira || x.dataset.vrepok, feito = !!x.dataset.vrepok;
+    if (id.startsWith('i:')) { const i = state.ceg_itens.find(y => y.id === id.slice(2)); if (feito) { if (!armed(x, 'Clique de novo: sai da CEG')) return; await removeRow('ceg_itens', i.id); render(); return toast('Repassado! O item saiu da CEG'); } i.repasse = null; await save('ceg_itens', i); return render(); }
+    const c = state.cards.find(y => y.id === id); if (c.estado === 'vitrine' || feito) { if (!armed(x, feito ? 'Clique de novo: repassado' : undefined)) return; if (c.estado === 'vitrine') await deleteCard(c.id); else { c.repasse = null; c.repasse_ceg = null; await save('cards', c); } return render(); }
+    c.repasse = null; await save('cards', c); return render();
+  }
   if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if (c.estado === 'vitrine') { if (!armed(x)) return; await deleteCard(c.id); return render(); } if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
   if ((x = A('[data-vfeito]'))) { const c = state.cards.find(y => y.id === x.dataset.vfeito); if (!armed(x, 'Clique de novo: sai da coleção')) return; await deleteCard(c.id); render(); return toast((state.vaba || 'wts') === 'wts' ? 'Vendido! Saiu da coleção' : 'Trocado! Saiu da coleção'); }
   if ((x = A('[data-bgmodo]'))) { state.settings.bgModo = x.dataset.bgmodo; saveSettingsSoon(false); $$('[data-bgmodo]').forEach(y => y.classList.toggle('on', y === x)); return; }
