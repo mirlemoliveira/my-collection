@@ -162,3 +162,7 @@ create index if not exists cegs_comunidade_idx on colecao.cegs(comunidade_id);
 alter table colecao.ceg_itens add column if not exists transportadora text;
 alter table colecao.ceg_itens add column if not exists rastreio text;
 commit;
+
+-- Vitrine: venda e troca
+alter table colecao.cards add column if not exists venda numeric;
+alter table colecao.cards add column if not exists troca boolean default false;

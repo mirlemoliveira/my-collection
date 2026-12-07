@@ -420,6 +420,10 @@ input[type=color]{padding:3px;height:42px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
 .emailrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.blur{filter:blur(5px);user-select:none}
+.vpc{position:relative}.vpc.picked{outline:3px solid var(--accent)}.vchk{position:absolute;top:14px;left:14px;z-index:2;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:#fff;cursor:pointer}.vpc.picked .vchk{background:var(--accent);border-color:var(--accent)}
+.vpreco{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--accent)}.vpreco input{width:100%}
+.vagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-height:52vh;overflow:auto;margin:12px 0}.vaitem{position:relative;border:2px solid transparent;background:var(--card);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit}.vaitem.on{border-color:var(--accent)}.vaitem.ja{opacity:.45}.vaitem i{font-size:11px;color:var(--muted);font-style:normal}.vaitem small{font-size:12px}
+#cfgbar{position:sticky;bottom:12px;margin-top:18px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 16px;z-index:5}#cfgbar.dirty{box-shadow:0 0 0 2px var(--accent),var(--sh)}#cfgbar span{margin-right:auto;font-weight:600;display:inline-flex;gap:6px;align-items:center}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -448,7 +452,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207214908';
+const BUILD = '20261207215233';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -477,6 +481,7 @@ const P = {
   folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
   bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
@@ -529,7 +534,7 @@ const dataURLToBlob = async d => (await fetch(d)).blob();
 // ===== Tabelas =====
 const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
-  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'created_at'],
+  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'venda', 'troca', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
@@ -672,13 +677,20 @@ const THEMES = [
   { id: 'pretodourado', nome: 'Black & Gold', accent: '#1c1917', bg: '#faf6ea' },
 ];
 const FONTES = [
-  ['jakarta', 'Plus Jakarta Sans', 'Padrão'], ['nunito', 'Nunito', 'Arredondada'], ['quicksand', 'Quicksand', 'Fofinha'], ['fredoka', 'Fredoka', 'Bem fofinha'],
-  ['comfortaa', 'Comfortaa', 'Redondinha'], ['baloo', 'Baloo 2', 'Divertida'], ['poppins', 'Poppins', 'Moderna'], ['dmsans', 'DM Sans', 'Limpa'],
-  ['mplus', 'M PLUS Rounded 1c', 'Estilo japonês'], ['lora', 'Lora', 'Elegante com serifa'], ['playfair', 'Playfair Display', 'Chique'], ['patrick', 'Patrick Hand', 'Escrita à mão'], ['gaegu', 'Gaegu', 'Caderninho'],
+  ['jakarta', 'Plus Jakarta Sans', 'Padrão', '400;600;700;800'], ['nunito', 'Nunito', 'Arredondada', '400;600;700;800'], ['quicksand', 'Quicksand', 'Fofinha', '400;600;700'],
+  ['fredoka', 'Fredoka', 'Bem fofinha', '400;600;700'], ['comfortaa', 'Comfortaa', 'Redondinha', '400;600;700'], ['baloo', 'Baloo 2', 'Divertida', '400;600;700;800'],
+  ['varela', 'Varela Round', 'Suave', ''], ['mali', 'Mali', 'Escolar', '400;600;700'], ['itim', 'Itim', 'Cartinha', ''], ['sniglet', 'Sniglet', 'Gordinha', '400;800'],
+  ['chewy', 'Chewy', 'Chiclete', ''], ['delius', 'Delius', 'Doce', ''], ['mplus', 'M PLUS Rounded 1c', 'Estilo japonês', '400;500;700;800'], ['kosugi', 'Kosugi Maru', 'Japonesa redonda', ''],
+  ['jua', 'Jua', 'Coreana fofa', ''], ['dohyeon', 'Do Hyeon', 'Coreana moderna', ''], ['gowun', 'Gowun Dodum', 'Coreana suave', ''], ['sunflower', 'Sunflower', 'Coreana fina', '300;500;700'],
+  ['poppins', 'Poppins', 'Moderna', '400;600;700;800'], ['dmsans', 'DM Sans', 'Limpa', '400;600;700;800'], ['montserrat', 'Montserrat', 'Forte', '400;600;700;800'], ['raleway', 'Raleway', 'Delicada', '400;600;700;800'],
+  ['josefin', 'Josefin Sans', 'Retrô', '400;600;700'], ['space', 'Space Grotesk', 'Tech', '400;600;700'], ['righteous', 'Righteous', 'Anos 70', ''],
+  ['lora', 'Lora', 'Elegante com serifa', '400;600;700'], ['playfair', 'Playfair Display', 'Chique', '400;600;700;800'], ['cormorant', 'Cormorant Garamond', 'Clássica', '400;600;700'],
+  ['patrick', 'Patrick Hand', 'Escrita à mão', ''], ['gaegu', 'Gaegu', 'Caderninho', '400;700'], ['nanumpen', 'Nanum Pen Script', 'Caneta', ''], ['caveat', 'Caveat', 'Bilhetinho', '400;600;700'],
+  ['dancing', 'Dancing Script', 'Cursiva', '400;600;700'], ['pacifico', 'Pacifico', 'Praia', ''],
 ];
 const fonteOf = id => FONTES.find(f => f[0] === id) || FONTES[0];
 const fontesCarregadas = new Set(['Plus Jakarta Sans']);
-function carregaFonte(fam) { if (fontesCarregadas.has(fam)) return; fontesCarregadas.add(fam); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap`; document.head.append(l); }
+function carregaFonte(fam) { if (fontesCarregadas.has(fam)) return; fontesCarregadas.add(fam); const w = FONTES.find(f => f[1] === fam)?.[3]; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}${w ? ':wght@' + w : ''}&display=swap`; document.head.append(l); }
 const theme = () => THEMES.find(t => t.id === state.settings.tema) || THEMES[0];
 function applySettings() {
   const s = state.settings, t = theme(), r = document.documentElement;
@@ -748,12 +760,12 @@ function dueText(prazo) {
 const NAV = [
   ['inicio', 'home', 'Início', 'Resumo e lembretes'],
   ['colecao', 'album', 'Minha coleção', 'Photocards e binders'],
-  ['buscar', 'search', 'Buscar itens', 'POBs, merchs e álbuns'],
+  ['buscar', 'search', 'Buscar itens', 'Photocards, sets e álbuns'],
   ['wishlist', 'heart', 'Wishlist', 'Lista de desejos'],
   ['cegs', 'bag', 'Minhas CEGs', 'Compras e pagamentos'],
   ['caminho', 'truck', 'A caminho', 'Itens em trânsito'],
   ['stats', 'chart', 'Estatísticas', 'Gastos e coleção'],
-  ['perfil', 'user', 'Meu perfil público', 'Compartilhar coleção'],
+  ['perfil', 'tag', 'Minha vitrine', 'Vendo, troco e procuro'],
   ['config', 'gear', 'Configurações', 'Personalize seu espaço'],
 ];
 const navList = () => store === Cloud && Cloud.admin ? [...NAV, ['admin', 'chart', 'Administração', 'Cadastros no site']] : NAV;
@@ -789,10 +801,11 @@ function render() {
   if (state.view === 'colecao') state.sub === 'binders' ? fillBinder() : fillGrid();
   if (state.view === 'ceg') fillCeg();
   if (state.view === 'admin') fillAdmin();
+  if (state.view === 'config') cfgBar();
   if (state.focusPend) { state.focusPend = false; setTimeout(() => { const r = $('#pendbox'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.add('flash'); } }, 60); }
   if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') fsTplFill(); else fsFill(); loadCatalog(); } }
 }
-function go(v) { if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
+function go(v) { if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } if (state.view === 'config' && v !== 'config' && state.cfgDirty) { state.view = v; cfgSalvar(true).then(() => toast('Alterações das configurações salvas')); } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
 
 // ===== Início =====
 function viewInicio() {
@@ -1665,14 +1678,111 @@ function viewStats() {
 }
 
 // ===== Perfil público =====
+// ===== Minha vitrine: Vendo (WTS), Troco (WTT), Procuro (WTB) =====
+const VABAS = [['wts', 'Vendo', 'WTS'], ['wtt', 'Troco', 'WTT'], ['wtb', 'Procuro', 'WTB']];
+const vItens = aba => aba === 'wts' ? state.cards.filter(c => c.estado !== 'quero' && c.venda != null) : aba === 'wtt' ? state.cards.filter(c => c.estado !== 'quero' && c.troca) : state.cards.filter(c => c.estado === 'quero');
+const vSel = aba => { state.vsel ||= {}; if (!state.vsel[aba]) state.vsel[aba] = new Set(aba === 'wtb' ? [] : vItens(aba).map(c => c.id)); return state.vsel[aba]; };
+const pcDesc = c => [c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · ');
 function viewPerfil() {
-  const q = state.cards.filter(c => c.estado === 'quero').length;
-  return top('Meu perfil público', 'Um link para mostrar o que você procura e o que tem para trocar ou vender.') +
-    `<div class="empty card"><h2>Chega numa próxima etapa</h2><p>Seu perfil público vai mostrar a wishlist (${q} PC${q === 1 ? '' : 's'} hoje), o que você troca ou vende e os binders que você escolher, com um botão de contato. Ele precisa do site no ar com contas, então entra depois da publicação.</p><button class="btn soft" data-go="wishlist">${ic('heart', 18)} Ver minha wishlist</button></div>`;
+  const aba = state.vaba || 'wts', its = vItens(aba), sel = vSel(aba), nSel = its.filter(c => sel.has(c.id)).length;
+  const tabs = `<div class="tabs card">${VABAS.map(([k, l, sg]) => `<button class="tab ${k === aba ? 'on' : ''}" data-vaba="${k}">${l} <small class="muted">(${sg})</small> <span class="chip gray">${vItens(k).length}</span></button>`).join('')}</div>`;
+  const vazio = aba === 'wts' ? 'Escolha da sua coleção os PCs que você quer vender e coloque o valor de cada um.' : aba === 'wtt' ? 'Escolha da sua coleção os PCs que você quer trocar.' : 'Os PCs da sua wishlist aparecem aqui. Marque os que quer colocar na imagem.';
+  const tile = c => { const on = sel.has(c.id);
+    return `<div class="pc vpc ${on ? 'picked' : ''}"><button class="vchk" data-vpick="${c.id}" aria-label="Marcar">${on ? ic('check', 15) : ''}</button>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div>
+      ${aba === 'wts' ? `<label class="vpreco">R$<input type="number" inputmode="decimal" min="0" step="0.01" data-vpreco="${c.id}" value="${c.venda ?? ''}"></label>` : ''}
+      <div class="row">${aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
+  return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `${aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + tabs +
+    (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn ghost sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? 'Desmarcar todos' : 'Marcar todos'}</button><span class="muted sm">Marcados entram na imagem.</span></div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
+      : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p>${aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}</div>`);
+}
+function openVitrineAdd() {
+  const aba = state.vaba || 'wts', ja = new Set(vItens(aba).map(c => c.id)), list = state.cards.filter(c => c.estado !== 'quero');
+  const escolhidos = new Set();
+  showModal(`<h2>${aba === 'wts' ? 'O que você quer vender?' : 'O que você quer trocar?'}</h2>
+    <label class="search">${ic('search', 18)}<input id="va-q" type="search" placeholder="Buscar…"></label>
+    <div class="vagrid" id="va-list"></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="va-ok">Adicionar</button></div>`);
+  const fill = () => { const q = $('#va-q').value; $('#va-list').innerHTML = list.filter(c => matches(c, q, '', '')).slice().reverse().map(c => `<button type="button" class="vaitem ${ja.has(c.id) ? 'ja' : ''} ${escolhidos.has(c.id) ? 'on' : ''}" data-va="${c.id}" ${ja.has(c.id) ? 'disabled' : ''}>${phOf(c)}<small>${esc(c.membro || '')}</small>${ja.has(c.id) ? '<i>já está</i>' : ''}</button>`).join('') || '<p class="muted">Nenhum PC na coleção.</p>'; };
+  $('#va-q').oninput = fill; fill();
+  $('#va-list').onclick = e => { const b = e.target.closest('[data-va]'); if (!b) return; const id = b.dataset.va; escolhidos.has(id) ? escolhidos.delete(id) : escolhidos.add(id); b.classList.toggle('on'); $('#va-ok').textContent = escolhidos.size ? `Adicionar ${escolhidos.size}` : 'Adicionar'; };
+  $('#va-ok').onclick = async () => {
+    for (const id of escolhidos) { const c = state.cards.find(x => x.id === id); if (aba === 'wts') c.venda = c.venda ?? 0; else c.troca = true; await save('cards', c); vSel(aba).add(id); }
+    closeModal(); render(); toast(escolhidos.size ? `${escolhidos.size} na vitrine` : 'Nada escolhido');
+  };
+}
+// imagem da vitrine
+async function vitrineCanvas(aba, itens, fmt, tema, titulo) {
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', font = getComputedStyle(document.body).fontFamily, s = state.settings;
+  const W = fmt === 'x' ? 1600 : 1080, H = fmt === 'story' ? 1920 : fmt === 'x' ? 900 : 1080;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), dark = tema === 'escuro';
+  if (tema === 'fofo') { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, mixHex(accent, '#ffffff', .82)); g.addColorStop(1, mixHex(accent, '#ffffff', .62)); x.fillStyle = g; }
+  else x.fillStyle = dark ? '#15111d' : '#ffffff';
+  x.fillRect(0, 0, W, H);
+  if (tema !== 'clean') { x.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.7)'; let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; for (let k = 0; k < 34; k++) { const px = rnd() * W, py = rnd() * H, sz = 10 + rnd() * 18; if (k % 3) heart(x, px, py, sz); else star(x, px, py, sz * .5); } }
+  else { x.fillStyle = accent; x.fillRect(0, 0, W, 10); }
+  const ink = dark ? '#ffffff' : '#241d33', sub = dark ? '#b9b0cc' : '#6f6585';
+  // título
+  x.textAlign = 'center'; x.fillStyle = accent; x.font = `800 ${fmt === 'x' ? 78 : 96}px ${font}`;
+  const sigla = VABAS.find(v => v[0] === aba)[2]; x.fillText(sigla, W / 2, fmt === 'story' ? 170 : 120);
+  const sw = x.measureText(sigla).width; heart(x, W / 2 + sw / 2 + 40, fmt === 'story' ? 104 : 58, 40);
+  x.fillStyle = ink; x.font = `700 ${fmt === 'x' ? 30 : 36}px ${font}`; x.fillText(titulo || ({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro' })[aba], W / 2, fmt === 'story' ? 228 : fmt === 'x' ? 166 : 176);
+  // grade
+  const top = fmt === 'story' ? 290 : fmt === 'x' ? 200 : 214, bottom = H - (fmt === 'story' ? 170 : 110), area = { x: 60, y: top, w: W - 120, h: bottom - top };
+  const n = itens.length, capH = aba === 'wts' ? 64 : 40, gap = 18;
+  let best = null;
+  for (let cols = 1; cols <= Math.min(n, 8); cols++) { const rows = Math.ceil(n / cols), cw = Math.min((area.w - gap * (cols - 1)) / cols, ((area.h - gap * (rows - 1)) / rows - capH) * 55 / 85); if (!best || cw > best.cw) best = { cols, rows, cw }; }
+  const { cols, rows, cw } = best, chh = cw * 85 / 55, gw = cols * cw + (cols - 1) * gap, gh = rows * (chh + capH) + (rows - 1) * gap;
+  const ox = area.x + (area.w - gw) / 2, oy = area.y + (area.h - gh) / 2, falhou = [];
+  for (let i = 0; i < n; i++) {
+    const it = itens[i], col = i % cols, row = Math.floor(i / cols), lastRow = row === rows - 1, inRow = lastRow ? n - row * cols : cols;
+    const px = ox + (gw - (inRow * cw + (inRow - 1) * gap)) / 2 + col * (cw + gap), py = oy + row * (chh + capH + gap);
+    x.save(); x.shadowColor = 'rgba(30,20,50,.18)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = '#eef0f6'; rr(x, px, py, cw, chh, 14); x.fill(); x.restore();
+    const im = await loadImgCORS(it.img);
+    if (im) { x.save(); rr(x, px, py, cw, chh, 14); x.clip(); const r = Math.max(cw / im.width, chh / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + (cw - iw) / 2, py + (chh - ih) / 2, iw, ih); x.restore(); }
+    else { if (it.img) falhou.push(it.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 ${Math.max(16, cw / 8)}px ${font}`; x.textAlign = 'center'; x.fillText(it.membro || 'PC', px + cw / 2, py + chh / 2); }
+    x.textAlign = 'center'; const fs = Math.max(16, Math.min(28, cw / 7));
+    x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; let nome = it.membro || ''; while (nome && x.measureText(nome).width > cw) nome = nome.slice(0, -1); x.fillText(nome, px + cw / 2, py + chh + fs + 6);
+    if (aba === 'wts') { x.fillStyle = accent; x.font = `800 ${fs}px ${font}`; x.fillText(it.venda ? fm(it.venda) : 'a combinar', px + cw / 2, py + chh + fs * 2 + 12); }
+  }
+  // rodapé
+  x.textAlign = 'left'; x.fillStyle = sub; x.font = `700 28px ${font}`;
+  const quem = s.arroba ? '@' + s.arroba.replace(/^@/, '') : (s.nome || '');
+  x.fillText([quem, 'DM aberta'].filter(Boolean).join('  ·  '), 60, H - (fmt === 'story' ? 90 : 46));
+  x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('my collection', W - 96, H - (fmt === 'story' ? 90 : 46)); heart(x, W - 72, H - (fmt === 'story' ? 116 : 72), 24);
+  return { canvas: c, falhou };
+}
+function legendaVitrine(aba, itens) {
+  const sig = VABAS.find(v => v[0] === aba)[2], s = state.settings;
+  const linhas = itens.map(c => `• ${pcDesc(c) || 'PC'}${aba === 'wts' ? ' — ' + (c.venda ? fm(c.venda) : 'a combinar') : ''}`);
+  return `${sig} 💜\n\n${linhas.join('\n')}\n\n${aba === 'wtb' ? 'Procuro! Me chama na DM ✨' : aba === 'wtt' ? 'Aceito propostas de troca, me chama na DM ✨' : 'DM aberta ✨'}${s.arroba ? '\n@' + s.arroba.replace(/^@/, '') : ''}`;
+}
+function openVitrineImg() {
+  const aba = state.vaba || 'wts', sel = vSel(aba), itens = vItens(aba).filter(c => sel.has(c.id)).reverse(); if (!itens.length) return;
+  let fmt = 'quadrado', tema = 'fofo';
+  showModal(`<h2>Imagem da vitrine</h2>
+    <div class="fields"><label class="full">Frase do título<input id="v-tit" value="${esc(({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro' })[aba])}"></label>
+      <div class="full"><p class="note" style="margin:0 0 8px">Formato</p><div class="seg" id="vfmt"><button type="button" data-f="quadrado" class="on">Quadrado (post)</button><button type="button" data-f="x">Horizontal (X)</button><button type="button" data-f="story">Vertical (story)</button></div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="vtema">${BIMG_TEMAS.map(([k, l], i) => `<button type="button" data-t="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div></div>
+      <div class="full bprev" id="vprev"><p class="muted">Montando a prévia…</p></div>
+      <label class="full">Legenda pronta<textarea id="v-leg" rows="6">${esc(legendaVitrine(aba, itens))}</textarea></label>
+      <div class="full"><button type="button" class="btn soft sm" id="v-copiar">${ic('copy', 15)} Copiar legenda</button></div></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="vshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="vdown">${ic('down', 16)} Baixar</button></div>`);
+  let gen = 0, ultimo = null;
+  const prev = async () => { const my = ++gen; const r = await vitrineCanvas(aba, itens, fmt, tema, $('#v-tit').value.trim()); if (my !== gen || !$('#vprev')) return; ultimo = r.canvas; $('#vprev').innerHTML = ''; r.canvas.className = 'bprevimg'; $('#vprev').append(r.canvas);
+    if (r.falhou.length) $('#vprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(r.falhou)].join(', '))}. Essas fotos vêm de link de outro site. Trocar o scan por uma foto da galeria resolve.</p>`); };
+  let tT; $('#v-tit').oninput = () => { clearTimeout(tT); tT = setTimeout(prev, 300); };
+  $('#vfmt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; fmt = b.dataset.f; $$('#vfmt button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
+  $('#vtema').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#vtema button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
+  $('#v-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#v-leg').value); toast('Legenda copiada'); } catch { $('#v-leg').select(); toast('Selecionei a legenda: é só copiar'); } };
+  const arquivo = async () => { if (!ultimo) await prev(); const blob = await new Promise(r => ultimo.toBlob(r, 'image/png')); return new File([blob], `vitrine ${VABAS.find(v => v[0] === aba)[2]}.png`, { type: 'image/png' }); };
+  $('#vdown').onclick = async () => { const f = await arquivo(); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); toast('Imagem baixada'); };
+  $('#vshare') && ($('#vshare').onclick = async () => { const f = await arquivo(); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: $('#v-leg').value }); else toast('Este aparelho não compartilha imagens; use Baixar.'); } catch { } });
+  prev();
 }
 
 // ===== Configurações =====
 function viewConfig() {
+  if (!state.cfgDirty) state.cfgSnap = structuredClone(state.settings);
   const s = state.settings, t = theme();
   return top('Configurações', 'Personalize seu espaço.') +
     `<div class="sets">
@@ -1708,10 +1818,12 @@ function viewConfig() {
         <label class="switch"><input type="checkbox" id="s-mostraremail" ${s.mostrarEmail ? 'checked' : ''}> Mostrar meu e-mail no menu</label>
         <button class="btn" data-act="sair">Sair</button>`
       : '<p class="muted sm">Por enquanto tudo fica salvo só neste navegador. Quando o site estiver no ar com contas, exporte aqui e importe lá para levar tudo.</p>'}
-    </section></div>`;
+    </section></div><div id="cfgbar" class="card"></div>`;
 }
 let setT;
-function saveSettingsSoon(rerenderSide = true) { applySettings(); if (rerenderSide) renderSide(); clearTimeout(setT); setT = setTimeout(() => store.saveSettings(state.settings).catch(e => toast('Não consegui salvar: ' + (e.message || e))), 500); }
+function cfgBar() { const b = $('#cfgbar'); if (!b) return; b.classList.toggle('dirty', !!state.cfgDirty); b.innerHTML = state.cfgDirty ? `<span>Você tem alterações não salvas</span><button class="btn ghost sm" data-act="cfg-desfazer">Desfazer</button><button class="btn pri" data-act="cfg-salvar">${ic('check', 16)} Salvar alterações</button>` : `<span class="muted">${ic('check', 15)} Tudo salvo</span>`; }
+async function cfgSalvar(silencioso) { if (!state.cfgDirty) return; try { await store.saveSettings(state.settings); state.cfgDirty = false; state.cfgSnap = structuredClone(state.settings); cfgBar(); if (!silencioso) toast('Alterações salvas!'); } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); } }
+function saveSettingsSoon(rerenderSide = true) { applySettings(); if (rerenderSide) renderSide(); if (state.view === 'config') { state.cfgDirty = true; cfgBar(); return; } clearTimeout(setT); setT = setTimeout(() => store.saveSettings(state.settings).catch(e => toast('Não consegui salvar: ' + (e.message || e))), 500); }
 async function pickImageInto(field, max) {
   const inp = $('#hidfile'); inp.accept = 'image/*';
   inp.onchange = async () => {
@@ -2432,6 +2544,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'phide') { state.hide = t.checked; fillPanel(); }
   else if (t.id === 'csort') { state.csort = t.value; fillCeg(); }
   else if (t.id === 's-dark') { state.settings.dark = t.checked; saveSettingsSoon(); }
+  else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseFloat(String(t.value).replace(',', '.')); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.id === 's-mostraremail') { state.settings.mostrarEmail = t.checked; saveSettingsSoon(); }
   else if (t.id === 's-imp' && t.files[0]) importar(t.files[0]);
   else if (t.dataset.sel) { t.checked ? state.sel.add(t.dataset.sel) : state.sel.delete(t.dataset.sel); fillCeg(); }
@@ -2458,6 +2571,10 @@ document.addEventListener('click', async e => {
     case 'novo-binder': return openBinder(false);
     case 'editar-binder': return openBinder(true);
     case 'baixar-binder': return openBaixarBinder();
+    case 'vadd': return openVitrineAdd();
+    case 'cfg-salvar': return cfgSalvar();
+    case 'cfg-desfazer': state.settings = structuredClone(state.cfgSnap || state.settings); state.cfgDirty = false; applySettings(); return render();
+    case 'vimg': return openVitrineImg();
     case 'nova-ceg': return openCeg(false);
     case 'nova-com': return openCom(false);
     case 'editar-com': return openCom(true);
@@ -2492,6 +2609,11 @@ document.addEventListener('click', async e => {
     }
   }
   let x;
+  if ((x = A('[data-vaba]'))) { state.vaba = x.dataset.vaba; return render(); }
+  if ((x = A('[data-vpick]'))) { const sel = vSel(state.vaba || 'wts'), id = x.dataset.vpick; sel.has(id) ? sel.delete(id) : sel.add(id); return render(); }
+  if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
+  if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
+  if ((x = A('[data-vfeito]'))) { const c = state.cards.find(y => y.id === x.dataset.vfeito); if (!armed(x, 'Clique de novo: sai da coleção')) return; await deleteCard(c.id); render(); return toast((state.vaba || 'wts') === 'wts' ? 'Vendido! Saiu da coleção' : 'Trocado! Saiu da coleção'); }
   if ((x = A('[data-fonte]'))) { state.settings.fonte = x.dataset.fonte; saveSettingsSoon(); return render(); }
   if ((x = A('[data-tema]'))) { state.settings.tema = x.dataset.tema; delete state.settings.accent; saveSettingsSoon(); if (state.view === 'config') render(); return; }
   if ((x = A('[data-wl]'))) { state.wl = x.dataset.wl; return render(); }
