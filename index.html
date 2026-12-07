@@ -456,7 +456,8 @@ input[type=color]{padding:3px;height:42px}
 .nttabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.nttabs button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.nttabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.nttabs small{opacity:.7}
 .ntnome{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .wlopts{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px;margin-bottom:14px}.wlopts label{display:flex;flex-direction:column;gap:4px;font-size:13px}.wlopts .full{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}.wlopts .full.row{flex-direction:row;flex-wrap:wrap;align-items:center}
-.wlboard{display:block;padding:22px;width:auto;max-width:640px}.wltit{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--wct,#fff);font-weight:800;font-size:28px;margin:4px 0 16px;text-shadow:0 1px 3px rgba(0,0,0,.2)}
+.wlboard{display:block;padding:0;--wlw:min(560px,calc(100vw - 60px));width:var(--wlw);max-width:none;aspect-ratio:1240/1754;margin:0 auto}.wlboard .wlgrid{position:absolute!important;left:0;right:0;justify-content:center}
+.wltit{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--wct,#fff);font-weight:800;font-size:calc(var(--wlw) * .065);margin:0;padding-top:calc(var(--wlw) * .05);text-shadow:0 1px 3px rgba(0,0,0,.2)}
 .wlgrid{display:grid;gap:12px}.wlslot{position:relative;aspect-ratio:55/85;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(30,20,50,.15);overflow:hidden;display:grid;place-items:center;cursor:pointer}
 .wlslot img{width:100%;height:100%;object-fit:cover}.wlslot .vz{display:flex;flex-direction:column;align-items:center;color:var(--bc);opacity:.8}.wlslot .vz small{color:#b4abc7;font-weight:700}.wlslot.pick{outline:3px solid var(--accent);outline-offset:2px}
 .wlslot .wln{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:11px;padding:10px 4px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -467,7 +468,7 @@ input[type=color]{padding:3px;height:42px}
 .wlbar{margin-bottom:14px}.fontlist{height:auto;padding:4px;font-size:15px}.fontlist option{padding:6px 8px;border-radius:6px}
 .wlboard>.wlenf{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.wlenf span{position:absolute;display:block;line-height:0}.wlslot.over{outline:3px dashed var(--accent);outline-offset:2px}
 .wlboard{position:relative;overflow:hidden}.wlboard>*:not(.wlbg){position:relative;z-index:1}.wlbg{position:absolute;inset:0;z-index:0}.wlbg .bgi{position:absolute;inset:0}.wlbg.dupla .bgi{inset:0 50% 0 0}.wlbg.dupla .bgi+.bgi{inset:0 0 0 50%}.wlveil{position:absolute;inset:0;background:#fff}
-.wlcell{display:flex;flex-direction:column;gap:4px}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(11px * var(--wt,1));padding:3px 4px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
+.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
@@ -497,7 +498,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207231313';
+const BUILD = '20261207231652';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2221,6 +2222,18 @@ function wlFundoHtml(f) {
   const st = `background-image:url('${url}');background-size:${size};background-position:center;background-repeat:${modo === 'repetir' ? 'repeat' : 'no-repeat'}`;
   return `<div class="wlbg ${modo === 'dupla' ? 'dupla' : ''}" style="${f.blur ? `filter:blur(${f.blur}px);inset:-20px` : ''}">${modo === 'dupla' ? `<div class="bgi" style="${st}"></div><div class="bgi" style="${st}"></div>` : `<div class="bgi" style="${st}"></div>`}<div class="wlveil" style="opacity:${f.veil ?? .3}"></div></div>`;
 }
+// layout em proporção A4 (sempre a mesma altura, as vagas se ajustam)
+const WLW = 1240, WLH = 1754, WLTOP = 230, WLBOT = 120;
+function wlLayout(b) {
+  const n = Math.max(1, b.vagas), k = b.txt || 1, areaW = WLW - 120, areaH = WLH - WLTOP - WLBOT; let best = null;
+  for (const cols of (b.cols ? [b.cols] : [1, 2, 3, 4, 5, 6, 7, 8])) {
+    const rows = Math.ceil(n / cols), gap = 8 + (b.gap ?? .5) * 36; let cw = (areaW - gap * (cols - 1)) / cols, fs = 0, eraH = 0, capH = 0;
+    for (let it = 0; it < 3; it++) { fs = Math.max(11, Math.min(30, cw / 7)) * k; eraH = b.mEra !== false ? fs * 1.05 + 12 : 0; capH = (b.nomes ? fs * 1.1 + 8 : 0) + (b.mPob !== false ? fs * 1.05 + 12 : 0); cw = Math.min((areaW - gap * (cols - 1)) / cols, ((areaH - gap * (rows - 1)) / rows - eraH - capH) * 55 / 85); }
+    if (!best || cw > best.cw) best = { cols, rows, cw, ch: cw * 85 / 55, gap, fs, eraH, capH };
+  }
+  const gw = best.cols * best.cw + (best.cols - 1) * best.gap, gh = best.rows * (best.eraH + best.ch + best.capH) + (best.rows - 1) * best.gap;
+  return { ...best, x0: (WLW - gw) / 2, y0: WLTOP + (WLH - WLTOP - WLBOT - gh) / 2 };
+}
 const wlTxt = (b, i, c) => ({ era: b.textos?.[i]?.era ?? c?.album ?? '', pob: b.textos?.[i]?.pob ?? c?.pob ?? '' });
 const wlCols = b => b.cols || Math.min(6, Math.max(1, Math.ceil(Math.sqrt(b.vagas * 0.8))));
 function wlSalva() { state.settings.wlBoards = [...wlBoards()]; saveSettingsSoon(false); }
@@ -2252,7 +2265,7 @@ function viewMontarWl() {
     <div class="bwrap">
       <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
         ${wlEnfHtml(b)}<div class="wltit">${(b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 2).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 2).reverse().map(k => ic(k, 22)).join('')}</div>
-        <div class="wlgrid" style="grid-template-columns:repeat(${wlCols(b)},1fr);gap:${6 + (b.gap ?? .5) * 24}px">${Array.from({ length: b.vagas }, (_, i) => { const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
+        <div class="wlgrid" style="${(() => { const L = wlLayout(b); const r = v => `calc(var(--wlw) * ${(v / WLW).toFixed(5)})`; return `grid-template-columns:repeat(${L.cols},${r(L.cw)});gap:${r(L.gap)};--wfs:${r(L.fs)};top:${r(L.y0)}`; })()}">${Array.from({ length: b.vagas }, (_, i) => { const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
           return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>
       </div></div>
       <aside class="panel card"><h3>Sua wishlist</h3>
@@ -2265,8 +2278,7 @@ async function wlCanvas(b) {
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', s = state.settings;
   if (b.fonte) { carregaFonte(fonteOf(b.fonte)[1]); try { await document.fonts.load(`700 30px "${fonteOf(b.fonte)[1]}"`); } catch { } }
   const font = b.fonte ? `"${fonteOf(b.fonte)[1]}", sans-serif` : getComputedStyle(document.body).fontFamily;
-  const k = b.txt || 1, cols = wlCols(b), rows = Math.ceil(b.vagas / cols), W = 1080, pad = 70, gap = 10 + (b.gap ?? .5) * 40, cw = (W - pad * 2 - gap * (cols - 1)) / cols, ch = cw * 85 / 55, fs = Math.max(14, Math.min(30, cw / 7)) * k, eraH = b.mEra !== false ? fs + 12 : 0, capH = (b.nomes ? fs + 10 : 0) + (b.mPob !== false ? fs + 10 : 0);
-  const H = Math.round(250 + rows * (eraH + ch + capH) + (rows - 1) * gap + 130);
+  const L = wlLayout(b), { cols, cw, ch, gap, fs, eraH, capH } = L, W = WLW, pad = L.x0, H = WLH;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.fillStyle = b.cor; x.fillRect(0, 0, W, H); estampa(x, b.estilo || 'lisa', 0, 0, W, H, b.cor);
   if (b.fundo?.url) { const im = await loadImgCORS(b.fundo.url); if (im) { desenhaFundo(x, { img: im, modo: b.fundo.modo === 'repetir' ? 'repetir' : 'preencher', zoom: b.fundo.zoom, blur: b.fundo.blur }, W, H); x.fillStyle = `rgba(255,255,255,${b.fundo.veil ?? .3})`; x.fillRect(0, 0, W, H); } }
@@ -2275,11 +2287,11 @@ async function wlCanvas(b) {
   const enf = (b.enfeites || []).map(enfIcone).filter(k => P[k]), ecor = claro(b.cor) ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)';
   if (enf.length) { const ims = await Promise.all(enf.map(k => enfImg(k, ecor))); enfPosicoes(46, W, H).forEach((p, i) => { const im = ims[i % ims.length]; if (!im) return; const sz = p.s * 1.4; x.save(); x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180); x.drawImage(im, -sz / 2, -sz / 2, sz, sz); x.restore(); }); }
   // título
-  x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 72px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 150);
+  x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 80px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 150);
   const tw = x.measureText(tit).width; x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 98, 36); heart(x, W / 2 + tw / 2 + 50, 98, 36);
   const falhou = [];
   for (let i = 0; i < b.vagas; i++) {
-    const col = i % cols, row = Math.floor(i / cols), px = pad + col * (cw + gap), py0 = 220 + row * (eraH + ch + capH + gap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
+    const col = i % cols, row = Math.floor(i / cols), px = pad + col * (cw + gap), py0 = L.y0 + row * (eraH + ch + capH + gap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
     const fit = t => { while (t && x.measureText(t).width > cw) t = t.slice(0, -1); return t; };
     if (eraH && tx.era) { x.textAlign = 'center'; x.fillStyle = ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + fs * .8); }
     x.save(); x.shadowColor = 'rgba(30,20,50,.2)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, px, py, cw, ch, 16); x.fill(); x.restore();
@@ -2290,8 +2302,8 @@ async function wlCanvas(b) {
       if (b.nomes && card) { x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; x.fillText(fit(card.membro || ''), px + cw / 2, yy); yy += fs + 10; }
       if (b.mPob !== false && tx.pob) { x.fillStyle = ink; x.globalAlpha = .9; x.font = `600 ${fs * .8}px ${font}`; x.fillText(fit(tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
   }
-  x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText([s.arroba ? '@' + s.arroba.replace(/^@/, '') : s.nome || '', 'WTB ♡'].filter(Boolean).join('  ·  '), 60, H - 50);
-  x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('my collection', W - 96, H - 50); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 72, H - 76, 24);
+  x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText([s.arroba ? '@' + s.arroba.replace(/^@/, '') : s.nome || '', 'WTB ♡'].filter(Boolean).join('  ·  '), 70, H - 60);
+  x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('my collection', W - 106, H - 60); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 82, H - 86, 24);
   return { canvas: c, falhou };
 }
 async function wlBaixar() {
