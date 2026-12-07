@@ -452,7 +452,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207215233';
+const BUILD = '20261207215436';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -534,7 +534,8 @@ const dataURLToBlob = async d => (await fetch(d)).blob();
 // ===== Tabelas =====
 const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
-  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'venda', 'troca', 'created_at'],
+  pastas: ['id', 'nome', 'pai', 'cor', 'created_at'],
+  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
@@ -545,7 +546,7 @@ const TABLES = Object.keys(KEYS);
 // ===== Armazenamento local (IndexedDB) =====
 function openIDB() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('colecao-pc', 4);
+    const r = indexedDB.open('colecao-pc', 5);
     r.onupgradeneeded = () => { for (const s of [...TABLES, 'kv']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
@@ -598,7 +599,7 @@ const Cloud = {
 
 // ===== Estado =====
 const state = {
-  listas: [], cards: [], binders: [], comunidades: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
+  listas: [], pastas: [], cdir: null, cards: [], binders: [], comunidades: [], cegs: [], ceg_itens: [], settings: {}, wl: '',
   view: 'inicio', sub: 'pcs', q: '', membro: '', estado: '', ordem: 'recentes',
   binderId: null, page: 0, pq: '', pm: '', hide: false, pick: null,
   cegId: null, ctab: 'todos', cq: '', csort: 'recentes', sel: new Set(), bq: '', bmode: 'foto',
@@ -639,7 +640,7 @@ async function boot() {
     $('#main').innerHTML = `<div class="empty"><h2>Não consegui carregar</h2><p>${esc(e.message || e)}</p><button class="btn" data-act="reload">Tentar de novo</button></div>`;
   }
 }
-async function save(t, o) { const i = state[t].findIndex(x => x.id === o.id); if (i >= 0) state[t][i] = o; else state[t].push(o); await store.save(t, o); }
+async function save(t, o) { if (t === 'cards' && o.estado !== 'quero' && o.pasta_id === undefined) o.pasta_id = pastaAuto(o.membro); const i = state[t].findIndex(x => x.id === o.id); if (i >= 0) state[t][i] = o; else state[t].push(o); await store.save(t, o); }
 async function removeRow(t, id) { state[t] = state[t].filter(x => x.id !== id); await store.remove(t, id); }
 async function setImg(o, blob, field = 'img', pathField = 'img_path') {
   const old = o[pathField]; const r = await store.putFile(blob, 'jpg');
@@ -877,14 +878,70 @@ function viewColecao() {
       <select id="estado"><option value="">Tenho e quero</option><option value="tenho">Só os que tenho</option><option value="quero">Só os que quero</option></select>
       <select id="ordem"><option value="recentes">Mais recentes</option><option value="membro">Por membro</option><option value="album">Por álbum</option></select>
     </div>
+    <div id="cpastas"></div>
     <div class="chips" id="chips"></div>
     <p class="muted" id="stats"></p>
     <div class="grid" id="grid"></div>`;
 }
+// ===== Pastas da coleção =====
+const cPasta = id => id ? state.pastas.find(f => f.id === id) : null;
+const cFilhas = pai => state.pastas.filter(f => (f.pai || null) === (pai || null)).sort((a, b) => a.nome.localeCompare(b.nome));
+const cDesc = id => { const out = new Set([id]); let add = true; while (add) { add = false; for (const f of state.pastas) if (f.pai && out.has(f.pai) && !out.has(f.id)) { out.add(f.id); add = true; } } return out; };
+const pastaAuto = membro => { const m = norm(membro || '').trim(); if (!m) return null; return state.pastas.find(f => norm(f.nome).trim() === m)?.id || null; };
+function cArvore(excluir) { const out = [], walk = (pai, nv) => cFilhas(pai).forEach(f => { if (excluir?.has(f.id)) return; out.push([f.id, '   '.repeat(nv) + (nv ? '└ ' : '') + f.nome]); walk(f.id, nv + 1); }); walk(null, 0); return out; }
+function pastaSelect(val, isNew) {
+  return `<select id="f-pasta">${isNew ? `<option value="__auto" ${val === '__auto' ? 'selected' : ''}>Automática (pasta com o nome do membro)</option>` : ''}<option value="" ${!val ? 'selected' : ''}>Sem pasta</option>${cArvore().map(([v, l]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}<option value="__nova">+ Nova pasta…</option></select>`;
+}
+async function pastaFromForm(membro) {
+  const v = $('#f-pasta')?.value ?? '';
+  if (v === '__auto') return pastaAuto(membro);
+  if (v === '__nova') { const nome = $('#f-pasta-nova').value.trim(); if (!nome) return null; const f = { id: uid(), nome, pai: null, cor: LCORES[state.pastas.length % LCORES.length], created_at: new Date().toISOString() }; await save('pastas', f); return f.id; }
+  return v || null;
+}
+function cPastasHtml() {
+  if (state.cdir && !cPasta(state.cdir)) state.cdir = null;
+  const dir = state.cdir, trail = []; for (let f = cPasta(dir); f; f = cPasta(f.pai)) trail.unshift(f);
+  const tem = state.cards.filter(c => c.estado !== 'quero');
+  const conta = id => { const ds = cDesc(id); return tem.filter(c => ds.has(c.pasta_id)).length; };
+  const thumbs = id => { const ds = cDesc(id), l = tem.filter(c => ds.has(c.pasta_id) && c.img).slice(-4).reverse(); return `<div class="th">${l.map(c => `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(c.img)}" alt="">`).join('') || '<i></i><i></i><i></i>'}</div>`; };
+  const filhas = cFilhas(dir);
+  if (!dir && !filhas.length) return `<div class="row" style="margin:0 0 12px"><button class="btn soft sm" data-act="cpasta-nova">${ic('folder', 15)} Organizar em pastas</button><span class="muted sm">Crie uma pasta com o nome do membro e os PCs dele entram nela sozinhos.</span></div>`;
+  return `<nav class="crumbs" style="margin-bottom:10px"><button data-cdir="">${ic('folder', 15)} Todos os PCs</button>${trail.map(f => `<span>›</span><button data-cdir="${f.id}">${esc(f.nome)}</button>`).join('')}
+      ${dir ? `<span class="sp" style="flex:1"></span><button class="btn soft sm" data-act="cpasta-ren">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-act="cpasta-del">${ic('trash', 15)} Excluir pasta</button>` : ''}</nav>
+    <div class="folders">${filhas.map(f => { const n = conta(f.id), ns = cFilhas(f.id).length; return `<button class="fold" data-cdir="${f.id}" style="--fc:${f.cor || 'var(--accent)'}">${ic('folder', 20)}<b>${esc(f.nome)}</b><small>${n} PC${n === 1 ? '' : 's'}${ns ? ` · ${ns} subpasta${ns === 1 ? '' : 's'}` : ''}</small>${thumbs(f.id)}</button>`; }).join('')}
+      <button class="fold add" data-act="cpasta-nova">${ic('plus', 22)}<b>${dir ? 'Nova subpasta' : 'Nova pasta'}</b><small>${dir ? 'dentro de ' + esc(cPasta(dir).nome) : 'com o nome de um membro, por exemplo'}</small></button></div>`;
+}
+function cPastaNome(f) {
+  const novo = !f.nome;
+  showModal(`<h2>${novo ? (f.pai ? 'Nova subpasta' : 'Nova pasta') : 'Renomear pasta'}</h2>
+    <div class="fields"><label class="full">Nome<input id="cp-nome" value="${esc(f.nome || '')}"></label>
+      ${f.pai ? `<p class="full note" style="margin:0">Dentro de: ${esc(cPasta(f.pai)?.nome || '')}</p>` : '<p class="full note" style="margin:0">Se o nome for igual ao de um membro, os PCs novos desse membro entram aqui sozinhos.</p>'}
+      ${novo && !f.pai ? `<label class="full pg"><input type="checkbox" id="cp-mover" checked> Trazer para cá os PCs que já tenho desse membro (sem pasta)</label>` : ''}</div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="cp-ok">Salvar</button></div>`);
+  $('#cp-nome').focus();
+  $('#cp-ok').onclick = async () => {
+    const nome = $('#cp-nome').value.trim(); if (!nome) return $('#cp-nome').focus();
+    f.nome = nome; f.cor ||= LCORES[state.pastas.length % LCORES.length];
+    try {
+      await save('pastas', f);
+      if ($('#cp-mover')?.checked) { const m = norm(nome).trim(); for (const c of state.cards) if (c.estado !== 'quero' && !c.pasta_id && norm(c.membro || '').trim() === m) { c.pasta_id = f.id; await save('cards', c); } }
+      closeModal(); if (novo) state.cdir = f.id; render(); toast(novo ? 'Pasta criada' : 'Pasta renomeada');
+    } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); }
+  };
+}
+async function cPastaExcluir(btn) {
+  const f = cPasta(state.cdir); if (!f) return;
+  if (!armed(btn, 'Excluir? Os PCs sobem um nível')) return;
+  for (const c of state.cards) if (c.pasta_id === f.id) { c.pasta_id = f.pai || null; await save('cards', c); }
+  for (const g of state.pastas) if (g.pai === f.id) { g.pai = f.pai || null; await save('pastas', g); }
+  await removeRow('pastas', f.id); state.cdir = f.pai || null; render(); toast('Pasta excluída. Os PCs continuam na coleção.');
+}
 function fillGrid() {
   if (!$('#grid')) return;
   $('#estado').value = state.estado; $('#ordem').value = state.ordem;
-  const base = state.cards.filter(c => matches(c, state.q, '', state.estado));
+  const ds = state.cdir && cPasta(state.cdir) ? cDesc(state.cdir) : null;
+  if ($('#cpastas')) $('#cpastas').innerHTML = cPastasHtml();
+  const base = state.cards.filter(c => matches(c, state.q, '', state.estado) && (!ds || ds.has(c.pasta_id)));
   const count = m => base.filter(c => c.membro === m).length;
   $('#chips').innerHTML = `<button data-membro="" class="${state.membro ? '' : 'on'}">Todos<small>${base.length}</small></button>` +
     membros().map(m => `<button data-membro="${esc(m)}" class="${state.membro === m ? 'on' : ''}">${esc(m)}<small>${count(m)}</small></button>`).join('');
@@ -946,12 +1003,13 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
         <label>Estado<select id="f-estado"><option value="tenho">Tenho</option><option value="quero">Quero (wishlist)</option>${isNew ? '<option value="ceg">Em CEG</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
+        <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
       </div>
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
-  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; }; $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
+  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = $('#f-estado').value !== 'tenho'; }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
@@ -978,6 +1036,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
       }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
+      if (c.estado === 'tenho') c.pasta_id = await pastaFromForm(c.membro);
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
       else if (semFoto && !blobs.length && !link) { if (c.img_path) store.dropFile(c.img_path); c.img = ''; c.img_path = null; }
@@ -1204,9 +1263,19 @@ function openBaixarBinder() {
   $('#pgsel').onchange = prev;
   $('#bfmt').onclick = e => { const x = e.target.closest('[data-f]'); if (!x) return; fmt = x.dataset.f; $$('#bfmt button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   $('#btema').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; tema = x.dataset.t; $$('#btema button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
-  const arquivos = async () => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema); const blob = await new Promise(r => canvas.toBlob(r, 'image/png')); out.push(new File([blob], `${(b.nome || 'binder').replace(/[^\w\- ]+/g, '').trim() || 'binder'} - pagina ${g.map(p => p + 1).join('-')}.png`, { type: 'image/png' })); } return out; };
-  $('#bdown').onclick = async () => { const fs = await arquivos(); if (!fs.length) return toast('Marque pelo menos uma página'); for (const f of fs) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); await new Promise(r => setTimeout(r, 300)); } toast(fs.length > 1 ? `${fs.length} imagens baixadas` : 'Imagem baixada'); };
-  $('#bshare') && ($('#bshare').onclick = async () => { const fs = await arquivos(); if (!fs.length) return; try { if (navigator.canShare({ files: fs })) await navigator.share({ files: fs, title: b.nome || 'my binder' }); else toast('Este aparelho não compartilha imagens; use Baixar.'); } catch { } });
+  const base = () => (b.nome || 'binder').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'binder';
+  const arquivos = async tipo => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema); const blob = await new Promise(r => canvas.toBlob(r, tipo, .93)); out.push(new File([blob], `${base()} - pagina ${g.map(p => p + 1).join('-')}.${tipo === 'image/png' ? 'png' : 'jpg'}`, { type: tipo })); } return out; };
+  const baixa = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  $('#bdown').onclick = async () => {
+    const n = grupos().length; if (!n) return toast('Marque pelo menos uma página');
+    const btn = $('#bdown'); btn.disabled = true;
+    try {
+      if (n === 1) { const [f] = await arquivos('image/jpeg'); baixa(f, f.name); toast('Imagem baixada (JPG)'); }
+      else { const fs = await arquivos('image/png'), JSZip = await zipLib(), zip = new JSZip(), pasta = zip.folder(base()); fs.forEach(f => pasta.file(f.name, f)); baixa(await zip.generateAsync({ type: 'blob' }), `${base()}.zip`); toast(`${n} imagens PNG numa pasta (.zip)`); }
+    } catch (e) { toast('Não consegui baixar: ' + (e.message || e), 5000); }
+    btn.disabled = false;
+  };
+  $('#bshare') && ($('#bshare').onclick = async () => { const fs = await arquivos(grupos().length > 1 ? 'image/png' : 'image/jpeg'); if (!fs.length) return; try { if (navigator.canShare({ files: fs })) await navigator.share({ files: fs, title: b.nome || 'my binder' }); else toast('Este aparelho não compartilha imagens; use Baixar.'); } catch { } });
   prev();
 }
 
@@ -1774,7 +1843,7 @@ function openVitrineImg() {
   $('#vfmt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; fmt = b.dataset.f; $$('#vfmt button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
   $('#vtema').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#vtema button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
   $('#v-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#v-leg').value); toast('Legenda copiada'); } catch { $('#v-leg').select(); toast('Selecionei a legenda: é só copiar'); } };
-  const arquivo = async () => { if (!ultimo) await prev(); const blob = await new Promise(r => ultimo.toBlob(r, 'image/png')); return new File([blob], `vitrine ${VABAS.find(v => v[0] === aba)[2]}.png`, { type: 'image/png' }); };
+  const arquivo = async () => { if (!ultimo) await prev(); const blob = await new Promise(r => ultimo.toBlob(r, 'image/jpeg', .93)); return new File([blob], `vitrine ${VABAS.find(v => v[0] === aba)[2]}.jpg`, { type: 'image/jpeg' }); };
   $('#vdown').onclick = async () => { const f = await arquivo(); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); toast('Imagem baixada'); };
   $('#vshare') && ($('#vshare').onclick = async () => { const f = await arquivo(); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: $('#v-leg').value }); else toast('Este aparelho não compartilha imagens; use Baixar.'); } catch { } });
   prev();
@@ -2572,6 +2641,9 @@ document.addEventListener('click', async e => {
     case 'editar-binder': return openBinder(true);
     case 'baixar-binder': return openBaixarBinder();
     case 'vadd': return openVitrineAdd();
+    case 'cpasta-nova': return cPastaNome({ id: uid(), nome: '', pai: state.cdir || null, created_at: new Date().toISOString() });
+    case 'cpasta-ren': { const f = cPasta(state.cdir); if (f) cPastaNome(f); return; }
+    case 'cpasta-del': return cPastaExcluir(A('[data-act]'));
     case 'cfg-salvar': return cfgSalvar();
     case 'cfg-desfazer': state.settings = structuredClone(state.cfgSnap || state.settings); state.cfgDirty = false; applySettings(); return render();
     case 'vimg': return openVitrineImg();
@@ -2609,6 +2681,7 @@ document.addEventListener('click', async e => {
     }
   }
   let x;
+  if ((x = A('[data-cdir]'))) { state.cdir = x.dataset.cdir || null; state.membro = ''; return fillGrid(); }
   if ((x = A('[data-vaba]'))) { state.vaba = x.dataset.vaba; return render(); }
   if ((x = A('[data-vpick]'))) { const sel = vSel(state.vaba || 'wts'), id = x.dataset.vpick; sel.has(id) ? sel.delete(id) : sel.add(id); return render(); }
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }

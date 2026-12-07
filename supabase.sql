@@ -166,3 +166,17 @@ commit;
 -- Vitrine: venda e troca
 alter table colecao.cards add column if not exists venda numeric;
 alter table colecao.cards add column if not exists troca boolean default false;
+
+-- Pastas da Minha coleção
+begin;
+create table if not exists colecao.pastas (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null, pai uuid references colecao.pastas on delete set null, cor text,
+  created_at timestamptz default now()
+);
+alter table colecao.pastas enable row level security;
+create policy dono on colecao.pastas for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert, update, delete on colecao.pastas to authenticated;
+alter table colecao.cards add column if not exists pasta_id uuid references colecao.pastas on delete set null;
+commit;
