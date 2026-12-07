@@ -20,7 +20,7 @@ html[data-mode=dark]{--bg:#15111d;--card:#1f1929;--ink:#f1ecf9;--muted:#a69dba;-
 html,body{margin:0}
 body{font:14px/1.45 var(--font,"Plus Jakarta Sans"),system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr);overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden}#bg .bgi{position:absolute;inset:0;background-repeat:no-repeat}#bg.dupla .bgi{inset:0 50% 0 0}#bg.dupla .bgi+.bgi{inset:0 0 0 50%}
 #bg::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--veil)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -392,7 +392,7 @@ input[type=color]{padding:3px;height:42px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
 .top h1 .hi{color:var(--accent);vertical-align:-3px}
 .photobtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photobtns .btn{flex:1;justify-content:center}
-.stat.link{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat.link:hover{transform:translateY(-3px)}
+.stat.clic{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat.clic:hover{transform:translateY(-3px)}
 .convite{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:0}
 .gomrow{display:flex;align-items:center;gap:6px;margin-top:6px}.gomrow input{flex:1}.at-pre{color:var(--muted);font-weight:700}
 .rastro{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-top:4px}.rastro b{color:inherit;font-weight:700;letter-spacing:.02em}
@@ -431,6 +431,7 @@ input[type=color]{padding:3px;height:42px}
 .pfil{margin-bottom:8px}.pfil button{font-size:12px;padding:6px 10px}
 .pocket .x.ed{left:4px;right:auto}
 .gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vermais{margin-top:8px}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.crumbs button{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}.crumbs button:last-child{color:inherit}.crumbs span{color:var(--muted)}
@@ -459,7 +460,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207221121';
+const BUILD = '20261207221524';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -721,7 +722,15 @@ function applySettings() {
   r.dataset.mode = s.dark ? 'dark' : 'light';
   r.style.setProperty('--bg', s.dark ? '#15111d' : t.bg);
   r.style.setProperty('--veil', s.bg ? (s.veil ?? 0.6) : 0);
-  $('#bg').style.backgroundImage = s.bg ? `url("${s.bg}")` : 'none';
+  const bgEl = $('#bg'), modo = s.bgModo || 'preencher', bz = s.bgZoom || 1;
+  bgEl.className = modo === 'dupla' ? 'dupla' : '';
+  if (!s.bg) bgEl.innerHTML = '';
+  else {
+    const size = modo === 'preencher' ? (bz === 1 ? 'cover' : `${bz * 100}% auto`) : modo === 'repetir' ? `${25 * bz}% auto` : (bz === 1 ? 'contain' : `${bz * 100}% auto`);
+    const st = `background-image:url("${s.bg.replace(/"/g, '%22')}");background-size:${size};background-position:${s.bgPx ?? 50}% ${s.bgPy ?? 50}%;background-repeat:${modo === 'repetir' ? 'repeat' : 'no-repeat'};`;
+    bgEl.style.filter = s.bgBlur ? `blur(${s.bgBlur}px)` : ''; bgEl.style.inset = s.bgBlur ? '-40px' : '';
+    bgEl.innerHTML = modo === 'dupla' ? `<div class="bgi" style='${st}'></div><div class="bgi" style='${st}'></div>` : `<div class="bgi" style='${st}'></div>`;
+  }
   const nome = s.titulo || 'my collection';
   const lg = LOGOS.find(l => l[0] === (s.logoIcone || 'heart')) || LOGOS[0];
   $('#logo').innerHTML = `${esc(nome)} ${lg[0] === 'nenhum' ? '' : ic(lg[0], 22)}`;
@@ -809,7 +818,7 @@ function top(title, sub = '', actions = '') {
     <div class="top-act">${actions}<button class="iconbtn bell" data-go="inicio" aria-label="Lembretes">${ic('bell')}${n ? `<i>${n}</i>` : ''}</button><button class="avatar sm" data-go="config" aria-label="Perfil">${avatarHtml()}</button></div></div>`;
 }
 function stat(icon, cls, label, value, sub, barPct, barColor, go) {
-  return `<div class="stat card${go ? ' link' : ''}"${go ? ` data-go="${go}" role="button" tabindex="0"` : ''}><span class="ico ${cls}">${ic(icon)}</span><small>${label}</small><b>${value}</b><span>${sub || ''}</span>${barPct !== undefined ? `<div class="bar"><i style="width:${Math.min(100, barPct)}%;--c:${barColor || 'var(--accent)'}"></i></div>` : ''}</div>`;
+  return `<div class="stat card${go ? ' clic' : ''}"${go ? ` data-go="${go}" role="button" tabindex="0"` : ''}><span class="ico ${cls}">${ic(icon)}</span><small>${label}</small><b>${value}</b><span>${sub || ''}</span>${barPct !== undefined ? `<div class="bar"><i style="width:${Math.min(100, barPct)}%;--c:${barColor || 'var(--accent)'}"></i></div>` : ''}</div>`;
 }
 const imgTag = (o, cls = '') => o.img ? `<img class="${cls}" loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">` : '';
 const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro || 'PC'))}</div>`;
@@ -1932,7 +1941,8 @@ function viewConfig() {
       <label>@ (Instagram ou X)<input id="s-arroba" value="${esc(s.arroba || '')}"></label>
     </section>
     <section class="box card"><h3>Tema</h3>
-      <div class="presets">${THEMES.map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
+      <div class="presets">${THEMES.filter((x, i) => state.cfgTemas || i < 8 || x.id === t.id).map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
+      <button type="button" class="btn ghost sm vermais" data-act="cfg-temas">${state.cfgTemas ? 'Mostrar menos ▴' : `Ver todos os ${THEMES.length} temas ▾`}</button>
       <div class="row"><label>Cor de destaque<input type="color" id="s-accent" value="${esc(s.accent || t.accent)}"></label>${s.accent ? '<button class="btn ghost sm" data-act="sem-accent">Usar a do tema</button>' : ''}</div>
       <label class="switch"><input type="checkbox" id="s-dark" ${s.dark ? 'checked' : ''}> Modo escuro</label>
     </section>
@@ -1940,11 +1950,15 @@ function viewConfig() {
       <div class="seg">${[['P', 'Pequeno'], ['M', 'Normal'], ['G', 'Grande']].map(([k, l]) => `<button type="button" data-ftam="${k}" class="${(s.fonteTam || 'M') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     </section>
     <section class="box card"><h3>Fonte</h3>
-      <div class="fontes">${FONTES.map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
+      <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
+      <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
     </section>
     <section class="box card"><h3>Imagem de fundo</h3>
       <div class="row"><button class="btn" data-act="fundo">${ic('image', 16)} ${s.bg ? 'Trocar imagem' : 'Escolher imagem'}</button>${s.bg ? '<button class="btn ghost" data-act="sem-fundo">Tirar</button>' : ''}</div>
-      ${s.bg ? `<label>Suavizar a imagem<input type="range" id="s-veil" min="0" max="0.95" step="0.05" value="${s.veil ?? 0.6}"></label>` : ''}
+      ${s.bg ? `<div class="seg" style="margin:4px 0">${[['preencher', 'Preencher'], ['inteira', 'Inteira'], ['dupla', '2x lado a lado'], ['repetir', 'Repetida']].map(([k, l]) => `<button type="button" data-bgmodo="${k}" class="${(s.bgModo || 'preencher') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="sliders"><label>Tamanho<input type="range" data-bgk="bgZoom" min="0.4" max="2.5" step="0.05" value="${s.bgZoom || 1}"></label><label>Para os lados<input type="range" data-bgk="bgPx" min="0" max="100" step="1" value="${s.bgPx ?? 50}"></label>
+        <label>Para cima/baixo<input type="range" data-bgk="bgPy" min="0" max="100" step="1" value="${s.bgPy ?? 50}"></label><label>Desfocar<input type="range" data-bgk="bgBlur" min="0" max="24" step="1" value="${s.bgBlur || 0}"></label>
+        <label>Suavizar a imagem<input type="range" id="s-veil" min="0" max="0.95" step="0.05" value="${s.veil ?? 0.6}"></label></div>` : ''}
     </section>
     <section class="box card"><h3>Nome do site</h3>
       <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
@@ -2779,6 +2793,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'fsera') FS.gEra = t.value;
   else if (['s-nome', 's-arroba', 's-titulo', 's-subtitulo'].includes(t.id)) { state.settings[t.id.slice(2)] = t.value; saveSettingsSoon(); }
   else if (t.id === 's-accent') { state.settings.accent = t.value; saveSettingsSoon(false); }
+  else if (t.dataset?.bgk) { state.settings[t.dataset.bgk] = +t.value; saveSettingsSoon(false); }
   else if (t.id === 's-veil') { state.settings.veil = +t.value; saveSettingsSoon(false); }
 });
 document.addEventListener('change', async e => {
@@ -2821,6 +2836,8 @@ document.addEventListener('click', async e => {
     case 'cpasta-ren': { const f = cPasta(state.cdir); if (f) cPastaNome(f); return; }
     case 'cpasta-del': return cPastaExcluir(A('[data-act]'));
     case 'cfg-salvar': return cfgSalvar();
+    case 'cfg-temas': state.cfgTemas = !state.cfgTemas; return render();
+    case 'cfg-fontes': state.cfgFontes = !state.cfgFontes; return render();
     case 'cfg-desfazer': state.settings = structuredClone(state.cfgSnap || state.settings); state.cfgDirty = false; applySettings(); return render();
     case 'vimg': return openVitrineImg();
     case 'nova-ceg': return openCeg(false);
@@ -2865,6 +2882,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
   if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
   if ((x = A('[data-vfeito]'))) { const c = state.cards.find(y => y.id === x.dataset.vfeito); if (!armed(x, 'Clique de novo: sai da coleção')) return; await deleteCard(c.id); render(); return toast((state.vaba || 'wts') === 'wts' ? 'Vendido! Saiu da coleção' : 'Trocado! Saiu da coleção'); }
+  if ((x = A('[data-bgmodo]'))) { state.settings.bgModo = x.dataset.bgmodo; saveSettingsSoon(false); $$('[data-bgmodo]').forEach(y => y.classList.toggle('on', y === x)); return; }
   if ((x = A('[data-ftam]'))) { state.settings.fonteTam = x.dataset.ftam; saveSettingsSoon(); return render(); }
   if ((x = A('[data-logo]'))) { state.settings.logoIcone = x.dataset.logo; saveSettingsSoon(); return render(); }
   if ((x = A('[data-fonte]'))) { state.settings.fonte = x.dataset.fonte; saveSettingsSoon(); return render(); }
