@@ -426,7 +426,7 @@ input[type=color]{padding:3px;height:42px}
 .bests{display:flex;flex-wrap:wrap;gap:8px}.bests button{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px;font:inherit;font-size:12px;cursor:pointer;color:inherit}.bests button.on{border-color:var(--accent)}.bests i{width:56px;height:40px;border-radius:8px;display:block;padding:0}
 .pgsel{display:flex;flex-wrap:wrap;gap:8px}.pgsel label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.bprev{background:var(--soft2);border-radius:14px;padding:12px;text-align:center}.bprevimg{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:var(--sh)}
+.bprev{background:var(--soft2);border-radius:14px;padding:12px;text-align:center;max-height:60vh;overflow:auto}.bprev .bprevimg{margin:4px}.bprevimg{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:var(--sh)}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
 .emailrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.blur{filter:blur(5px);user-select:none}
@@ -458,7 +458,8 @@ input[type=color]{padding:3px;height:42px}
 .ntnome{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .wlopts{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px;margin-bottom:14px}.wlopts label{display:flex;flex-direction:column;gap:4px;font-size:13px}.wlopts .full{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}.wlopts .full.row{flex-direction:row;flex-wrap:wrap;align-items:center}
 .bwrap>div:has(>.wlboard){container-type:inline-size}
-.wlboard{display:block;padding:0;--wlw:min(860px,100cqw);width:var(--wlw);max-width:none;aspect-ratio:1240/1754;margin:0 auto}.wlboard .wlgrid{position:absolute!important;left:0;right:0;justify-content:center}
+.wlboard{display:block;padding:0;--wlw:min(860px,100cqw);width:var(--wlw);max-width:none;aspect-ratio:1240/1754;margin:0 auto}.wlpags{display:flex;flex-direction:column;gap:18px}.wlboard .wlpgn{position:absolute!important;display:block!important;margin:0!important;bottom:calc(var(--wlw) * .02);left:0;right:0;text-align:center;font-weight:800;font-size:calc(var(--wlw) * .022);color:var(--wct,#fff);opacity:.85}
+.wlboard .wlgrid{position:absolute!important;left:0;right:0;justify-content:center}.wlboard .wlcell{width:var(--cw)}
 .wltit{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--wct,#fff);font-weight:800;font-size:calc(var(--wlw) * .06);margin:0;padding-top:calc(var(--wlw) * .035);text-shadow:0 1px 3px rgba(0,0,0,.2)}
 .wlgrid{display:grid;gap:12px}.wlslot{position:relative;aspect-ratio:55/85;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(30,20,50,.15);overflow:hidden;display:grid;place-items:center;cursor:pointer}
 .wlslot img{width:100%;height:100%;object-fit:cover}.wlslot .vz{display:flex;flex-direction:column;align-items:center;color:var(--bc);opacity:.8}.wlslot .vz small{color:#b4abc7;font-weight:700}.wlslot.pick{outline:3px solid var(--accent);outline-offset:2px}
@@ -470,7 +471,7 @@ input[type=color]{padding:3px;height:42px}
 .wlbar{margin-bottom:14px}.fontlist{height:auto;padding:4px;font-size:15px}.fontlist option{padding:6px 8px;border-radius:6px}
 .wlboard>.wlenf{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.wlenf span{position:absolute;display:block;line-height:0}.wlslot.over{outline:3px dashed var(--accent);outline-offset:2px}
 .wlboard{position:relative;overflow:hidden}.wlboard>*:not(.wlbg){position:relative;z-index:1}.wlbg{position:absolute;inset:0;z-index:0}.wlbg .bgi{position:absolute;inset:0}.wlbg.dupla .bgi{inset:0 50% 0 0}.wlbg.dupla .bgi+.bgi{inset:0 0 0 50%}.wlveil{position:absolute;inset:0;background:#fff}
-.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:calc(var(--wlw) * .0016) 0;padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .75);border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
+.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:0;padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .75);border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
@@ -504,7 +505,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261207232551';
+const BUILD = '20261207232857';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2230,8 +2231,12 @@ function wlFundoHtml(f) {
 }
 // layout em proporção A4 (sempre a mesma altura, as vagas se ajustam)
 const WLW = 1240, WLH = 1754, WLTOP = 185, WLBOT = 85;
+// vagas = vagas por página (até 50); pags = quantas páginas
+const wlPP = b => Math.max(1, Math.min(50, b.vagas || 1));
+const wlPags = b => Math.max(1, b.pags || Math.ceil((b.vagas || 1) / 50));
+const wlTot = b => wlPP(b) * wlPags(b);
 function wlLayout(b) {
-  const n = Math.max(1, b.vagas), k = b.txt || 1, areaW = WLW - 70, areaH = WLH - WLTOP - WLBOT; let best = null;
+  const n = Math.max(1, wlPP(b)), k = b.txt || 1, areaW = WLW - 70, areaH = WLH - WLTOP - WLBOT; let best = null;
   for (const cols of (b.cols ? [b.cols] : [1, 2, 3, 4, 5, 6, 7, 8])) {
     const rows = Math.ceil(n / cols), gap = 4 + (b.gap ?? .5) * 30; let cw = (areaW - gap * (cols - 1)) / cols, fs = 0, eraH = 0, capH = 0;
     for (let it = 0; it < 3; it++) { fs = Math.max(11, Math.min(28, cw / 8)) * k; eraH = b.mEra !== false ? fs * .95 + 8 : 0; capH = (b.nomes ? fs + 6 : 0) + (b.mPob !== false ? fs * .95 + 8 : 0); cw = Math.min((areaW - gap * (cols - 1)) / cols, ((areaH - gap * (rows - 1)) / rows - eraH - capH) * 55 / 85); }
@@ -2252,7 +2257,8 @@ function viewMontarWl() {
   return `<div class="btabs">${wlBoards().map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-wlb="${x.id}">${esc(x.nome || 'wishlist')}</button>`).join('')}<button class="btn sm soft" data-act="wl-novo">${ic('plus', 16)} Nova</button></div>
     ${!state.wlEdit ? `<div class="row wlbar"><button class="btn soft" data-act="wl-editar">${ic('pen', 16)} Editar wishlist</button><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button></div>` : `<div class="card wlopts">
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
-      <label>Vagas (digite o número)<input type="text" inputmode="numeric" id="wl-vagas" value="${b.vagas}" autocomplete="off"></label>
+      <label>Vagas por página (até 50)<input type="text" inputmode="numeric" id="wl-vagas" value="${wlPP(b)}" autocomplete="off"></label>
+      <div class="full row"><small class="muted">Páginas: <b>${wlPags(b)}</b></small><button type="button" class="btn soft sm" data-act="wl-pag-mais">${ic('plus', 15)} Adicionar página</button>${wlPags(b) > 1 ? `<button type="button" class="btn ghost sm" data-act="wl-pag-menos">${ic('trash', 15)} Tirar a última página</button>` : ''}</div>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="full"><small class="muted">Textos de cada vaga</small><div class="seg"><label class="pg"><input type="checkbox" id="wl-mera" ${b.mEra !== false ? 'checked' : ''}> Era em cima</label><label class="pg"><input type="checkbox" id="wl-mpob" ${b.mPob !== false ? 'checked' : ''}> Photocard embaixo</label><label class="pg"><input type="checkbox" id="wl-nomes" ${b.nomes ? 'checked' : ''}> Nome do membro</label></div></div>
       <label>Fonte <small class="muted">(use as setinhas ou role e toque)</small><select id="wl-fonte" size="7" class="fontlist"><option value="" ${!b.fonte ? 'selected' : ''}>A mesma do site</option>${FONTES.map(([id, fam, desc]) => { carregaFonte(fam); return `<option value="${id}" ${b.fonte === id ? 'selected' : ''} style="font-family:'${fam}'">${fam} · ${desc}</option>`; }).join('')}</select></label>
@@ -2269,18 +2275,18 @@ function viewMontarWl() {
       <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button><button class="btn pri sm" data-act="wl-pronto">${ic('check', 15)} Concluir</button></div>
     </div>`}
     <div class="bwrap">
-      <div><div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
+      <div class="wlpags">${Array.from({ length: wlPags(b) }, (_, pg) => { const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b); return `<div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
         ${wlEnfHtml(b)}<div class="wltit">${(b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 2).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${(b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 2).reverse().map(k => ic(k, 22)).join('')}</div>
-        <div class="wlgrid" style="${(() => { const L = wlLayout(b); const r = v => `calc(var(--wlw) * ${(v / WLW).toFixed(5)})`; return `grid-template-columns:repeat(${L.cols},${r(L.cw)});gap:${r(L.gap)};--wfs:${r(L.fs)};top:${r(L.y0)}`; })()}">${Array.from({ length: b.vagas }, (_, i) => { const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
-          return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>
-      </div></div>
+        <div class="wlgrid" style="${(() => { const L = wlLayout(b); const r = v => `calc(var(--wlw) * ${(v / WLW).toFixed(5)})`; return `display:flex;flex-wrap:wrap;justify-content:center;margin:0 auto;width:${r(L.cols * L.cw + (L.cols - 1) * L.gap + 1)};gap:${r(L.gap)};--cw:${r(L.cw)};--wfs:${r(L.fs)};top:${r(L.y0)}`; })()}">${Array.from({ length: i1 - i0 }, (_, ii) => { const i = i0 + ii; const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
+          return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>${np > 1 ? `<span class="wlpgn">${pg + 1}/${np}</span>` : ''}</div>`; }).join('')}
+      </div>
       <aside class="panel card"><h3>Sua wishlist</h3>
         <label class="search">${ic('search', 18)}<input id="wl-q" type="search" placeholder="Buscar…" value="${esc(state.wlq || '')}"></label>
         <div class="plist">${quero.filter(c => !q || textOf(c).includes(q)).reverse().map(c => `<div role="button" tabindex="0" class="pcard ${state.wlPick?.card === c.id ? 'pick' : ''} ${Object.values(b.slots || {}).includes(c.id) ? 'in' : ''}" data-wlcard="${c.id}" draggable="true">${phOf(c)}<small>${esc(c.membro || '')}</small></div>`).join('') || '<p class="note">Sua wishlist está vazia. Adicione PCs primeiro.</p>'}</div>
         <p class="note">Arraste um PC para uma vaga, ou toque no PC e depois na vaga. Dá para arrastar de uma vaga para outra para trocar de lugar.</p></aside>
     </div>`;
 }
-async function wlCanvas(b) {
+async function wlCanvas(b, pg = 0) {
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', s = state.settings;
   if (b.fonte) { carregaFonte(fonteOf(b.fonte)[1]); try { await document.fonts.load(`700 30px "${fonteOf(b.fonte)[1]}"`); } catch { } }
   const font = b.fonte ? `"${fonteOf(b.fonte)[1]}", sans-serif` : getComputedStyle(document.body).fontFamily;
@@ -2296,8 +2302,9 @@ async function wlCanvas(b) {
   x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 74px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 125);
   const tw = x.measureText(tit).width; x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 98, 36); heart(x, W / 2 + tw / 2 + 50, 98, 36);
   const falhou = [];
-  for (let i = 0; i < b.vagas; i++) {
-    const col = i % cols, row = Math.floor(i / cols), px = pad + col * (cw + gap), py0 = L.y0 + row * (eraH + ch + capH + gap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
+  const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b);
+  for (let i = i0; i < i1; i++) {
+    const col = (i - i0) % cols, row = Math.floor((i - i0) / cols), naLinha = Math.min(cols, (i1 - i0) - row * cols), px = pad + (cols - naLinha) * (cw + gap) / 2 + col * (cw + gap), py0 = L.y0 + row * (eraH + ch + capH + gap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
     const fit = t => { while (t && x.measureText(t).width > cw) t = t.slice(0, -1); return t; };
     if (eraH && tx.era) { x.textAlign = 'center'; x.fillStyle = ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + fs * .8); }
     x.save(); x.shadowColor = 'rgba(30,20,50,.2)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, px, py, cw, ch, 16); x.fill(); x.restore();
@@ -2310,17 +2317,22 @@ async function wlCanvas(b) {
   }
   x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText([s.arroba ? '@' + s.arroba.replace(/^@/, '') : s.nome || '', 'WTB ♡'].filter(Boolean).join('  ·  '), 45, H - 34);
   x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('my collection', W - 76, H - 34); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 52, H - 60, 24);
+  if (np > 1) { x.textAlign = 'center'; x.fillStyle = ink; x.font = `800 28px ${font}`; x.fillText(`${pg + 1}/${np}`, W / 2, H - 34); }
   return { canvas: c, falhou };
 }
 async function wlBaixar() {
   const b = wlBoard(); if (!b) return;
   showModal(`<h2>Baixar a wishlist</h2><div class="bprev" id="wlprev"><p class="muted">Montando…</p></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="wlshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="wldown">${ic('down', 16)} Baixar</button></div>`);
-  const { canvas, falhou } = await wlCanvas(b); canvas.className = 'bprevimg'; $('#wlprev').innerHTML = ''; $('#wlprev').append(canvas);
+  const np = wlPags(b), cvs = [], falhou = []; for (let pg = 0; pg < np; pg++) { const r = await wlCanvas(b, pg); r.canvas.className = 'bprevimg'; cvs.push(r.canvas); falhou.push(...r.falhou); }
+  $('#wlprev').innerHTML = ''; cvs.forEach(c => $('#wlprev').append(c));
+  if (np > 1) $('#wlprev').insertAdjacentHTML('afterbegin', `<p class="note">${np} páginas. Ao baixar, vêm todas juntas num arquivo .zip.</p>`);
   if (falhou.length) $('#wlprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))} (foto de link de outro site).</p>`);
-  const arq = async () => new File([await new Promise(r => canvas.toBlob(r, 'image/jpeg', .93))], `${(b.nome || 'wishlist').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'wishlist'}.jpg`, { type: 'image/jpeg' });
-  $('#wldown').onclick = async () => { const f = await arq(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); toast('Imagem baixada'); };
-  $('#wlshare') && ($('#wlshare').onclick = async () => { const f = await arq(); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); } catch { } });
+  const base = (b.nome || 'wishlist').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'wishlist';
+  const arqs = () => Promise.all(cvs.map(async (c, i) => new File([await new Promise(r => c.toBlob(r, 'image/jpeg', .93))], np > 1 ? `${base} ${i + 1}.jpg` : `${base}.jpg`, { type: 'image/jpeg' })));
+  const down = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); };
+  $('#wldown').onclick = async () => { const fs = await arqs(); if (fs.length === 1) { down(fs[0], fs[0].name); return toast('Imagem baixada'); } const JSZip = await zipLib(), zip = new JSZip(); fs.forEach(f => zip.file(f.name, f)); down(await zip.generateAsync({ type: 'blob' }), base + '.zip'); toast(`${fs.length} imagens baixadas`); };
+  $('#wlshare') && ($('#wlshare').onclick = async () => { const fs = await arqs(); try { if (navigator.canShare({ files: fs })) await navigator.share({ files: fs }); } catch { } });
 }
 
 // arrastar na wishlist montada
@@ -3317,7 +3329,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'wl-vagas') { const b = wlBoard(); b.vagas = Math.max(1, Math.min(60, parseInt(t.value) || 1)); for (const k in b.slots || {}) if (+k >= b.vagas) delete b.slots[k]; wlSalva(); render(); return; }
+  if (t.id === 'wl-vagas') { const b = wlBoard(); const ant = wlPP(b), nv = Math.max(1, Math.min(50, parseInt(t.value) || 1)); if (parseInt(t.value) > 50) toast('O limite é 50 vagas por página. Use “Adicionar página” para ter mais.'); const nov = {}, nt = {}, ntx = {}; for (const k in b.slots || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nov[pg * nv + j] = b.slots[k]; } for (const k in b.tenho || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) nt[pg * nv + j] = b.tenho[k]; } for (const k in b.textos || {}) { const pg = Math.floor(k / ant), j = k % ant; if (j < nv) ntx[pg * nv + j] = b.textos[k]; } b.slots = nov; b.tenho = nt; b.textos = ntx; b.pags = wlPags(b); b.vagas = nv; wlSalva(); render(); return; }
   if (t.id === 'estado') { state.estado = t.value; fillGrid(); }
   else if (t.id === 'ordem') { state.ordem = t.value; fillGrid(); }
   else if (t.id === 'pm') { state.pm = t.value; fillPanel(); }
@@ -3371,7 +3383,9 @@ document.addEventListener('click', async e => {
     case 'wl-baixar': return wlBaixar();
     case 'wl-fundo': { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const b = wlBoard(), r = await store.putFile(await shrink(f, 1800, .86), 'jpg'); if (b.fundo?.path) store.dropFile(b.fundo.path); b.fundo = { ...(b.fundo || {}), url: r.url, path: r.path }; wlSalva(); render(); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; return inp.click(); }
     case 'wl-semfundo': { const b = wlBoard(); if (b.fundo?.path) store.dropFile(b.fundo.path); delete b.fundo; wlSalva(); return render(); }
-    case 'wl-auto': { const b = wlBoard(), q = state.cards.filter(c => c.estado === 'quero').reverse(), usados = new Set(Object.values(b.slots || {})); b.slots ||= {}; let k = 0; for (let i = 0; i < b.vagas; i++) { if (b.slots[i] && cardById(b.slots[i])) continue; while (k < q.length && usados.has(q[k].id)) k++; if (k < q.length) { if (b.textos) delete b.textos[i]; b.slots[i] = q[k].id; usados.add(q[k++].id); } } wlSalva(); return render(); }
+    case 'wl-pag-mais': { const b = wlBoard(); b.pags = wlPags(b) + 1; wlSalva(); render(); toast('Página adicionada'); return; }
+    case 'wl-pag-menos': { const b = wlBoard(), np = wlPags(b); if (np < 2) return; const i0 = (np - 1) * wlPP(b); if (Object.keys(b.slots || {}).some(k => +k >= i0 && b.slots[k]) && !armed(document.querySelector('[data-act="wl-pag-menos"]'), 'A última página tem PCs. Clique de novo para tirar')) return; for (const k in b.slots || {}) if (+k >= i0) delete b.slots[k]; b.pags = np - 1; wlSalva(); render(); return; }
+    case 'wl-auto': { const b = wlBoard(), q = state.cards.filter(c => c.estado === 'quero').reverse(), usados = new Set(Object.values(b.slots || {})); b.slots ||= {}; let k = 0; for (let i = 0; i < wlTot(b); i++) { if (b.slots[i] && cardById(b.slots[i])) continue; while (k < q.length && usados.has(q[k].id)) k++; if (k < q.length) { if (b.textos) delete b.textos[i]; b.slots[i] = q[k].id; usados.add(q[k++].id); } } wlSalva(); return render(); }
     case 'wl-limpar': { const b = wlBoard(); b.slots = {}; wlSalva(); return render(); }
     case 'wl-excluir': { if (!armed(A('[data-act]'), 'Clique de novo para excluir')) return; state.settings.wlBoards = wlBoards().filter(x => x.id !== state.wlBoard); state.wlBoard = null; wlSalva(); return render(); }
     case 'vcopiar': { const u = $('#s-vurl').value; navigator.clipboard?.writeText(u).then(() => toast('Link copiado!'), () => { $('#s-vurl').select(); toast('Selecionei o link: é só copiar'); }); return; }
