@@ -505,3 +505,31 @@ begin
 end $f$;
 revoke all on function colecao.admin_erro_corrigido(bigint) from public, anon;
 grant execute on function colecao.admin_erro_corrigido(bigint) to authenticated;
+
+-- my-collection: sugestão/problema atendido -> aviso no sininho da pessoa
+alter table colecao.sugestoes add column if not exists atendida_em timestamptz;
+create or replace function colecao.admin_sugestoes() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'email', s.email, 'texto', s.texto, 'lida', s.lida, 'atendida_em', s.atendida_em, 'created_at', s.created_at) order by s.created_at desc) from colecao.sugestoes s), '[]'::jsonb);
+end $f$;
+create or replace function colecao.admin_sugestao_atendida(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $f$
+declare s colecao.sugestoes; prob boolean; trecho text;
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  select * into s from colecao.sugestoes where id = p_id;
+  if s.id is null or s.atendida_em is not null then return; end if;
+  prob := s.texto like '[Problema]%';
+  trecho := btrim(regexp_replace(s.texto, '^\[(Problema|Sugestão)\]\s*', ''));
+  if length(trecho) > 90 then trecho := left(trecho, 90) || '…'; end if;
+  insert into colecao.avisos (user_id, titulo, texto) values (s.user_id,
+    case when prob then 'Problema resolvido ✅' else 'Sua sugestão virou realidade! 💜' end,
+    case when prob then 'O problema que você nos contou foi resolvido. Obrigada por avisar, você ajudou muito! Atualize o site para pegar a correção.'
+         else 'A ideia que você enviou foi aceita e já está no site. Obrigada por contribuir para deixar o My Collection Kpop cada vez melhor! Atualize o site para ver a novidade.' end
+    || ' Você escreveu: "' || trecho || '"');
+  update colecao.sugestoes set atendida_em = now(), lida = true where id = p_id;
+end $f$;
+revoke all on function colecao.admin_sugestao_atendida(uuid) from public, anon;
+grant execute on function colecao.admin_sugestao_atendida(uuid) to authenticated;
