@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208171528';
+const BUILD = '20261208171751';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2430,12 +2430,20 @@ function viewConfig() {
       : '<p class="muted sm">Por enquanto tudo fica salvo só neste navegador. Quando o site estiver no ar com contas, exporte aqui e importe lá para levar tudo.</p>'}
     </section></div><div id="cfgbar" class="card"></div>`;
 }
+function armGeralHtml(a) { const n = v => Number(v || 0).toLocaleString('pt-BR'); return (a => { if (!a) return ''; const GB = 1073741824, tam = b => b >= GB ? (b / GB).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' GB' : (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
+      const barra = (rot, usado, lim, sub) => { const pc = Math.min(100, usado / lim * 100), cor = pc >= 90 ? '#dc2626' : pc >= 70 ? '#f59e0b' : 'var(--accent)'; return `<div class="armbar"><div class="row" style="justify-content:space-between"><b>${rot}</b><span><b>${tam(usado)}</b> <small class="muted">de ${tam(lim)} · ${pc.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</small></span></div><div class="armtrilho"><i style="width:${Math.max(pc, .6)}%;background:${cor}"></i></div><small class="muted">${sub}</small></div>`; };
+      return `<section class="card adm-list"><h3>Armazenamento geral do site <span class="chip">só você vê</span></h3>
+        ${barra('Fotos (PCs, CEGs, wishlists)', +a.fotos_bytes, 100 * GB, `${n(a.fotos_n)} arquivos · ${n(a.pessoas_com_fotos)} pessoas com fotos · média ${tam(a.pessoas_com_fotos ? a.fotos_bytes / a.pessoas_com_fotos : 0)} por pessoa`)}
+        ${barra('Banco de dados (textos e listas)', +a.banco_bytes, 8 * GB, 'Coleções, binders, CEGs, wishlists e configurações')}
+        <p class="note" style="margin:4px 0 8px">Limites incluídos no seu plano Pro do Supabase. Passando disso, o Supabase cobra o excedente (dentro do teto de gastos que você definir). Cada pessoa pode usar até 1 GB de fotos.</p>
+        ${(a.top || []).length ? `<details class="sug"><summary><b>Quem mais usa espaço</b> <small class="muted">top ${a.top.length}</small></summary><table class="armtop">${a.top.map(x => `<tr><td>${esc(x.email || '(conta apagada)')}</td><td>${n(x.n)} fotos</td><td><b>${tam(+x.bytes)}</b></td></tr>`).join('')}</table></details>` : ''}</section>`; })(a) }
 function viewArmazenamento() {
   if (store !== Cloud) { state.view = 'inicio'; return viewInicio(); }
-  return top('Armazenamento', 'Quanto espaço as suas fotos e arquivos estão usando.') + `<section class="card espcard"><div id="espaco"><p class="muted sm">Calculando…</p></div></section>`;
+  return top('Armazenamento', 'Quanto espaço as suas fotos e arquivos estão usando.') + `<section class="card espcard"><div id="espaco"><p class="muted sm">Calculando…</p></div></section>${Cloud.admin ? '<div id="armgeral"><p class="muted sm">Calculando o armazenamento geral…</p></div>' : ''}`;
 }
 async function fillEspaco() {
   const el = $('#espaco'); if (!el || store !== Cloud) return;
+  if (Cloud.admin && $('#armgeral')) Cloud.sb.rpc('admin_armazenamento').then(({ data, error }) => { const g = $('#armgeral'); if (g) g.innerHTML = error ? `<p class="muted sm">${/permiss|42501|aal/i.test(error.message) ? 'Para ver o armazenamento geral, entre antes na Administração com o código do app autenticador.' : 'Não deu para calcular o armazenamento geral agora.'}</p>` : armGeralHtml(data); });
   const { data: e, error } = await Cloud.sb.rpc('meu_espaco'); if (!$('#espaco')) return;
   if (error || !e) { el.innerHTML = '<p class="muted sm">Não deu para calcular agora.</p>'; return; }
   const n = v => Number(v || 0).toLocaleString('pt-BR');
@@ -3004,7 +3012,7 @@ async function fillAdmin() {
   const box = $('#adm'); if (!box) return;
   const { data: al } = await Cloud.sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (al?.currentLevel !== 'aal2') return admMfa(box);
-  const [{ data: d, error }, sg, ap, er, am] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras'), Cloud.sb.rpc('admin_erros'), Cloud.sb.rpc('admin_armazenamento')]);
+  const [{ data: d, error }, sg, ap, er] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras'), Cloud.sb.rpc('admin_erros')]);
   const erros = er?.data || [];
   if (erros[0]?.created_at && erros[0].created_at > (state.settings.admErrVisto || '')) { state.settings.admErrVisto = erros[0].created_at; store.saveSettings(state.settings).catch(() => { }); }
   ADMAV.err = 0; ADMAV.sug = (sg?.data || []).filter(x => !x.lida).length; atualizaSino();
@@ -3018,13 +3026,6 @@ async function fillAdmin() {
       ${stat('album', 'warn', 'Photocards salvos', n(d.pcs), `${n(d.binders)} binders · ${n(d.cegs)} CEGs`)}
       ${stat('image', '', 'Fotos guardadas', n(d.fotos), `${Number(d.mb || 0).toLocaleString('pt-BR')} MB no total`)}
     </div>
-    ${(a => { if (!a) return ''; const GB = 1073741824, tam = b => b >= GB ? (b / GB).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' GB' : (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
-      const barra = (rot, usado, lim, sub) => { const pc = Math.min(100, usado / lim * 100), cor = pc >= 90 ? '#dc2626' : pc >= 70 ? '#f59e0b' : 'var(--accent)'; return `<div class="armbar"><div class="row" style="justify-content:space-between"><b>${rot}</b><span><b>${tam(usado)}</b> <small class="muted">de ${tam(lim)} · ${pc.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</small></span></div><div class="armtrilho"><i style="width:${Math.max(pc, .6)}%;background:${cor}"></i></div><small class="muted">${sub}</small></div>`; };
-      return `<div class="card adm-list"><h3>Armazenamento geral</h3>
-        ${barra('Fotos (PCs, CEGs, wishlists)', +a.fotos_bytes, 100 * GB, `${n(a.fotos_n)} arquivos · ${n(a.pessoas_com_fotos)} pessoas com fotos · média ${tam(a.pessoas_com_fotos ? a.fotos_bytes / a.pessoas_com_fotos : 0)} por pessoa`)}
-        ${barra('Banco de dados (textos e listas)', +a.banco_bytes, 8 * GB, 'Coleções, binders, CEGs, wishlists e configurações')}
-        <p class="note" style="margin:4px 0 8px">Limites incluídos no seu plano Pro do Supabase. Passando disso, o Supabase cobra o excedente (dentro do teto de gastos que você definir). Cada pessoa pode usar até 1 GB de fotos.</p>
-        ${(a.top || []).length ? `<details class="sug"><summary><b>Quem mais usa espaço</b> <small class="muted">top ${a.top.length}</small></summary><table class="armtop">${a.top.map(x => `<tr><td>${esc(x.email || '(conta apagada)')}</td><td>${n(x.n)} fotos</td><td><b>${tam(+x.bytes)}</b></td></tr>`).join('')}</table></details>` : ''}</div>`; })(am?.data)}
     <div class="card adm-list"><h3>Sugestões e problemas ${d.sugestoes ? `<span class="chip bad">${n(d.sugestoes)} nova${d.sugestoes === 1 ? '' : 's'}</span>` : ''}</h3>
       ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${(m => m ? `<span class="chip ${m[1] === 'Problema' ? 'bad' : 'ok'}">${m[1]}</span> ` + esc(x.texto.slice(m[0].length)) : esc(x.texto))(/^\[(Problema|Sugestão)\] /.exec(x.texto || ''))}</p></div><div class="row" style="gap:6px;flex:none">${x.atendida_em ? `<span class="chip ok">Atendida ${new Date(x.atendida_em).toLocaleDateString('pt-BR')}</span>` : `<button class="btn pri sm" data-sugok="${x.id}" data-prob="${/^\[Problema\]/.test(x.texto || '') ? 1 : 0}">${ic('check', 15)} ${/^\[Problema\]/.test(x.texto || '') ? 'Resolvido' : 'Atendida'}</button>`}<button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button></div></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
     </div>
