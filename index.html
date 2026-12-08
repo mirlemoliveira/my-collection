@@ -542,7 +542,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208035645';
+const BUILD = '20261208040032';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -758,6 +758,7 @@ async function boot() {
     applySettings();
     render();
     if (store === Cloud && !state.settings.boasVindas) setTimeout(boasVindas, 400);
+    setTimeout(migraLinks, 6000);
   } catch (e) {
     console.error(e);
     $('#main').innerHTML = `<div class="empty"><h2>Não consegui carregar</h2><p>${esc(e.message || e)}</p><button class="btn" data-act="reload">Tentar de novo</button></div>`;
@@ -765,6 +766,32 @@ async function boot() {
 }
 async function save(t, o) { if (t === 'cards' && ehMeu(o) && o.pasta_id === undefined) o.pasta_id = pastaAuto(o.membro); const i = state[t].findIndex(x => x.id === o.id); if (i >= 0) state[t][i] = o; else state[t].push(o); await store.save(t, o); }
 async function removeRow(t, id) { state[t] = state[t].filter(x => x.id !== id); await store.remove(t, id); }
+// Foto de link de outro site: busca pelo servidor (função colecao-img) e devolve a imagem para guardar uma cópia.
+// Funciona com link direto da foto e com link de página (pin, post, loja). Sem conta online, tenta direto pelo navegador.
+const ehNossaFoto = u => !u || u.startsWith('data:') || u.startsWith('blob:') || (store === Cloud && CONFIG.SUPABASE_URL && u.startsWith(CONFIG.SUPABASE_URL));
+async function baixaLink(u) {
+  u = (u || '').trim(); if (!/^https?:\/\//i.test(u)) return null;
+  if (store === Cloud && Cloud.user) {
+    try { const { data, error } = await Cloud.sb.functions.invoke('colecao-img', { body: { url: u } }); if (!error && data instanceof Blob && data.type.startsWith('image/') && data.size > 500) return await shrink(data, 1400, .88); } catch { }
+  }
+  try { const r = await fetch(u, { referrerPolicy: 'no-referrer' }); if (r.ok) { const b = await r.blob(); if (b.type.startsWith('image/')) return await shrink(b, 1400, .88); } } catch { }
+  return null;
+}
+// PCs antigos salvos com link: em segundo plano, guarda uma cópia de cada foto (um por vez, sem travar a tela)
+let migrandoLinks = false;
+async function migraLinks() {
+  if (migrandoLinks || store !== Cloud || !Cloud.user) return; migrandoLinks = true;
+  let falhou; try { falhou = new Set(JSON.parse(localStorage.getItem('mc-linkfalhou') || '[]')); } catch { falhou = new Set(); }
+  const meu = o => !o.user_id || o.user_id === Cloud.user.id;
+  const fila = [...state.cards.map(o => ['cards', o]), ...state.ceg_itens.map(o => ['ceg_itens', o])].filter(([, o]) => o.img && !o.img_path && /^https?:/i.test(o.img) && !ehNossaFoto(o.img) && !falhou.has(o.id) && meu(o));
+  let n = 0;
+  for (const [t, o] of fila.slice(0, 300)) {
+    const b = await baixaLink(o.img);
+    if (b) { try { await setImg(o, b); await save(t, o); n++; } catch { } } else { falhou.add(o.id); try { localStorage.setItem('mc-linkfalhou', JSON.stringify([...falhou].slice(-2000))); } catch { } }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  migrandoLinks = false; if (n && $('#modal').hidden && !document.activeElement?.matches?.('input,textarea,select')) render();
+}
 async function setImg(o, blob, field = 'img', pathField = 'img_path') {
   const old = o[pathField]; const r = await store.putFile(blob, 'jpg');
   o[field] = r.url; o[pathField] = r.path;
@@ -1206,7 +1233,7 @@ function openCard(id, preset = {}, presetBlob = null) {
   $('#f-trocar').onclick = () => $('#file').click();
   $('#f-girar').onclick = async () => {
     try {
-      let src = blobs[0]; if (!src) { const u = $('#f-link').value.trim() || (!semFoto && c.img); if (!u) return; src = await fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }); }
+      let src = blobs[0]; if (!src) { const u = $('#f-link').value.trim() || (!semFoto && c.img); if (!u) return; src = await baixaLink(u); if (!src) throw 0; }
       const bmp = await createImageBitmap(src), cv = await girarBitmap(bmp, 1), nb = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
       blobs = [nb]; semFoto = false; $('#f-link').value = ''; $('#drop').innerHTML = `<img src="${URL.createObjectURL(nb)}" alt="">`; updFoto();
     } catch { toast('Não consegui girar essa foto (o site de origem não deixa). Baixe e envie pela galeria.', 5000); }
@@ -1214,11 +1241,18 @@ function openCard(id, preset = {}, presetBlob = null) {
   $('#f-semfoto').onclick = () => { blobs = []; semFoto = true; $('#f-link').value = ''; $('#drop').innerHTML = `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`; $('#fnote').textContent = 'A foto sai quando você salvar.'; updFoto(); };
   if (presetBlob) { blobs = [presetBlob]; $('#drop').innerHTML = `<img src="${URL.createObjectURL(presetBlob)}" alt="">`; $('#fnote').textContent = c.cat ? 'Dados preenchidos pelo template. Confira o membro antes de salvar.' : ''; }
   updFoto();
-  $('#f-link').oninput = e => { const v = e.target.value.trim(); if (v) { blobs = []; semFoto = false; $('#drop').innerHTML = `<img referrerpolicy="no-referrer" src="${esc(v)}" alt="">`; } updFoto(); };
+  let linkT, linkGen = 0, linkBusca = null;
+  $('#f-link').oninput = e => { const v = e.target.value.trim(); if (v) { blobs = []; semFoto = false; $('#drop').innerHTML = `<img referrerpolicy="no-referrer" src="${esc(v)}" alt="">`; } updFoto();
+    clearTimeout(linkT); if (!v) return; const my = ++linkGen;
+    linkT = setTimeout(() => { $('#fnote').textContent = 'Copiando a foto do link…'; linkBusca = baixaLink(v).then(b => { if (my !== linkGen) return; linkBusca = null;
+      if (b) { blobs = [b]; $('#drop').innerHTML = `<img src="${URL.createObjectURL(b)}" alt="">`; $('#fnote').textContent = 'Foto copiada do link ✓ (fica guardada mesmo se o link sair do ar)'; }
+      else $('#fnote').textContent = /pinterest|instagram|x\.com|twitter|weverse/i.test(v) ? 'Não consegui copiar a foto desse link. Esse site não deixa: salve a foto no celular e envie pela galeria.' : 'Não consegui copiar a foto desse link. Confira se é o link da foto ou envie pela galeria.';
+      updFoto(); }); }, 500); };
   if (!isNew) $('#del').onclick = async e => { if (!armed(e.currentTarget, 'Clique de novo para excluir')) return; closeModal(); await deleteCard(c.id); };
   $('#save').onclick = async () => {
     const btn = $('#save'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
+      if (linkBusca) { btn.textContent = 'Copiando a foto…'; await linkBusca; btn.textContent = 'Salvando…'; }
       for (const k of ['membro', 'album', 'versao', 'pob', 'nome']) c[k] = $('#f-' + k).value.trim();
       c.estado = $('#f-estado').value;
       if (c.estado === 'ceg') {
