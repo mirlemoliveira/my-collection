@@ -501,6 +501,7 @@ input[type=color]{padding:3px;height:42px}
 .gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .vermais{margin-top:8px}
 .ftam{display:flex;align-items:center;gap:12px;font-size:13px}.ftam input{flex:1;max-width:320px}.ftam b{min-width:48px}
+.sets[data-cfgsec=fonte] .fontes{grid-template-columns:repeat(3,1fr);gap:5px}.sets[data-cfgsec=fonte] .fonte{padding:6px 7px}.sets[data-cfgsec=fonte] .fonte b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sets[data-cfgsec=fonte] .fonte small{font-size:10px}.ftam{flex-direction:row!important;align-items:center!important}.corestxt{gap:6px!important}.cortxt{flex-direction:row!important;align-items:center;gap:8px!important}.cortxt>span{flex:0 0 74px;font-size:12px!important}.cortxt .bcores{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:2px;scrollbar-width:none}.cortxt .bcores::-webkit-scrollbar{display:none}.cortxt .bcores button,.cortxt .bcor-livre{flex:none;width:24px!important;height:24px!important}
 .corestxt{display:flex;flex-direction:column;gap:10px}.cortxt{display:flex;flex-direction:column;gap:6px}.cortxt>span{font-size:13px;font-weight:600}
 .tadjbtn,.tadjbtn:hover{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}.tadjbtn:hover{background:#b91c1c!important}.tadjbtn svg{stroke:#fff}.tnav{display:flex;align-items:center;gap:6px}.tnav .iconbtn{width:38px;height:38px}.wlfaixa{position:absolute!important;left:0;right:0;top:0;height:calc(var(--wlw) * 240 / 1240);background:var(--fx);display:flex;align-items:center;justify-content:center}.wlfaixa span{color:#fff;font-weight:800;text-transform:uppercase;font-size:calc(var(--wlw) * .085);letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.18);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wlfaixa img{position:absolute;right:calc(var(--wlw) * .045);top:calc(var(--wlw) * .03);width:calc(var(--wlw) * .17);height:calc(var(--wlw) * .17);border-radius:50%;object-fit:cover;border:calc(var(--wlw) * .009) solid #fff;box-shadow:0 0 0 calc(var(--wlw) * .011) var(--fx),0 6px 18px rgba(0,0,0,.18)}
@@ -573,7 +574,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208173404';
+const BUILD = '20261208173609';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2405,10 +2406,9 @@ function viewConfig() {
         <label>Suavizar a imagem<input type="range" id="s-veil" min="0" max="0.95" step="0.05" value="${s.veil ?? 0.6}"></label></div>` : ''}
     </section>
     <section class="box card" data-cs="fonte"><h3>Fonte</h3>
-      <p class="note" style="margin:0 0 6px">Tamanho do texto</p>
-      <label class="ftam">Tamanho<input type="range" id="s-fzoom" min="0.6" max="1.3" step="0.01" value="${s.fonteZoom || 1}"><b id="s-fzoom-v">${Math.round((s.fonteZoom || 1) * 100)}%</b></label>
+      <label class="ftam">Tamanho do texto<input type="range" id="s-fzoom" min="0.6" max="1.3" step="0.01" value="${s.fonteZoom || 1}"><b id="s-fzoom-v">${Math.round((s.fonteZoom || 1) * 100)}%</b></label>
       <p class="note" style="margin:10px 0 6px">Estilo da letra</p>
-      <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · My Collection Kpop</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
+      <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 6 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · Kpop</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
       <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
       <p class="note" style="margin:12px 0 6px">Cores das letras</p>
       <div class="corestxt">${[['corTitulo', 'Títulos'], ['corTexto', 'Texto'], ['corSuave', 'Textos menores']].map(([k, l]) => `<div class="cortxt"><span>${l}</span><div class="bcores">${['#231d33', '#000000', '#3f3f46', '#1e3a8a', '#4c1d95', '#7c2d92', '#9d174d', '#7f1d1d', '#14532d', '#78350f', '#8b5cf6', '#ec4899', '#ffffff'].map(c => `<button type="button" data-cortxt="${k}" data-c="${c}" class="${s[k] === c ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="bcor-livre" title="Outra cor">${ic('plus', 15)}<input type="color" data-cortxtl="${k}" value="${s[k] || '#231d33'}"></label>${s[k] ? `<button type="button" class="btn ghost sm" data-cortxt="${k}" data-c="">Padrão</button>` : ''}</div></div>`).join('')}</div>
