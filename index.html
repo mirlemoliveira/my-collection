@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208171408';
+const BUILD = '20261208171528';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1054,7 +1054,31 @@ function stat(icon, cls, label, value, sub, barPct, barColor, go) {
 const imgTag = (o, cls = '') => o.img ? `<img class="${cls}" loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">` : '';
 const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro || 'PC'))}</div>`;
 
+// Botão voltar (celular/navegador): cada tela vira um passo do histórico; janelas abertas fecham com o voltar
+const NAVK = ['view', 'sub', 'cegId', 'comId', 'bmode', 'binderId', 'wlTab', 'wlEdit', 'ctab', 'vaba'];
+let navPop = false, navIgnora = 0;
+function navSync(full) {
+  try {
+    const k = JSON.stringify(NAVK.map(x => state[x] ?? null)), cur = history.state;
+    if (!cur?.mcnav) { history.replaceState({ mcnav: k, s: full, y: 0 }, ''); return; }
+    if (navPop) { navPop = false; history.replaceState({ ...cur, s: full }, ''); return; }
+    if (cur.mcnav === k || cur.modal) { history.replaceState({ ...cur, mcnav: k, s: full }, ''); return; }
+    history.replaceState({ ...cur, y: scrollY }, '');
+    history.pushState({ mcnav: k, s: full, y: 0 }, '');
+  } catch { }
+}
+addEventListener('popstate', e => {
+  if (navIgnora) { navIgnora--; return; }
+  if (!$('#modal').hidden) { closeModal(true); return; }
+  if ($('#sinopop')) $('#sinopop').remove();
+  $('#side')?.classList.remove('open');
+  const st = e.state; if (!st?.s) return;
+  Object.assign(state, st.s); navPop = true; render();
+  const y = st.y || 0; setTimeout(() => scrollTo(0, y), 60);
+});
 function render() {
+  const navFull = { view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, ctab: state.ctab, vaba: state.vaba, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem };
+  navSync(navFull);
   try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, ctab: state.ctab, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem })); } catch { }
   renderSide();
   const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, comunidade: viewComunidade, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, armazenamento: viewArmazenamento, admin: viewAdmin };
@@ -1240,7 +1264,7 @@ function fillGrid() {
 }
 
 // ===== Modal =====
-function showModal(html) { const m = $('#modal'); m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; }
+function showModal(html) { const m = $('#modal'); try { if (m.hidden && !history.state?.modal) history.pushState({ ...(history.state || {}), modal: true }, ''); } catch { } m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; }
 // listas da wishlist (vagas, fonte): depois de clicar, as setas do teclado mudam a opção, mesmo se a lista perder o foco
 { let alvo = null;
   document.addEventListener('pointerdown', e => { const l = e.target.closest?.('#wl-vagas, #wl-fonte'); alvo = l ? l.id : null; }, true);
@@ -1260,7 +1284,7 @@ function confirma(titulo, texto = '') {
     document.addEventListener('keydown', tec, true); document.body.append(d); d.querySelector('.cfmnao').focus();
   });
 }
-function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; m.onpaste = null; }
+function closeModal(peloVoltar) { const m = $('#modal'); const aberto = !m.hidden; m.hidden = true; m.innerHTML = ''; m.onpaste = null; if (aberto && !peloVoltar && history.state?.modal) { navIgnora++; history.back(); } }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 // setas do teclado passam para o template anterior/próximo
