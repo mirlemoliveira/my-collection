@@ -473,7 +473,7 @@ input[type=color]{padding:3px;height:42px}
 .tadjbtn,.tadjbtn:hover{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}.tadjbtn:hover{background:#b91c1c!important}.tadjbtn svg{stroke:#fff}.tnav{display:flex;align-items:center;gap:6px}.tnav .iconbtn{width:38px;height:38px}.ntwrap{overflow:auto;max-height:65vh;border-radius:10px}.ntzoom{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0 0 6px;text-align:left}.ntzoom input{flex:1;max-width:260px;margin:0}.ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444;cursor:move}.ntstage svg #nt-h{fill:#fff;stroke:#ef4444;stroke-width:6;cursor:nwse-resize}
 .termos{max-height:60vh;overflow:auto;font-size:14px;line-height:1.55}.termos h3{margin:14px 0 6px}.termos ul{padding-left:20px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
-.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+.sairside{margin:-2px 0 10px;color:var(--muted)!important}.sairbtn svg{stroke:#dc2626}.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .pc{position:relative}.pc .qtd{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;box-shadow:var(--sh)}
 .imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
 .bv{text-align:center;padding:10px 6px}.bv h2{margin:12px 0 8px}.bv p{color:var(--muted);max-width:420px;margin:0 auto}.bvic{width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft2);color:var(--accent)}
@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208025615';
+const BUILD = '20261208030454';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -561,6 +561,7 @@ const pf = (a, b) => pct(a, b).toLocaleString('pt-BR') + '%';
 const kb = n => n > 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
 
 const P = {
+  sair: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/>',
   home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
   album: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -907,13 +908,13 @@ function renderSide() {
     ${s.arroba ? `<span class="at">@${esc(s.arroba.replace(/^@/, ''))}</span>` : store === Cloud ? (s.mostrarEmail ? `<span class="at">${esc(Cloud.user.email)}</span>` : '') : '<span class="at">neste navegador</span>'}`;
   $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
   const t = theme();
-  $('#themebox').innerHTML = `<button class="btn sm full sugbtn" data-act="sugestao"><span class="sugstar">★</span> Sugestões e problemas</button>` + `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
+  $('#themebox').innerHTML = `<button class="btn sm full sugbtn" data-act="sugestao"><span class="sugstar">★</span> Sugestões e problemas</button>` + (store === Cloud && Cloud.user ? `<button class="btn sm full ghost sairside" data-act="sair">${ic('sair', 15)} Sair da conta</button>` : '') + `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
     <div class="dots">${THEMES.filter((x, i) => i < 11 || x.id === t.id).slice(0, 12).map(x => `<button class="dot ${x.id === t.id ? 'on' : ''}" style="background:${x.accent}" data-tema="${x.id}" title="${esc(x.nome)}"></button>`).join('')}</div>`;
 }
 function top(title, sub = '', actions = '') {
   const n = pendItems().length;
   return `<div class="top"><div>${title.startsWith('<') ? title : `<h1>${title}</h1>`}${sub ? `<p class="sub">${sub}</p>` : ''}</div>
-    <div class="top-act">${actions}<button class="iconbtn deskrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar o site">${ic('refresh')}</button><button class="iconbtn bell" data-go="inicio" aria-label="Lembretes">${ic('bell')}${n ? `<i>${n}</i>` : ''}</button><button class="avatar sm" data-go="config" aria-label="Perfil">${avatarHtml()}</button></div></div>`;
+    <div class="top-act">${actions}<button class="iconbtn deskrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar o site">${ic('refresh')}</button><button class="iconbtn bell" data-go="inicio" aria-label="Lembretes">${ic('bell')}${n ? `<i>${n}</i>` : ''}</button><button class="avatar sm" data-go="config" aria-label="Perfil">${avatarHtml()}</button>${store === Cloud && Cloud.user ? `<button class="iconbtn sairbtn" data-act="sair" aria-label="Sair da conta" title="Sair da conta">${ic('sair')}</button>` : ''}</div></div>`;
 }
 function stat(icon, cls, label, value, sub, barPct, barColor, go) {
   return `<div class="stat card${go ? ' clic' : ''}"${go ? ` data-go="${go}" role="button" tabindex="0"` : ''}><span class="ico ${cls}">${ic(icon)}</span><small>${label}</small><b>${value}</b><span>${sub || ''}</span>${barPct !== undefined ? `<div class="bar"><i style="width:${Math.min(100, barPct)}%;--c:${barColor || 'var(--accent)'}"></i></div>` : ''}</div>`;
@@ -3719,7 +3720,7 @@ document.addEventListener('click', async e => {
     case 'novo-item': return openItem(null);
     case 'notas': return openNotas();
     case 'add-arquivo': { const inp = $('#hidfile'); inp.accept = 'application/pdf,image/*'; inp.onchange = () => { const f = inp.files[0]; inp.value = ''; addArquivo(f); }; return inp.click(); }
-    case 'sair': return Cloud.sb.auth.signOut();
+    case 'sair': if (!(await confirma('Sair da conta?', 'Seus dados continuam salvos. É só entrar de novo com seu e-mail e senha.'))) return; return Cloud.sb.auth.signOut();
     case 'trocar-senha': return openTrocarSenha();
     case 'termos': return openTermos();
     case 'excluir-conta': return openExcluirConta();
