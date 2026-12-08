@@ -575,9 +575,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208181207';
+const BUILD = '20261208181801';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minha coleção → Binders|os filtros do painel Sua coleção agora ficam com o texto em uma linha só.';
+const NOVIDADE = 'Sininho';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -801,7 +801,7 @@ async function checaAdmin() {
 function abreSino(btn) {
   const old = $('#sinopop'); if (old) { old.remove(); return; }
   const n = pendItems().length, r = btn.getBoundingClientRect();
-  const itens = [...AVISOS.map(a => `<div class="sinoit"><span>${ic('check', 18)}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.texto || '')}</small><div class="row" style="gap:6px"><button class="btn pri sm" data-act="atualizar-versao">Atualizar</button><button class="btn soft sm" data-avlido="${a.id}">Ok, entendi</button></div></div></div>`), NOVAVER ? `<div class="sinoit"><span>${ic('spark', 18)}</span><div><b>Tem uma versão nova do site</b>${(([aba, txt]) => aba ? `<small class="novaba">✨ Novidade em <b>${esc(aba)}</b>${txt ? ': ' + esc(txt) : ''}</small>` : '')((NOVTXT || '').split('|'))}<small>Atualize para ver as novidades. Seus dados continuam salvos.</small><button class="btn pri sm" data-act="atualizar-versao">Atualizar versão</button></div></div>` : '',
+  const itens = [...AVISOS.map(a => `<div class="sinoit"><span>${ic('check', 18)}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.texto || '')}</small><div class="row" style="gap:6px"><button class="btn pri sm" data-act="atualizar-versao">Atualizar</button><button class="btn soft sm" data-avlido="${a.id}">Ok, entendi</button></div></div></div>`), NOVAVER ? `<div class="sinoit"><span>${ic('spark', 18)}</span><div><b>Tem uma versão nova do site</b>${(([aba, txt]) => aba ? `<small class="novaba">✨ Novidade em <b>${esc(aba)}</b></small>` : '')((NOVTXT || '').split('|'))}<small>Atualize para ver as novidades. Seus dados continuam salvos.</small><button class="btn pri sm" data-act="atualizar-versao">Atualizar versão</button></div></div>` : '',
     ADMAV.sug ? `<div class="sinoit"><span>${ic('star', 18)}</span><div><b>${ADMAV.sug} ${ADMAV.sug === 1 ? 'sugestão ou problema novo' : 'sugestões ou problemas novos'}</b><small>Enviados pelas pessoas e ainda não marcados como lidos.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
     ADMAV.err ? `<div class="sinoit"><span>${ic('alert', 18)}</span><div><b>${ADMAV.err} ${ADMAV.err === 1 ? 'erro novo no site' : 'erros novos no site'}</b><small>Registrados desde a última vez que você abriu a Administração.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
     n ? `<div class="sinoit"><span>${ic('wallet', 18)}</span><div><b>${n} ${n === 1 ? 'lembrete de pagamento' : 'lembretes de pagamento'}</b><small>Itens das CEGs com pagamento pendente.</small><button class="btn soft sm" data-act="sino-pend">Ver</button></div></div>` : ''].join('');
