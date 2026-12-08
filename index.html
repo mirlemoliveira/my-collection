@@ -473,7 +473,7 @@ input[type=color]{padding:3px;height:42px}
 .tadjbtn,.tadjbtn:hover{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}.tadjbtn:hover{background:#b91c1c!important}.tadjbtn svg{stroke:#fff}.tnav{display:flex;align-items:center;gap:6px}.tnav .iconbtn{width:38px;height:38px}.ntwrap{overflow:auto;max-height:65vh;border-radius:10px}.ntzoom{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0 0 6px;text-align:left}.ntzoom input{flex:1;max-width:260px;margin:0}.ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444;cursor:move}.ntstage svg #nt-h{fill:#fff;stroke:#ef4444;stroke-width:6;cursor:nwse-resize}
 .termos{max-height:60vh;overflow:auto;font-size:14px;line-height:1.55}.termos h3{margin:14px 0 6px}.termos ul{padding-left:20px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
-.sairside{margin:-2px 0 10px;color:var(--muted)!important}.sairbtn svg{stroke:#dc2626}.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+.sgtipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sgtipo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;text-align:center}.sgtipo span{font-size:24px}.sgtipo small{color:var(--muted);font-size:12px}.sgtipo.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}.sairside{margin:-2px 0 10px;color:var(--muted)!important}.sairbtn svg{stroke:#dc2626}.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .pc{position:relative}.pc .qtd{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;box-shadow:var(--sh)}
 .imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
 .bv{text-align:center;padding:10px 6px}.bv h2{margin:12px 0 8px}.bv p{color:var(--muted);max-width:420px;margin:0 auto}.bvic{width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft2);color:var(--accent)}
@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208030454';
+const BUILD = '20261208030700';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2270,15 +2270,24 @@ function openExcluirConta() {
   };
 }
 function openSugestao() {
-  showModal(`<h2>Sugestões e problemas</h2><div class="fields"><label class="full">Conte o que você quer sugerir ou o que deu errado<textarea id="sg-txt" rows="6"></textarea></label><p class="full note" style="margin:0">A administradora do site lê todas as mensagens.</p></div>
-    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="sg-ok">Enviar</button></div>`);
-  $('#sg-txt').focus();
+  let tipo = '';
+  showModal(`<h2>Sugestões e problemas</h2><div class="fields"><p class="full" style="margin:0"><b>O que você quer enviar?</b></p>
+      <div class="full sgtipos"><button type="button" class="sgtipo" data-sg="sugestao"><span>💡</span><b>Sugestão</b><small>Uma ideia para melhorar o site</small></button><button type="button" class="sgtipo" data-sg="problema"><span>⚠️</span><b>Problema</b><small>Algo que não funcionou</small></button></div>
+      <label class="full" id="sg-l" hidden><span id="sg-lbl"></span><textarea id="sg-txt" rows="6"></textarea></label><p class="full note" style="margin:0">A administradora do site lê todas as mensagens.</p></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="sg-ok" disabled>Enviar</button></div>`);
+  $$('[data-sg]').forEach(bt => bt.onclick = () => {
+    tipo = bt.dataset.sg; $$('[data-sg]').forEach(x => x.classList.toggle('on', x === bt));
+    $('#sg-l').hidden = false; $('#sg-ok').disabled = false;
+    $('#sg-lbl').textContent = tipo === 'problema' ? 'Conte o que aconteceu: em qual tela você estava, o que tentou fazer e o que deu errado' : 'Conte a sua ideia: o que você gostaria que o site tivesse ou fizesse diferente';
+    $('#sg-txt').focus();
+  });
   $('#sg-ok').onclick = async () => {
+    if (!tipo) return toast('Escolha se é uma sugestão ou um problema.');
     const texto = $('#sg-txt').value.trim(); if (!texto) return $('#sg-txt').focus();
     if (store !== Cloud) return toast('Entre na sua conta para enviar.');
-    const { error } = await Cloud.sb.from('sugestoes').insert({ texto: texto.slice(0, 4000), email: Cloud.user.email });
+    const { error } = await Cloud.sb.from('sugestoes').insert({ texto: (tipo === 'problema' ? '[Problema] ' : '[Sugestão] ') + texto.slice(0, 4000), email: Cloud.user.email });
     if (error) return toast('Não consegui enviar: ' + error.message, 5000);
-    closeModal(); toast('Mensagem enviada. Obrigada! 💜', 4000);
+    closeModal(); toast(tipo === 'problema' ? 'Problema enviado. Obrigada por avisar! 💜' : 'Sugestão enviada. Obrigada! 💜', 4000);
   };
 }
 function openTrocarSenha() {
@@ -2641,7 +2650,7 @@ async function fillAdmin() {
       ${stat('image', '', 'Fotos guardadas', n(d.fotos), `${Number(d.mb || 0).toLocaleString('pt-BR')} MB no total`)}
     </div>
     <div class="card adm-list"><h3>Sugestões e problemas ${d.sugestoes ? `<span class="chip bad">${n(d.sugestoes)} nova${d.sugestoes === 1 ? '' : 's'}</span>` : ''}</h3>
-      ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${esc(x.texto)}</p></div><button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
+      ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${(m => m ? `<span class="chip ${m[1] === 'Problema' ? 'bad' : 'ok'}">${m[1]}</span> ` + esc(x.texto.slice(m[0].length)) : esc(x.texto))(/^\[(Problema|Sugestão)\] /.exec(x.texto || ''))}</p></div><button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
     </div>
     <div class="card adm-list"><h3>Pessoas cadastradas</h3>
       ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span><span>Fotos</span><span>Apoio</span></div>` +
