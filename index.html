@@ -444,6 +444,7 @@ input[type=color]{padding:3px;height:42px}
 .selpc{position:relative}.selpc.picked{outline:3px solid var(--accent);outline-offset:-3px}.selck{position:absolute;top:10px;left:10px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--accent);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;z-index:2}.selpc.picked .selck{background:var(--accent)}
 .iaq{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px}.iaq.fim{display:block;border-radius:14px;color:var(--ink);font-weight:500;line-height:1.5;padding:10px 14px;margin-top:6px;background:var(--warnb,#fff7ed)}.iaq.fim b{display:block}.apoio{margin-top:6px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);font-weight:800}#iaquota{flex-basis:100%}
 .ntpub{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;font-weight:600;cursor:pointer}.ntpub input{margin:0;width:18px;height:18px}
+.somacol{color:var(--accent)}.pcval{color:var(--accent)!important;font-weight:700}
 .passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
@@ -527,7 +528,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208012348';
+const BUILD = '20261208012443';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -636,7 +637,7 @@ const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
   pastas: ['id', 'nome', 'pai', 'cor', 'created_at'],
   tpl_usuario: ['id', 'nome', 'img', 'img_path', 'meta', 'emb', 'col', 'publico', 'ordem', 'created_at'],
-  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'repasse', 'repasse_ceg', 'created_at'],
+  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'repasse', 'repasse_ceg', 'valor', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
@@ -994,7 +995,7 @@ function selBar() {
 function pcTile(c, placed) {
   if (state.selOn === 'colecao') return `<button class="pc selpc ${state.msel?.has(c.id) ? 'picked' : ''}" data-selpc="${c.id}"><span class="selck">${state.msel?.has(c.id) ? '✓' : ''}</span>${phOf(c, 'sem foto')}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div></button>`;
   return `<button class="pc" data-open="${c.id}">${phOf(c, 'sem foto')}
-    <div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small></div>
+    <div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${+c.valor > 0 ? `<small class="pcval">${fm(c.valor)}${(c.qtd || 1) > 1 ? ' cada' : ''}</small>` : ''}</div>
     ${c.estado !== 'vitrine' ? `<i class="embadge" title="${esc((ESTADOS.find(e => e[0] === estOf(c)) || [])[2] || '')}">${estEmoji(c)}</i>` : ''}${placed?.has?.(c.id) ? '<i class="badge r">no binder</i>' : ''}${(c.qtd || 1) > 1 ? `<i class="qtd">×${c.qtd}</i>` : ''}</button>`;
 }
 function viewColecao() {
@@ -1078,7 +1079,8 @@ function fillGrid() {
     membros().map(m => `<button data-membro="${esc(m)}" class="${state.membro === m ? 'on' : ''}">${esc(m)}<small>${count(m)}</small></button>`).join('');
   const list = sorted(base.filter(c => !state.membro || c.membro === state.membro));
   const placed = placedSet(), nm = membros().length;
-  $('#stats').textContent = `${list.length} de ${state.cards.filter(c => c.estado !== 'vitrine').length} PCs · ${nm} ${nm === 1 ? 'membro' : 'membros'}`;
+  { const soma = list.reduce((a, c) => a + (+c.valor || 0) * (c.qtd || 1), 0), comValor = list.filter(c => +c.valor > 0).length;
+    $('#stats').innerHTML = `${list.length} de ${state.cards.filter(c => c.estado !== 'vitrine').length} PCs · ${nm} ${nm === 1 ? 'membro' : 'membros'}${comValor ? ` · <b class="somacol">Valor: ${fm(soma)}</b>${comValor < list.length ? ` <span class="muted sm">(${comValor} de ${list.length} com valor)</span>` : ''}` : ''}`; }
   $('#grid').innerHTML = list.length ? list.map(c => pcTile(c, placed)).join('') : '<p class="muted">Nada encontrado com essa busca.</p>';
   state.selVis = list.map(c => c.id); selBar();
 }
@@ -1161,13 +1163,14 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label>Estado<select id="f-estado"><option value="tenho">⭐ Tenho</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
         <label id="f-qtd-l">Quantidade (cópias)<input type="number" id="f-qtd" min="1" max="99" value="${c.qtd || 1}"></label>
+        <label id="f-valor-l">Valor do item (R$, opcional)<input type="text" inputmode="decimal" id="f-valor" placeholder="0,00" value="${c.valor != null ? String(c.valor).replace('.', ',') : ''}" autocomplete="off"></label>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
       </div>
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
-  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
+  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
@@ -1202,6 +1205,7 @@ function openCard(id, preset = {}, presetBlob = null) {
       }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
       if (c.estado === 'caminho' || c.estado === 'naotenho') c.pasta_id = await pastaFromForm(c.membro);
+      { const v = parseFloat(String($('#f-valor').value || '').replace(/\./g, '').replace(',', '.')); c.valor = ['tenho', 'caminho'].includes(c.estado) && !isNaN(v) ? Math.round(v * 100) / 100 : (c.estado === 'quero' ? null : c.valor ?? null); }
       if (c.estado === 'tenho') { c.pasta_id = await pastaFromForm(c.membro); c.qtd = Math.max(1, Math.min(99, parseInt($('#f-qtd').value) || 1)); }
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
@@ -1993,6 +1997,7 @@ function viewStats() {
       ${stat('alert', 'warn', 'Ainda falta pagar', fm(s.pend), `${s.nPend} ite${s.nPend === 1 ? 'm' : 'ns'}`)}
       ${stat('receipt', '', 'Média por PC', fm(media), 'item + frete + taxa')}
       ${stat('album', 'info', 'PCs na coleção', state.cards.filter(c => ehMeu(c)).length, `${colMembro.length} membros`)}
+      ${stat('wallet', 'ok', 'Valor da coleção', fm(state.cards.filter(c => ehMeu(c)).reduce((x, c) => x + (+c.valor || 0) * (c.qtd || 1), 0)), `${state.cards.filter(c => ehMeu(c) && +c.valor > 0).length} PCs com valor`)}
     </div>
     <div class="cols2">
       <section class="box card"><h3>Pagamentos por mês</h3>${hbars(porMes, fm)}</section>

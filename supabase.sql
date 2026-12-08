@@ -357,3 +357,6 @@ revoke all on function colecao.admin_set_apoiadora(text, boolean) from public, a
 grant execute on function colecao.admin_apoiadoras() to authenticated;
 grant execute on function colecao.admin_set_apoiadora(text, boolean) to authenticated;
 select 'ok' as ok;
+
+-- my-collection: valor de cada PC na coleção
+alter table colecao.cards add column if not exists valor numeric;
