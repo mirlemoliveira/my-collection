@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208170011';
+const BUILD = '20261208171203';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1322,7 +1322,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
         <label>Estado<select id="f-estado"><option value="tenho">⭐ Tenho</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
-        ${isNew ? '' : (() => { const ji = state.ceg_itens.find(i => i.card_id === c.id), jc = ji && state.cegs.find(g => g.id === ji.ceg_id); return `<div class="full cegbox" id="fc-box">${jc ? `<b>📦 Está na CEG ${esc(cegLabel(jc))}</b><small class="muted">Este PC já aparece como item nessa CEG.</small>` : `<label class="cegchk"><input type="checkbox" id="fc-on"> 📦 Este PC também está em uma CEG</label><small class="muted">O PC continua na sua coleção e aparece como item na CEG escolhida, com a mesma foto.</small><div class="two" id="fc-pick" hidden>${cegPickHtml('fc')}</div>`}</div>`; })()}
+        ${(() => { const ji = !isNew && state.ceg_itens.find(i => i.card_id === c.id), jc = ji && state.cegs.find(g => g.id === ji.ceg_id); return `<div class="full cegbox" id="fc-box">${jc ? `<b>📦 Está na CEG ${esc(cegLabel(jc))}</b><small class="muted">Este PC já aparece como item nessa CEG.</small>` : `<label class="cegchk"><input type="checkbox" id="fc-on"> 📦 Este PC também está em uma CEG</label><small class="muted">O PC continua na sua coleção e aparece como item na CEG escolhida, com a mesma foto.</small><div class="two" id="fc-pick" hidden>${cegPickHtml('fc')}</div>`}</div>`; })()}
         <label id="f-qtd-l">Quantidade (cópias)<input type="number" id="f-qtd" min="1" max="99" value="${c.qtd || 1}"></label>
         <label id="f-valor-l">Valor do item (R$, opcional)<input type="text" inputmode="numeric" class="money" id="f-valor" placeholder="0,00" value="${moneyFmt(c.valor)}" autocomplete="off"></label>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
@@ -1331,7 +1331,7 @@ function openCard(id, preset = {}, presetBlob = null) {
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
-  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f'); if ($('#fc-on')) { wireCegPick('fc'); $('#fc-on').onchange = e => $('#fc-pick').hidden = !e.target.checked; }
+  const updLista = () => { if ($('#fc-box')) $('#fc-box').hidden = ['quero', 'ceg'].includes($('#f-estado').value); $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f'); if ($('#fc-on')) { wireCegPick('fc'); $('#fc-on').onchange = e => $('#fc-pick').hidden = !e.target.checked; }
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
@@ -1371,7 +1371,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         const cg = state.cegs.find(x => x.id === cegId);
         closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
       }
-      if (!isNew && $('#fc-on')?.checked && c.estado !== 'quero') {
+      if ($('#fc-on')?.checked && !['quero', 'ceg'].includes(c.estado)) {
         var cegNovo = await cegFromPick('fc');
       }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
@@ -1389,9 +1389,10 @@ function openCard(id, preset = {}, presetBlob = null) {
           const cc = { ...structuredClone(c), id: i ? uid() : c.id, img_path: null, created_at: new Date(Date.now() + i).toISOString() };
           btn.textContent = `Salvando ${++i} de ${blobs.length}…`;
           await setImg(cc, b); await save('cards', cc);
+          if (cegNovo) { await save('ceg_itens', { id: uid(), ceg_id: cegNovo, membro: cc.membro, tipo: cc.pob, album: cc.album, versao: cc.versao, obs: cc.nome, img: cc.img || '', img_path: cc.img_path || null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', card_id: cc.id, cat: cc.cat || null, created_at: new Date(Date.now() + i).toISOString() }); var cegMsg = cegLabel(state.cegs.find(x => x.id === cegNovo)); }
         }
       }
-      closeModal(); render(); if (isNew && c.estado === 'vitrine' && c.troca && blobs.length <= 1) return openTrocaQuero(c.id); toast(blobs.length > 1 ? `${blobs.length} PCs adicionados` : cegMsg ? `Salvo e adicionado à CEG ${cegMsg}` : c.estado === 'quero' ? 'Adicionado à wishlist' : 'Salvo');
+      closeModal(); render(); if (isNew && c.estado === 'vitrine' && c.troca && blobs.length <= 1) return openTrocaQuero(c.id); toast(blobs.length > 1 ? `${blobs.length} PCs adicionados${cegMsg ? " e na CEG " + cegMsg : ""}` : cegMsg ? `Salvo e adicionado à CEG ${cegMsg}` : c.estado === 'quero' ? 'Adicionado à wishlist' : 'Salvo');
     } catch (e) { console.error(e); toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; btn.textContent = 'Salvar'; }
   };
 }
@@ -3609,11 +3610,12 @@ function fsPointer(ov) {
   ov.onpointermove = e => {
     if (!fdrag) return; const p = pt(e), dx = p.x - fdrag.p.x, dy = p.y - fdrag.p.y;
     if (fdrag.m === 'new') { if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return; FS.boxes.push({ x: fdrag.p.x, y: fdrag.p.y, w: 1, h: 1 }); FS.sel = FS.boxes.length - 1; fdrag = { m: 'size', p: fdrag.p, b0: { x: fdrag.p.x, y: fdrag.p.y, w: 0, h: 0 } }; }
-    const b = FS.boxes[FS.sel], o = fdrag.b0;
+    const b = FS.boxes[FS.sel], o = fdrag.b0; if (!b || !o) { fdrag = null; return; }
     if (fdrag.m === 'move') { b.x = Math.min(Math.max(0, o.x + dx), FS.photo.W - o.w); b.y = Math.min(Math.max(0, o.y + dy), FS.photo.H - o.h); }
     else { const x2 = Math.min(FS.photo.W, Math.max(o.x + o.w + dx, o.x + 20)), y2 = Math.min(FS.photo.H, Math.max(o.y + o.h + dy, o.y + 20)); b.w = x2 - o.x; b.h = y2 - o.y; }
     fsDraw();
   };
+  ov.onpointercancel = () => { fdrag = null; fsDraw(); };
   ov.onpointerup = () => { if (fdrag && fdrag.m !== 'new' && FS.results[FS.sel]) FS.results[FS.sel] = null; fdrag = null; fsDraw(); fsRes(); };
 }
 async function fsAuto() {
