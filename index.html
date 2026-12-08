@@ -381,6 +381,14 @@ input[type=color]{padding:3px;height:42px}
 .preset i{height:34px;border-radius:9px}
 .switch{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-size:14px!important;color:var(--ink)!important}
 .login{max-width:400px;margin:8vh auto;padding:28px;display:flex;flex-direction:column;gap:10px}
+.land{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,400px);gap:40px;align-items:center;max-width:1100px;margin:0 auto;padding:5vh 0}.land .login{margin:0;width:100%}
+.landhero{position:relative}.landhero h1{font-size:clamp(30px,4.4vw,48px);margin:0 0 10px;color:var(--titulo,var(--accent));display:flex;align-items:center;gap:10px;flex-wrap:wrap}.landhero h1 svg{color:var(--accent)}
+.landsub{font-size:17px;margin:0 0 22px;max-width:560px}
+.landfeats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.landfeat{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.landfeat>span{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent)}.landfeat b{display:block;font-size:14px}.landfeat small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.landcta{display:none;margin:0 0 18px}body:has(#side[hidden]) .mtop{display:none!important}.landsub{max-width:470px!important}.landpcs{position:absolute;right:0;top:-70px;width:150px;height:110px;pointer-events:none}.landpcs i{position:absolute;width:62px;height:92px;border-radius:10px;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.landpcs i:nth-child(1){background:linear-gradient(#f9a8d4,#f472b6);transform:rotate(-14deg);left:0;top:12px}.landpcs i:nth-child(2){background:linear-gradient(#c4b5fd,#8b5cf6);transform:rotate(-3deg);left:30px;top:0}.landpcs i:nth-child(3){background:linear-gradient(#a5f3fc,#22d3ee);transform:rotate(9deg);left:62px;top:8px}.landpcs i:nth-child(4){background:linear-gradient(#bbf7d0,#22c55e);transform:rotate(18deg);left:92px;top:22px}
+@media(max-width:900px){.land{grid-template-columns:minmax(0,1fr);gap:22px;padding:2vh 0}.landpcs{display:none}.landfeats{grid-template-columns:1fr}.landcta{display:inline-flex}}
 .login h2{margin:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:60;max-width:90vw}
 #toast.on{opacity:1}
@@ -560,7 +568,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208041543';
+const BUILD = '20261208041658';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2708,14 +2716,26 @@ function openTermos() { showModal(`<h2>Termos de uso e privacidade</h2><div clas
 // ===== Login (só com Supabase) =====
 function renderLogin() {
   $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
-  $('#main').innerHTML = `<form class="login card" id="login">
-    <h2>${SITE_NOME}</h2><p class="muted">Sua coleção, seus binders e suas CEGs num lugar só.</p>
+  const feats = [['album', 'Coleção e binders', 'Guarde seus PCs com foto, organize em pastas e monte binders de 2, 4, 6 ou 9 bolsos.'],
+    ['search', 'Ache o PC pela foto', 'Mande a foto e o site encontra o photocard nos templates. Marque o que você tem em um toque.'],
+    ['heart', 'Wishlist pronta para postar', 'Monte a sua wishlist com a sua cara (ou no estilo dos templates) e baixe a imagem.'],
+    ['bag', 'CEGs sem confusão', 'Comunidades, CEGs, valores, pagamentos, rastreio e o que está a caminho, tudo anotado.'],
+    ['tag', 'Vitrine: vendo, troco e procuro', 'Gere as imagens de venda, troca, repasse e procura com o seu @ para postar nas redes.'],
+    ['chart', 'Quanto vale a sua coleção', 'Some o valor dos seus itens e veja quanto já gastou e quanto falta pagar.']];
+  $('#main').innerHTML = `<div class="land"><section class="landhero">
+      <div class="landpcs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h1>${SITE_NOME} ${ic('heart', 30)}</h1><p class="landsub">O cantinho para organizar a sua coleção de photocards de K-pop: o que você tem, o que procura e o que está comprando.</p>
+      <button type="button" class="btn pri landcta" onclick="document.getElementById('login').scrollIntoView({behavior:'smooth'})">Começar agora, é grátis</button>
+      <div class="landfeats">${feats.map(([i, t, d]) => `<div class="landfeat"><span>${ic(i, 20)}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
+      <p class="muted sm">Grátis. Funciona no celular e no computador, e dá para instalar como app.</p></section>
+    <form class="login card" id="login">
+    <h2>Entre ou crie sua conta</h2><p class="muted">Leva menos de um minuto.</p>
     <input id="l-email" type="email" placeholder="E-mail" required autocomplete="email">
     <input id="l-senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" autocomplete="current-password">
     <button class="btn pri full" type="submit">Entrar</button>
     <button type="button" class="btn full" id="l-criar">Criar conta</button>
     <button type="button" class="btn ghost full" id="l-esqueci">Esqueci a senha</button>
-    <p class="note" id="l-msg"></p></form>`;
+    <p class="note" id="l-msg"></p></form></div>`;
   const em = () => $('#l-email').value.trim(), pw = () => $('#l-senha').value, say = t => { $('#l-msg').textContent = t; };
   $('#login').onsubmit = async e => { e.preventDefault(); say('Entrando…'); const { error } = await Cloud.sb.auth.signInWithPassword({ email: em(), password: pw() }); if (error) say(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message); else { $('#side').hidden = false; document.body.style.gridTemplateColumns = ''; } };
   $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection'} } }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
