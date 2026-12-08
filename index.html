@@ -569,7 +569,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208050106';
+const BUILD = '20261208050340';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2725,7 +2725,7 @@ function renderLogin() {
     ['chart', 'Quanto vale a sua coleção', 'Some o valor dos seus itens e veja quanto já gastou e quanto falta pagar.']];
   $('#main').innerHTML = `<div class="land"><section class="landhero">
       <div class="landpcs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <h1>${SITE_NOME} ${ic('heart', 30)}</h1><p class="landsub">O cantinho para organizar a sua coleção de photocards de K-pop: o que você tem, o que procura e o que está comprando.</p>
+      <h1>${SITE_NOME} ${ic('heart', 30)}</h1><p class="landsub">O cantinho para organizar a sua coleção de K-pop: o que você tem, o que procura e o que está comprando.</p>
       <button type="button" class="btn pri landcta" onclick="document.getElementById('login').scrollIntoView({behavior:'smooth'})">Começar agora, é grátis</button>
       <div class="landfeats">${feats.map(([i, t, d]) => `<div class="landfeat"><span>${ic(i, 20)}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
       <p class="muted sm">Grátis. Funciona no celular e no computador, e dá para instalar como app.</p></section>
