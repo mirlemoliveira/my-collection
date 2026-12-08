@@ -576,9 +576,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208192042';
+const BUILD = '20261208192332';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Topo do site → Idioma e moeda';
+const NOVIDADE = 'Minhas CEGs → Minha coleção';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -646,7 +646,7 @@ document.addEventListener('input', e => { const t = e.target; if (!t.classList?.
 const r2 = v => Math.round((+v || 0) * 100) / 100;
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const fd = s => s ? s.slice(0, 10).split('-').reverse().join('/') : '—';
+const fd = s => typeof s === 'string' && s ? s.slice(0, 10).split('-').reverse().join('/') : '—';
 const dayNum = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
 const daysUntil = s => s ? Math.round(dayNum(s) - dayNum(today())) : null;
 const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
@@ -912,7 +912,7 @@ async function boot() {
     state.comunidades.forEach(m => { m.goms ||= []; });
     state.ceg_itens.forEach(i => { i.valores ||= {}; i.pagos ||= {}; i.etapa ||= 'aguardando'; });
     applySettings();
-    render(); voltaScroll();
+    render(); voltaScroll(); cegNaColecaoUmaVez();
     if (store === Cloud && !state.settings.boasVindas) setTimeout(boasVindas, 400);
     setTimeout(migraLinks, 6000);
   } catch (e) {
@@ -1469,7 +1469,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         for (const b of fotos) {
           const it = { id: uid(), ceg_id: cegId, membro: c.membro, tipo: c.pob, album: c.album, versao: c.versao, obs: c.nome, img: '', img_path: null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', cat: c.cat || null, created_at: new Date(Date.now() + n++).toISOString() };
           if (b) await setImg(it, b); else if (link) it.img = link;
-          await save('ceg_itens', it);
+          await save('ceg_itens', it); await syncCegCard(it);
         }
         const cg = state.cegs.find(x => x.id === cegId);
         closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
@@ -1564,7 +1564,7 @@ function viewBinder() {
 }
 function panelCards(b) {
   const inB = new Set(Object.values(b.slots)), f = state.pfil || 'tenho';
-  if (f === 'cam') return [...sorted(state.cards.filter(c => c.estado === 'caminho' && !c.tipo && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: 'cam' })), ...state.ceg_itens.filter(i => cegOf(i) && pend(i) <= 0 && tot(i) > 0 && i.etapa !== 'recebido' && matches(i, state.pq, state.pm, '') && !(state.hide && inB.has('i:' + i.id))).map(i => ({ id: 'i:' + i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }))];
+  if (f === 'cam') return [...sorted(state.cards.filter(c => c.estado === 'caminho' && !c.tipo && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: 'cam' })), ...state.ceg_itens.filter(i => cegOf(i) && !(i.card_id && cardById(i.card_id)) && pend(i) <= 0 && tot(i) > 0 && i.etapa !== 'recebido' && matches(i, state.pq, state.pm, '') && !(state.hide && inB.has('i:' + i.id))).map(i => ({ id: 'i:' + i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }))];
   const cams = f === 'cam' ? [] : null;
   return sorted(state.cards.filter(c => !c.tipo && (f === 'quero' ? c.estado === 'quero' : f === 'falta' ? c.estado === 'naotenho' : ehMeu(c)) && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f === 'quero' ? 'falta' : f }));
 }
@@ -2024,7 +2024,7 @@ async function cegFromPick(pre) {
   return ceg;
 }
 async function apagarCeg(c) {
-  for (const i of itensOf(c.id)) { await removeRow('ceg_itens', i.id); if (i.img_path && !i.card_id && !state.cards.some(k => k.img_path === i.img_path)) store.dropFile(i.img_path); }
+  for (const i of itensOf(c.id)) { await dropCegCard(i); await removeRow('ceg_itens', i.id); if (i.img_path && !i.card_id && !state.cards.some(k => k.img_path === i.img_path)) store.dropFile(i.img_path); }
   (c.arquivos || []).forEach(f => store.dropFile(f.path)); store.dropFile(c.capa_path);
   await removeRow('cegs', c.id);
 }
@@ -2144,7 +2144,7 @@ function openImportar() {
     try {
       for (const l of linhas) { const it = { id: uid(), ceg_id: c.id, membro: l.membro, tipo: l.tipo, album: l.album, versao: l.versao, obs: l.obs, img: '', img_path: null, fav: false, valores: l.valores, pagos: {}, etapa: 'aguardando', created_at: new Date(Date.now() + n).toISOString() };
         if (l.pago) LINES.forEach(([k]) => { if (+it.valores[k]) it.pagos[k] = today(); });
-        await save('ceg_itens', it); btn.textContent = `Importando ${++n} de ${linhas.length}…`; }
+        await save('ceg_itens', it); await syncCegCard(it); btn.textContent = `Importando ${++n} de ${linhas.length}…`; }
       closeModal(); render(); toast(`${n} itens importados`);
     } catch (e) { toast('Parei no item ' + (n + 1) + ': ' + (e.message || e), 6000); btn.disabled = false; }
   };
@@ -2160,8 +2160,38 @@ async function setEtapa(i, etapa) {
   else if (etapa === 'recebido') { i.etapa = 'recebido'; i.recebido_em ||= today(); await toColecao(i); await trocaBolsoItem(i); }
   await save('ceg_itens', i);
 }
+// Item de CEG já entra na coleção como "A caminho" (ligado ao item). Quando chega (Recebido), vira "Tenho".
+// Cards criados assim levam a etiqueta 'ceg': se o item sair da CEG antes de chegar, o card sai junto.
+async function syncCegCard(i) {
+  if (!i || i.etapa === 'recebido' || i.repasse != null) return;
+  let c = i.card_id && state.cards.find(x => x.id === i.card_id);
+  if (c) { if ((c.tags || []).includes('ceg') && c.estado === 'caminho') { let ch = false; for (const [k, v] of [['membro', i.membro || ''], ['album', i.album || ''], ['versao', i.versao || ''], ['pob', i.tipo || ''], ['nome', i.obs || ''], ['img', i.img || '']]) if (c[k] !== v) { c[k] = v; ch = true; } if (ch) await save('cards', c); } return; }
+  const w = state.cards.find(x => x.estado === 'quero' && i.cat && x.cat === i.cat) || state.cards.find(x => x.estado === 'quero' && x.membro === (i.membro || '') && x.album === (i.album || '') && x.versao === (i.versao || '') && x.pob === (i.tipo || '') && (i.membro || i.album));
+  if (w) { w.estado = 'caminho'; if (!w.img && i.img) w.img = i.img; await save('cards', w); i.card_id = w.id; await save('ceg_itens', i); return; }
+  c = { id: uid(), membro: i.membro || '', album: i.album || '', versao: i.versao || '', pob: i.tipo || '', nome: i.obs || '', tags: ['ceg'], estado: 'caminho', img: i.img || '', img_path: null, cat: i.cat || null, pasta_id: pastaAuto(i.membro), created_at: new Date().toISOString() };
+  await save('cards', c); i.card_id = c.id; await save('ceg_itens', i);
+}
+// Uma vez por conta: itens de CEG que ainda não estão na coleção entram como "A caminho" (se já existir um PC igual, só liga os dois)
+async function cegNaColecaoUmaVez() {
+  if (state.settings.cegColV1) return; let n = 0;
+  try {
+    const ligados = new Set(state.ceg_itens.map(i => i.card_id).filter(Boolean));
+    for (const i of state.ceg_itens) {
+      if (i.etapa === 'recebido' || i.repasse != null || (i.card_id && cardById(i.card_id)) || !cegOf(i)) continue;
+      const igual = (i.membro || i.album) && state.cards.find(c => c.estado !== 'quero' && !ligados.has(c.id) && c.membro === (i.membro || '') && c.album === (i.album || '') && c.versao === (i.versao || '') && c.pob === (i.tipo || ''));
+      if (igual) { i.card_id = igual.id; ligados.add(igual.id); await save('ceg_itens', i); continue; }
+      await syncCegCard(i); n++;
+    }
+    state.settings.cegColV1 = true; await store.saveSettings(state.settings);
+    if (n) { render(); toast(`${n} ${n === 1 ? 'item das suas CEGs entrou' : 'itens das suas CEGs entraram'} na coleção como ✈️ A caminho`, 5000); }
+  } catch (e) { console.error(e); }
+}
+async function dropCegCard(i) {
+  const c = i?.card_id && state.cards.find(x => x.id === i.card_id);
+  if (c && (c.tags || []).includes('ceg') && c.estado === 'caminho') { for (const b of state.binders) { let ch = false; for (const k in b.slots) if (b.slots[k] === c.id) { delete b.slots[k]; ch = true; } if (ch) await store.save('binders', b); } await removeRow('cards', c.id); }
+}
 async function toColecao(i) {
-  if (i.card_id && state.cards.some(c => c.id === i.card_id)) return;
+  { const c = i.card_id && state.cards.find(x => x.id === i.card_id); if (c) { if (c.estado !== 'tenho') { c.estado = 'tenho'; c.tags = (c.tags || []).filter(t => t !== 'ceg'); await save('cards', c); } return; } }
   const c = { id: uid(), membro: i.membro || '', album: i.album || '', versao: i.versao || '', pob: i.tipo || '', nome: i.obs || '', tags: [], estado: 'tenho', img: i.img || '', img_path: null, cat: i.cat || null, created_at: new Date().toISOString() };
   const w = state.cards.find(x => x.estado === 'quero' && c.cat && x.cat === c.cat) || state.cards.find(x => x.estado === 'quero' && x.membro === c.membro && x.album === c.album && x.versao === c.versao && x.pob === c.pob && (c.membro || c.album));
   if (w) { w.estado = 'tenho'; if (!w.img && c.img) w.img = c.img; await save('cards', w); i.card_id = w.id; return; }
@@ -2206,7 +2236,7 @@ function openItem(id, preset = {}, presetBlob = null) {
       i.rastreio = $('#i-rastreio').value.replace(/\s/g, '').toUpperCase() || null; i.transportadora = $('#i-transp').value || (ehCorreios(i.rastreio) ? 'correios' : null);
       LINES.forEach(([k]) => { const v = parseMoney($('#v-' + k).value); i.valores[k] = isNaN(v) ? 0 : r2(v); const ck = $('#p-' + k).checked; i.pagos[k] = ck ? (i.pagos[k] || today()) : null; });
       const et = $('#i-etapa').value;
-      const finish = async x => { if (et === 'aguardando') x.etapa = 'aguardando'; else await setEtapa(x, et); await save('ceg_itens', x); };
+      const finish = async x => { if (et === 'aguardando') x.etapa = 'aguardando'; else await setEtapa(x, et); await save('ceg_itens', x); await syncCegCard(x); };
       if (blobs.length <= 1) { if (blobs[0]) await setImg(i, blobs[0]); await finish(i); }
       else { let n = 0; for (const b of blobs) { const x = { ...structuredClone(i), id: n ? uid() : i.id, img_path: null, created_at: new Date(Date.now() + n).toISOString() }; btn.textContent = `Salvando ${++n} de ${blobs.length}…`; await setImg(x, b); await finish(x); } }
       closeModal(); render(); toast(et === 'recebido' ? 'Salvo e adicionado à coleção' : 'Item salvo');
@@ -4332,7 +4362,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
   if ((x = A('[data-vreptira]')) || (x = A('[data-vrepok]'))) {
     const id = x.dataset.vreptira || x.dataset.vrepok, feito = !!x.dataset.vrepok;
-    if (id.startsWith('i:')) { const i = state.ceg_itens.find(y => y.id === id.slice(2)); if (feito) { if (!armed(x, 'Clique de novo: sai da CEG')) return; await removeRow('ceg_itens', i.id); render(); return toast('Repassado! O item saiu da CEG'); } i.repasse = null; await save('ceg_itens', i); return render(); }
+    if (id.startsWith('i:')) { const i = state.ceg_itens.find(y => y.id === id.slice(2)); if (feito) { if (!armed(x, 'Clique de novo: sai da CEG')) return; await dropCegCard(i); await removeRow('ceg_itens', i.id); render(); return toast('Repassado! O item saiu da CEG'); } i.repasse = null; await save('ceg_itens', i); return render(); }
     const c = state.cards.find(y => y.id === id); if (c.estado === 'vitrine' || feito) { if (!armed(x, feito ? 'Clique de novo: repassado' : undefined)) return; if (c.estado === 'vitrine') await deleteCard(c.id); else { c.repasse = null; c.repasse_ceg = null; await save('cards', c); } return render(); }
     c.repasse = null; await save('cards', c); return render();
   }
@@ -4408,12 +4438,12 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-dup]'))) {
     const s = state.ceg_itens.find(y => y.id === x.dataset.dup);
     const n = { ...structuredClone(s), id: uid(), pagos: {}, etapa: 'aguardando', enviado_em: null, recebido_em: null, card_id: null, img_path: null, created_at: new Date().toISOString() };
-    await save('ceg_itens', n); render(); return toast('Item duplicado');
+    await save('ceg_itens', n); await syncCegCard(n); render(); return toast('Item duplicado');
   }
   if ((x = A('[data-delitem]'))) {
     if (!armed(x)) return;
     const i = state.ceg_itens.find(y => y.id === x.dataset.delitem);
-    await removeRow('ceg_itens', i.id); state.sel.delete(i.id);
+    await dropCegCard(i); await removeRow('ceg_itens', i.id); state.sel.delete(i.id);
     if (i.img_path && !state.cards.some(c => c.img === i.img || c.img_path === i.img_path) && !state.ceg_itens.some(y => y.img_path === i.img_path)) store.dropFile(i.img_path);
     render(); return toast('Item excluído');
   }
@@ -4422,7 +4452,7 @@ document.addEventListener('click', async e => {
     if (!ids.length) return toast('Selecione os itens primeiro');
     const kind = x.dataset.bulk;
     if (kind === 'rastreio') return openRastreio(ids);
-    if (kind === 'del') { if (!armed(x, `Clique de novo para excluir ${ids.length}`)) return; for (const id of ids) await removeRow('ceg_itens', id); state.sel.clear(); render(); return toast(`${ids.length} itens excluídos`); }
+    if (kind === 'del') { if (!armed(x, `Clique de novo para excluir ${ids.length}`)) return; for (const id of ids) { await dropCegCard(state.ceg_itens.find(y => y.id === id)); await removeRow('ceg_itens', id); } state.sel.clear(); render(); return toast(`${ids.length} itens excluídos`); }
     for (const id of ids) await setEtapa(state.ceg_itens.find(i => i.id === id), kind === 'pago' ? 'pago' : kind === 'cam' ? 'a_caminho' : kind === 'rec' ? 'recebido' : kind);
     state.sel.clear(); render();
     return toast(kind === 'rec' ? `${ids.length} itens recebidos e adicionados à coleção` : (ETAPAS_MEIO.find(e => e[0] === kind)?.[2] || 'Pronto') + (ETAPAS_MEIO.some(e => e[0] === kind) ? ` · ${ids.length} ite${ids.length === 1 ? 'm' : 'ns'}` : ''));
