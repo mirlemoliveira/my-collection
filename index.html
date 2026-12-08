@@ -412,6 +412,7 @@ input[type=color]{padding:3px;height:42px}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .fsrow{padding:18px;margin-top:14px}
 .fsrow.nao{border:2px solid #dc2626;background:#fef2f2}
+.avisoverm{display:flex;gap:8px;align-items:flex-start;background:#dc2626;color:#fff;font-weight:600;font-size:13px;border-radius:12px;padding:10px 12px;margin:0 0 12px}.avisoverm svg{flex:none;margin-top:1px;stroke:#fff}
 .naoachou{display:flex;align-items:center;gap:8px;background:#dc2626;color:#fff;font-weight:600;border-radius:10px;padding:10px 12px;margin:0 0 12px}
 .fsrow.nao .cmp figure:first-child img{outline:3px solid #dc2626;outline-offset:2px}
 .fsrow h3{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -569,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208050340';
+const BUILD = '20261208051330';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1095,7 +1096,7 @@ function viewColecao() {
   const tabs = `<div class="tabs card"><button class="tab ${state.sub === 'pcs' ? 'on' : ''}" data-sub="pcs">${ic('album', 18)} Photocards</button><button class="tab ${state.sub === 'binders' ? 'on' : ''}" data-sub="binders">${ic('book', 18)} Binders</button></div>`;
   const head = top('Minha coleção', 'Meus photocards e binders, do meu jeito.', `<button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button>`) + tabs;
   if (state.sub === 'binders') return head + viewBinder();
-  if (!state.cards.length) return head + `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Adicione o primeiro PC. Dá para escolher várias fotos de uma vez.</p><button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button></div>`;
+  if (!state.cards.length) return head + `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Adicione o primeiro item. É possível selecionar mais de um por vez.</p><button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button></div>`;
   return head + `<div class="tabs card">
       <label class="search big">${ic('search', 18)}<input id="q" type="search" placeholder="Buscar por membro, álbum, set, POB…" value="${esc(state.q)}"></label>
       <button type="button" class="btn soft sm" data-selmodo="colecao">${state.selOn === 'colecao' ? 'Cancelar seleção' : '☑ Selecionar'}</button>
@@ -1608,7 +1609,7 @@ function openBaixarBinder() {
 function viewBuscar() {
   const m = state.bmode;
   const tabs = `<div class="tabs card"><button class="tab ${m === 'foto' ? 'on' : ''}" data-bmode="foto">${ic('image', 18)} Por foto</button><button class="tab ${m === 'texto' ? 'on' : ''}" data-bmode="texto">${ic('search', 18)} Por texto</button><button class="tab ${m === 'tpl' ? 'on' : ''}" data-bmode="tpl">${ic('book', 18)} Templates</button></div>`;
-  const head = top('Buscar itens', m === 'foto' ? 'Mande a foto e o site encontra o PC nos templates.' : m === 'tpl' ? 'Veja os templates e quais PCs você já tem.' : 'Procure na coleção e nos itens das CEGs por membro, POB, set ou álbum.') + tabs;
+  const head = top('Buscar itens', m === 'foto' ? 'Envie seus templates e organize em pastas. Depois que o envio for confirmado, é só mandar a foto de um item para o site identificar qual é.' : m === 'tpl' ? 'Veja os templates e quais PCs você já tem.' : 'Procure seus itens digitando o nome.') + tabs + (m === 'texto' ? `<p class="avisoverm">${ic('alert', 16)} A busca só encontra o que está escrito no template (nome do template, membro, POB, álbum ou era). Se o template não tiver essa informação, use a busca por foto.</p>` : '');
   if (m === 'foto') return head + viewFoto();
   if (m === 'tpl') return head + viewTpl();
   return head + `<div class="tabs card"><label class="search big">${ic('search', 20)}<input id="bq" type="search" value="${esc(state.bq)}"></label></div>
@@ -1686,7 +1687,7 @@ function viewWishlist() {
     `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${list.length ? `<button class="btn soft sm" data-selmodo="wishlist">${state.selOn === 'wishlist' ? 'Cancelar seleção' : '☑ Selecionar'}</button>` : ''}${acoes}</div></div>` +
     (list.length ? `<div class="grid">${(state.selVis = list.map(c => c.id), '')}${list.map(c => { const l = !atual && listaOf(c); if (state.selOn === 'wishlist') return `<button class="pc selpc ${state.msel?.has(c.id) ? 'picked' : ''}" data-selpc="${c.id}"><span class="selck">${state.msel?.has(c.id) ? '✓' : ''}</span>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div></button>`; return `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
       <div class="row"><button class="btn ok sm" data-tenho="${c.id}" title="Vai para a coleção como ⭐ Tenho">⭐ Consegui</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
-      : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Crie pastas do jeito que quiser (por grupo, álbum, era…) e guarde nelas os PCs que você procura. Quando conseguir, toque em "Consegui" e ele vai para a coleção.'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
+      : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Organize seus itens por grupo, membro ou era.<br>Quando conseguir o item, clique em "Consegui" e ele será enviado automaticamente para "Minha coleção".'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
 }
 function openLista(edit) {
   const l = edit ? structuredClone(state.listas.find(x => x.id === state.wl)) : { id: uid(), nome: '', cor: LCORES[state.listas.length % LCORES.length], ordem: state.listas.length, created_at: new Date().toISOString() };
@@ -3728,7 +3729,7 @@ function fsTplFill() {
       return `<div class="tcw" data-key="${it.k}"><button class="tcard card" data-tpl="${esc(x.id)}"><img src="${esc(tThumb(x))}" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><div class="bar"><i style="width:${n / x.cards.length * 100}%;--c:var(--ok)"></i></div><span>${n} de ${x.cards.length} na coleção</span></button>
         <div class="tcact"><button class="iconbtn" data-tbaixar="${esc(x.id)}" title="Baixar template" aria-label="Baixar template">${ic('down', 15)}</button><button class="iconbtn" data-tmove="${esc(x.id)}" title="Mover para pasta" aria-label="Mover para pasta">${ic('folder', 15)}</button><button class="iconbtn" data-tplren="${esc(x.id)}" aria-label="Renomear" title="Renomear">${ic('pen', 15)}</button><button class="iconbtn" data-tpldel="${esc(x.id)}" aria-label="Apagar" title="Apagar">${ic('trash', 15)}</button></div></div>`;
     };
-    el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste os cartões para mudar a ordem.</p>
+    el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste para mudar de ordem.</p>
       <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span>${FS.tselOn ? `<button class="btn soft sm" data-tsel="all">Selecionar todos</button><button class="btn sm" data-tsel="off">Cancelar</button>` : `<button class="btn pri sm" data-act="tpl-novo">${ic('plus', 15)} Adicionar template</button><button class="btn soft sm" data-tsel="on">${ic('check', 15)} Selecionar</button><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button>`}</div>
       ${items.length ? `<div class="tgrid ${FS.tselOn ? 'selmode' : ''}" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
       ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2><button class="btn ghost sm" data-tplhist="1">${ic('trash', 15)} Apagar histórico</button></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
