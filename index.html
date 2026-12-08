@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208024012';
+const BUILD = '20261208024146';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2825,16 +2825,21 @@ const iaRemota = {
 };
 const iaRestaMsg = () => FS.sample === iaRemota && FS.iaLimiteDia ? ` Restam ${FS.iaRestante} cards automáticos este mês.` : '';
 // O reconhecimento de imagem roda num worker separado, para a página não travar enquanto ele trabalha.
+function f16para32(h) {
+  const o = new Float32Array(h.length);
+  for (let i = 0; i < h.length; i++) { const x = h[i], s = x & 0x8000 ? -1 : 1, e = (x >> 10) & 31, m = x & 1023; o[i] = e === 0 ? s * m * 5.960464477539063e-8 : e === 31 ? (m ? NaN : s * Infinity) : s * (1 + m / 1024) * 2 ** (e - 15); }
+  return o;
+}
 function modeloWorker() {
   const base = new URL('lib/', location.href).href;
   const code = `importScripts(${JSON.stringify(base + 'ort.wasm.min.js')}); ort.env.wasm.wasmPaths = ${JSON.stringify(base)}; ort.env.wasm.numThreads = 1;
-    let sess; const b64u = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+    let sess;
     onmessage = async e => { const d = e.data;
       try {
         if (d.init) { const r = await fetch(d.init); const n = +r.headers.get('Content-Length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
           for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; postMessage({ id: d.id, prog: n ? got / n : 0, mb: got / 1e6 }); }
           const u = new Uint8Array(got); let o = 0; for (const p of parts) { u.set(p, o); o += p.length; }
-          sess = await ort.InferenceSession.create(b64u(new TextDecoder().decode(u)), { executionProviders: ['wasm'] }); postMessage({ id: d.id, ok: 1 }); return; }
+          sess = await ort.InferenceSession.create(u, { executionProviders: ['wasm'] }); postMessage({ id: d.id, ok: 1 }); return; }
         const o = await sess.run({ [sess.inputNames[0]]: new ort.Tensor('float32', d.inp, [1, 3, 224, 224]) }); const t = new Float32Array(o[sess.outputNames[0]].data);
         postMessage({ id: d.id, t }, [t.buffer]);
       } catch (err) { postMessage({ id: d.id, erro: String(err && err.message || err) }); } };`;
@@ -2843,15 +2848,15 @@ function modeloWorker() {
   w.onerror = e => { for (const k in wait) { wait[k].rej(new Error(e.message || 'worker')); delete wait[k]; } };
   const call = (msg, tr) => new Promise((res, rej) => { const id = ++seq; wait[id] = { res, rej }; w.postMessage({ ...msg, id }, tr || []); });
   let fila = Promise.resolve();
-  return call({ init: base + 'mnv2_feat.b64.txt' }).then(() => ({ run: inp => { const p = fila.then(() => call({ inp }, [inp.buffer])).then(d => d.t); fila = p.catch(() => { }); return p; } }));
+  return call({ init: base + 'mnv2_f16.onnx' }).then(() => ({ run: inp => { const p = fila.then(() => call({ inp }, [inp.buffer])).then(d => d.t); fila = p.catch(() => { }); return p; } }));
 }
 function loadCatalog() {
   if (FS.loading) return FS.loading;
   FS.loading = (async () => {
     try {
       FS.sess = await modeloWorker();
-      const p = JSON.parse(new TextDecoder().decode(await fetchP('lib/pca.json', 'Preparando…', .35, .42)));
-      FS.mu = new Float32Array(b64u(p.mu).buffer); FS.P = new Float32Array(b64u(p.P).buffer);
+      const pb = await fetchP('lib/pca16.bin', 'Preparando…', .35, .42); // média (float32) + projeção (float16)
+      FS.mu = new Float32Array(pb.buffer.slice(0, 1280 * 4)); FS.P = f16para32(new Uint16Array(pb.buffer.slice(1280 * 4)));
       const list = await fetch('templates/index.json').then(r => r.json());
       if (!FS.T.length) { FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); } juntaTplUsuario(); applyTplPrefs();
       let i = 0;

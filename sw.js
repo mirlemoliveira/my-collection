@@ -1,9 +1,9 @@
 // my collection: funciona como app no celular.
 // Página principal: sempre tenta a versão nova primeiro (sem ficar presa em versão antiga).
 // Arquivos pesados (reconhecimento de imagem e templates): guardados depois da primeira vez.
-const CACHE = 'mc-v1';
+const CACHE = 'mc-v2';
 self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
