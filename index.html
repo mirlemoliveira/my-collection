@@ -386,7 +386,7 @@ input[type=color]{padding:3px;height:42px}
 .landsub{font-size:17px;margin:0 0 22px;max-width:560px}
 .landfeats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.landfeat{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .landfeat>span{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent)}.landfeat b{display:block;font-size:14px}.landfeat small{color:var(--muted);font-size:12.5px;line-height:1.35}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}.ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:2px 0}.ou::before,.ou::after{content:'';flex:1;height:1px;background:var(--line)}
+.adm-row[hidden]{display:none!important}.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}.ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:2px 0}.ou::before,.ou::after{content:'';flex:1;height:1px;background:var(--line)}
 .landcta{display:none;margin:0 0 18px}body:has(#side[hidden]) .mtop{display:none!important}.landsub{max-width:470px!important}.landpcs{position:absolute;right:0;top:-70px;width:150px;height:110px;pointer-events:none}.landpcs i{position:absolute;width:62px;height:92px;border-radius:10px;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.12)}
 .landpcs i:nth-child(1){background:linear-gradient(#f9a8d4,#f472b6);transform:rotate(-14deg);left:0;top:12px}.landpcs i:nth-child(2){background:linear-gradient(#c4b5fd,#8b5cf6);transform:rotate(-3deg);left:30px;top:0}.landpcs i:nth-child(3){background:linear-gradient(#a5f3fc,#22d3ee);transform:rotate(9deg);left:62px;top:8px}.landpcs i:nth-child(4){background:linear-gradient(#bbf7d0,#22c55e);transform:rotate(18deg);left:92px;top:22px}
 @media(max-width:900px){.land{grid-template-columns:minmax(0,1fr);gap:22px;padding:2vh 0}.landpcs{display:none}.landfeats{grid-template-columns:1fr}.landcta{display:inline-flex}}
@@ -569,7 +569,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208041902';
+const BUILD = '20261208042906';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2760,7 +2760,7 @@ function renderNovaSenha() {
 // ===== Administração (só para quem está na lista de admins) =====
 function viewAdmin() {
   if (!(store === Cloud && Cloud.admin)) { state.view = 'inicio'; return viewInicio(); }
-  return top('Administração', 'Quem se cadastrou no My Collection Kpop. Só você vê esta página.', `<button class="btn soft sm" data-act="admin-up">${ic('search', 16)} Atualizar</button>`) +
+  return top('Administração', 'Quem se cadastrou no My Collection Kpop. Só você vê esta página.') +
     `<div id="adm"><div class="empty">Carregando…</div></div>`;
 }
 async function fillAdmin() {
@@ -2785,10 +2785,14 @@ async function fillAdmin() {
       ${erros.length ? erros.map(x => `<details class="sug"><summary><b>${esc(x.msg)}</b> <small class="muted">${esc(x.email || '')} · ${new Date(x.created_at).toLocaleString('pt-BR')} · ${esc(x.pagina || '')}</small></summary><pre style="white-space:pre-wrap;font-size:11px;margin:6px 0 0">${esc((x.stack || '') + '\n' + (x.navegador || '') + ' · versão ' + (x.versao || ''))}</pre></details>`).join('') : '<p class="muted">Nenhum erro registrado. 🎉</p>'}
     </div>
     <div class="card adm-list"><h3>Pessoas cadastradas</h3>
+      <label class="search" style="margin:4px 0 10px">${ic('search', 18)}<input id="adm-q" type="search" placeholder="Buscar pelo e-mail (por exemplo, para liberar o apoio)" value="${esc(state.admQ || '')}"></label>
+      <p class="muted sm" id="adm-qn" style="margin:-4px 0 8px"></p>
       ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span><span>Fotos</span><span>Apoio</span></div>` +
-        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span><span>${n(u.fotos)} · ${Number(u.mb || 0).toLocaleString('pt-BR')} MB</span><span><button class="btn sm ${apo.has(String(u.email).toLowerCase()) ? 'ok' : 'ghost'}" data-apoia="${esc(u.email)}" data-on="${apo.has(String(u.email).toLowerCase()) ? 0 : 1}" title="Apoiadora ganha mais identificações automáticas por dia">${apo.has(String(u.email).toLowerCase()) ? '💜 Apoiadora' : 'Apoiadora?'}</button></span></div>`).join('')
+        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span><span>${n(u.fotos)} · ${Number(u.mb || 0).toLocaleString('pt-BR')} MB</span><span><button class="btn sm ${apo.has(String(u.email).toLowerCase()) ? 'ok' : 'ghost'}" data-apoia="${esc(u.email)}" data-on="${apo.has(String(u.email).toLowerCase()) ? 0 : 1}" title="Apoiadora ganha mais identificações automáticas por mês">${apo.has(String(u.email).toLowerCase()) ? '💜 Apoiadora' : 'Apoiadora?'}</button></span></div>`).join('')
         : '<p class="muted">Ninguém se cadastrou ainda.</p>'}
     </div>`;
+  const filtra = () => { const q = norm($('#adm-q')?.value || ''); state.admQ = $('#adm-q')?.value || ''; let n = 0; $$('#adm .adm-row:not(.adm-h)').forEach(r => { const ok = !q || norm(r.querySelector('.adm-mail')?.textContent || '').includes(q); r.hidden = !ok; if (ok) n++; }); const el = $('#adm-qn'); if (el) el.textContent = q ? (n ? `${n} pessoa${n === 1 ? '' : 's'} encontrada${n === 1 ? '' : 's'}. Toque em “Apoiadora?” para liberar mais fotos por IA.` : 'Ninguém com esse e-mail.') : ''; };
+  $('#adm-q') && ($('#adm-q').oninput = filtra); filtra();
 }
 
 // ===== Busca por foto (reconhecimento nos templates) =====
