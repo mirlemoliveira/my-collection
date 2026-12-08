@@ -311,10 +311,10 @@ main{padding:26px 30px 48px;max-width:1500px}
 .cfmnao{background:#fff;color:#2a1f3a}.cfmsim{background:#e11d48;border-color:#e11d48!important;color:#fff}
 @media(max-width:640px){.folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
-.adm-row{display:grid;grid-template-columns:minmax(0,2.2fr) 1fr 1fr .5fr .5fr 1fr;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
+.adm-row{display:grid;grid-template-columns:minmax(0,2.2fr) 1fr 1fr .5fr .5fr 1fr auto;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
 .adm-h{font-size:12px;color:var(--muted);border-top:0;text-transform:uppercase;letter-spacing:.04em}
 .adm-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mail em{color:var(--muted);font-style:normal;font-size:12px}
-@media (max-width:640px){.adm-row{grid-template-columns:minmax(0,1fr) auto auto}.adm-row>:nth-child(3),.adm-row>:nth-child(5),.adm-row>:nth-child(6){display:none}}
+@media (max-width:640px){.adm-row{grid-template-columns:minmax(0,1fr) auto auto auto}.adm-row>:nth-child(3),.adm-row>:nth-child(5),.adm-row>:nth-child(6){display:none}}
 .sug{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line)}.sug p{margin:4px 0 0;white-space:pre-wrap}.sug.lida{opacity:.55}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
 </style>
@@ -442,6 +442,8 @@ input[type=color]{padding:3px;height:42px}
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:900;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;box-shadow:0 10px 40px rgba(30,20,50,.25);width:min(560px,calc(100vw - 24px))}
 .selbar button{white-space:nowrap;flex:none}.selbar b{white-space:nowrap}@media(max-width:520px){.selbar{gap:6px;padding:8px 10px;bottom:calc(10px + env(safe-area-inset-bottom))}.selbar b{font-size:13px}.selbar .btn{padding-left:9px;padding-right:9px}}
 .selpc{position:relative}.selpc.picked{outline:3px solid var(--accent);outline-offset:-3px}.selck{position:absolute;top:10px;left:10px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--accent);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;z-index:2}.selpc.picked .selck{background:var(--accent)}
+.iaq{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px}.iaq.fim{display:block;border-radius:14px;color:var(--ink);font-weight:500;line-height:1.5;padding:10px 14px;margin-top:6px;background:var(--warnb,#fff7ed)}.iaq.fim b{display:block}.apoio{margin-top:6px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);font-weight:800}#iaquota{flex-basis:100%}
+.ntpub{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;font-weight:600;cursor:pointer}.ntpub input{margin:0;width:18px;height:18px}
 .passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
@@ -525,7 +527,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208010532';
+const BUILD = '20261208011220';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2552,7 +2554,8 @@ function viewAdmin() {
 }
 async function fillAdmin() {
   const box = $('#adm'); if (!box) return;
-  const [{ data: d, error }, sg] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes')]);
+  const [{ data: d, error }, sg, ap] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras')]);
+  const apo = new Set((ap?.data || []).map(e => String(e).toLowerCase()));
   if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
   const n = v => Number(v || 0).toLocaleString('pt-BR'), dt = v => v ? new Date(v).toLocaleDateString('pt-BR') : '—', sugs = sg.data || [];
   box.innerHTML = `<div class="stats">
@@ -2566,8 +2569,8 @@ async function fillAdmin() {
       ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${esc(x.texto)}</p></div><button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
     </div>
     <div class="card adm-list"><h3>Pessoas cadastradas</h3>
-      ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span><span>Fotos</span></div>` +
-        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span><span>${n(u.fotos)} · ${Number(u.mb || 0).toLocaleString('pt-BR')} MB</span></div>`).join('')
+      ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span><span>Fotos</span><span>Apoio</span></div>` +
+        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span><span>${n(u.fotos)} · ${Number(u.mb || 0).toLocaleString('pt-BR')} MB</span><span><button class="btn sm ${apo.has(String(u.email).toLowerCase()) ? 'ok' : 'ghost'}" data-apoia="${esc(u.email)}" data-on="${apo.has(String(u.email).toLowerCase()) ? 0 : 1}" title="Apoiadora ganha mais identificações automáticas por dia">${apo.has(String(u.email).toLowerCase()) ? '💜 Apoiadora' : 'Apoiadora?'}</button></span></div>`).join('')
         : '<p class="muted">Ninguém se cadastrou ainda.</p>'}
     </div>`;
 }
@@ -2732,7 +2735,10 @@ async function getSample() {
   return FS.sample;
 }
 // Identificação automática pelo servidor (Claude), com limite por dia; passou do limite, a pessoa marca à mão.
-const IA_SERVIDOR = false; // liga quando a função colecao-ia estiver publicada
+const IA_SERVIDOR = true; // função colecao-ia no Supabase (sem chave, o site segue sem IA)
+const APOIO_LINK = ''; // link de apoio ao site (aparece quando acaba a identificação automática)
+// a IA só confere os cards quando as caixas foram marcadas pela própria IA (marcação manual não gasta saldo)
+const iaConferir = async () => { const s = await getSample(); return s && (s !== iaRemota || FS.boxesIA) ? s : null; };
 const blobUrl = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
 const iaRemota = {
   async json(prompt, opts) {
@@ -2820,7 +2826,7 @@ function openNovoTemplate() {
   let fila = [], cur = 0, sel = -1;
   showModal(`<h2>Adicionar templates</h2>
     <div class="fields"><div class="full row"><button type="button" class="btn soft" id="nt-esc">${ic('image', 16)} Escolher imagens</button><input type="file" id="nt-file" accept="image/*" multiple hidden>
-        ${Cloud.admin ? '<label class="pg"><input type="checkbox" id="nt-pub"> Mostrar para todo mundo</label>' : ''}</div>
+        ${Cloud.admin ? '<label class="ntpub"><input type="checkbox" id="nt-pub"> Mostrar para todo mundo</label>' : ''}</div>
       <div class="full" id="nt-area"><p class="muted sm">Envie uma ou várias imagens de template (aquelas com vários PCs). O site encontra os cards sozinho e você confere cada uma.</p></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="nt-ok" disabled>Salvar</button></div>`);
   const draw = () => {
@@ -3052,7 +3058,7 @@ async function fsSetPhoto(file) {
   if (mx > 2400) { const k = 2400 / mx, c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp = await createImageBitmap(c); }
   const shown = await new Promise(r => { const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); c.toBlob(r, 'image/jpeg', .92); });
   if (FS.photo?.url) URL.revokeObjectURL(FS.photo.url);
-  FS.photo = { bmp, W: bmp.width, H: bmp.height, url: URL.createObjectURL(shown) }; FS.boxes = []; FS.sel = -1; FS.results = []; FS.run++;
+  FS.photo = { bmp, W: bmp.width, H: bmp.height, url: URL.createObjectURL(shown) }; FS.boxes = []; FS.boxesIA = false; FS.sel = -1; FS.results = []; FS.run++;
   fsFill();
   await loadCatalog();
   if (await getSample()) fsAuto(); else fsAutoLocal();
@@ -3063,7 +3069,7 @@ function fsAutoLocal() {
   try { bx = detectaCards(P.bmp).filter(([x, y, w, h]) => w * h > P.W * P.H * .012 && w * h < P.W * P.H * .97); } catch { }
   if (!bx.length) { const ar = P.W / P.H; if (ar > .45 && ar < .9) { const m = Math.round(Math.min(P.W, P.H) * .015); bx = [[m, m, P.W - 2 * m, P.H - 2 * m]]; } }
   if (!bx.length) return fsSt('Desenhe uma caixa em volta de cada card e toque em Identificar. Se a foto for de um card só, toque em "A foto é um card só".');
-  FS.boxes = bx.map(([x, y, w, h]) => ({ x, y, w, h })); FS.sel = -1; FS.results = []; fsDraw(); fsRes();
+  FS.boxesIA = false; FS.boxes = bx.map(([x, y, w, h]) => ({ x, y, w, h })); FS.sel = -1; FS.results = []; fsDraw(); fsRes();
   fsSt(FS.boxes.length + (FS.boxes.length === 1 ? ' card encontrado' : ' cards encontrados') + '. Confira as caixas e ajuste se precisar.'); fsIdentify();
 }
 function fsDraw() {
@@ -3100,15 +3106,15 @@ async function fsAuto() {
     const r = await sample.json('Esta foto mostra photocards de K-pop (cartões retangulares em pé, proporção ~2:3), às vezes sobrepostos, em sleeves, na mão ou cortados na borda. Encontre CADA photocard cuja frente (a foto da pessoa) esteja visível, mesmo que só em parte. Para cada um, dê a caixa da parte visível da frente e a cor do cabelo da pessoa no card. Ignore versos, embalagens e objetos que não são photocards. Responda SOMENTE com JSON no formato {"cards":[{"box":[x0,y0,x1,y1],"cabelo":"preto|castanho|loiro|vermelho|rosa|cinza|colorido|nao_visivel"}]} com coordenadas inteiras normalizadas de 0 a 1000 (x da esquerda para a direita, y de cima para baixo), ordenados por linha de cima para baixo e da esquerda para a direita. "vermelho" inclui ruivo e vinho; "rosa" inclui roxo e lilás; "loiro" inclui platinado.', { images: [img], modelTier: 'default' });
     const arr = r?.cards || [], P = FS.photo;
     FS.boxes = arr.map(o => Array.isArray(o) ? { box: o } : o).filter(o => Array.isArray(o?.box) && o.box.length === 4).map(o => { const [a, b2, c, d] = o.box.map(Number); return { x: Math.max(0, Math.min(a, c)) / 1000 * P.W, y: Math.max(0, Math.min(b2, d)) / 1000 * P.H, w: Math.abs(c - a) / 1000 * P.W, h: Math.abs(d - b2) / 1000 * P.H, hair: hairCode(o.cabelo) }; }).filter(x => x.w > 15 && x.h > 15);
-    FS.sel = -1; FS.results = []; fsDraw(); fsRes();
+    FS.boxesIA = true; FS.sel = -1; FS.results = []; fsDraw(); fsRes(); fsQuota();
     if (FS.boxes.length) { fsSt(FS.boxes.length + ' cards encontrados. Confira as caixas e ajuste se precisar.' + iaRestaMsg()); fsIdentify(); } else fsSt('A IA não encontrou cards. Desenhe as caixas à mão.');
-  } catch (e) { if (e.code === 'limite') { fsAutoLocal(); fsFill(); return toast(`Você usou as ${FS.iaLimiteDia || ''} identificações automáticas de hoje. Agora é só marcar os cards na foto; amanhã renova.`, 6000); } fsSt(e.code === 'rate_limited' ? 'A IA está ocupada. Tente daqui a pouco ou desenhe as caixas à mão.' : 'Não deu para usar a IA agora. Desenhe as caixas à mão.'); }
+  } catch (e) { if (e.code === 'limite') { fsAutoLocal(); fsFill(); return; } fsSt(e.code === 'rate_limited' ? 'A IA está ocupada. Tente daqui a pouco ou desenhe as caixas à mão.' : 'Não deu para usar a IA agora. Desenhe as caixas à mão.'); }
   if (b) b.disabled = false;
 }
 async function fsIdentify() {
   await loadCatalog(); if (!FS.sess || !FS.boxes.length) return; const my = ++FS.run;
   FS.results = FS.boxes.map((b, i) => FS.results[i] && FS.results[i].box === b ? FS.results[i] : null);
-  const sample = await getSample();
+  const sample = await iaConferir();
   for (let i = 0; i < FS.boxes.length; i++) {
     if (my !== FS.run) return; if (FS.results[i]) continue; const b = FS.boxes[i];
     fsSt('Identificando card ' + (i + 1) + ' de ' + FS.boxes.length + '…', (i + 1) / FS.boxes.length);
@@ -3168,15 +3174,15 @@ async function fsScanAll(i, maxB) {
 }
 async function fsSetHair(i, h) {
   const r = FS.results[i]; if (!r || r.ai?.busy) return; r.hair = h; r.hairAsked = true; refilter(r); r.ai = null; fsRes(); fsDraw();
-  if (await getSample() && r.cands.length) { fsSt('A IA está conferindo o card ' + (i + 1) + ' com o novo filtro…'); try { await fsVerifyCard(i); } catch { r.ai = null; } fsRes(); fsDraw(); fsSt('Pronto. Compare e confirme.', 0); }
+  if (await iaConferir() && r.cands.length) { fsSt('A IA está conferindo o card ' + (i + 1) + ' com o novo filtro…'); try { await fsVerifyCard(i); } catch { r.ai = null; } fsRes(); fsDraw(); fsSt('Pronto. Compare e confirme.', 0); }
 }
 async function fsSetEra(i, v) {
   const r = FS.results[i]; if (!r || r.ai?.busy) return; r.era = v.trim(); r.rej = new Set(); refilter(r); r.ai = null; fsRes(); fsDraw();
   if (!r.cands.length) { fsSt('Nenhum PC nessa era. Confira o nome ou apague a era.', 0); return; }
-  if (await getSample()) { try { await fsVerifyCard(i); } catch { r.ai = null; } fsRes(); fsDraw(); fsSt(r.ai?.n > 0 ? 'A IA achou o card ' + (i + 1) + (r.era ? ' na era escolhida' : '') + '. Compare e confirme.' : 'A IA não achou o card ' + (i + 1) + (r.era ? ' nessa era' : '') + '. Veja as opções abaixo.', 0); }
+  if (await iaConferir()) { try { await fsVerifyCard(i); } catch { r.ai = null; } fsRes(); fsDraw(); fsSt(r.ai?.n > 0 ? 'A IA achou o card ' + (i + 1) + (r.era ? ' na era escolhida' : '') + '. Compare e confirme.' : 'A IA não achou o card ' + (i + 1) + (r.era ? ' nessa era' : '') + '. Veja as opções abaixo.', 0); }
 }
 async function fsMore(i) {
-  const r = FS.results[i]; if (!r || r.ai?.busy) return; const sample = await getSample();
+  const r = FS.results[i]; if (!r || r.ai?.busy) return; const sample = await iaConferir();
   const drop = Math.max(r.next || 0, sample ? 0 : r.show, 1);
   for (const c of r.cands.slice(0, drop)) r.rej.add(tkey(c.t, c.j));
   const h = r.hair; refilter(r);
@@ -3196,6 +3202,11 @@ const simPct = c => Math.min(100, Math.round(100 * Math.max(0, c.f) / (c.f - c.s
 function viewFoto() {
   return `<div class="card fsbox"><div class="fsst"><span id="fsst">${esc(FS.msg)}</span><div class="bar"><i id="fsbar" style="width:${Math.round(FS.p * 100)}%"></i></div></div><div id="fsw"></div></div>`;
 }
+function fsQuota() {
+  const el = $('#iaquota'); if (!el) return;
+  if (FS.iaLimite) { el.innerHTML = `<div class="iaq fim"><b>Você usou as ${FS.iaLimiteDia || 5} identificações automáticas de hoje.</b> Amanhã elas voltam! Enquanto isso, é só marcar os cards na foto que o site identifica do mesmo jeito.${APOIO_LINK ? `<br><span class="muted sm">A identificação automática tem um custo para o site. Se quiser ajudar a manter o my collection:</span> <a class="btn sm apoio" href="${esc(APOIO_LINK)}" target="_blank" rel="noopener">Apoiar o site 💜</a>` : ''}</div>`; return; }
+  el.innerHTML = FS.sample === iaRemota && FS.iaLimiteDia ? `<span class="iaq">✨ Identificação automática: ${Math.max(0, FS.iaLimiteDia - FS.iaRestante)} de ${FS.iaLimiteDia} hoje</span>` : FS.sample === iaRemota ? '<span class="iaq">✨ Identificação automática sem limite</span>' : '';
+}
 function fsFill() {
   const w = $('#fsw'); if (!w) return;
   fsSt(FS.ready && !FS.p ? catMsg() : FS.msg, FS.p);
@@ -3212,6 +3223,7 @@ function fsFill() {
       <button class="btn sm" data-fs="new">${ic('image', 16)} Nova foto</button>
       ${hasAI ? `<button class="btn sm soft" data-fs="auto">${ic('spark', 16)} Detectar cards com IA</button>` : `<button class="btn sm soft" data-fs="autolocal">${ic('search', 16)} Encontrar os cards de novo</button>`}
       <button class="btn sm" data-fs="one">A foto é um card só</button>
+      <span id="iaquota"></span>
       <button class="btn sm" data-fs="del" disabled>Apagar caixa</button>
       <button class="btn sm" data-fs="clr">Limpar caixas</button>
       <button class="btn sm" data-fs="rotl" title="Girar para a esquerda">↺ Girar</button><button class="btn sm" data-fs="rotr" title="Girar para a direita">↻ Girar</button>
@@ -3223,7 +3235,7 @@ function fsFill() {
     <input type="file" id="fsfile" accept="image/*,.heic,.heif,.webp" hidden>
     <div id="fsres"></div>`;
   $('#fsfile').onchange = e => fsSetPhoto(e.target.files[0]);
-  fsPointer($('#ov')); fsDraw(); fsRes();
+  fsPointer($('#ov')); fsDraw(); fsRes(); fsQuota();
 }
 function fsRes() {
   const el = $('#fsres'); if (!el) return;
@@ -3314,6 +3326,7 @@ async function fsClick(e) {
   if ((x = A('[data-tplback]'))) { FS.curT = null; FS.tadj = null; fsTplFill(); return true; }
   if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
   if ((x = A('[data-tplhist]'))) { if (!armed(x, 'Clique de novo: some da lista de vez')) return true; state.settings.tplRemovidos = [...new Set([...(state.settings.tplRemovidos || []), ...tplNoHistorico()])]; saveSettingsSoon(); fsTplFill(); toast('Histórico apagado'); return true; }
+  if ((x = A('[data-apoia]'))) { const on = x.dataset.on === '1'; const { error } = await Cloud.sb.rpc('admin_set_apoiadora', { p_email: x.dataset.apoia, p_on: on }); if (error) return toast('Não consegui: ' + error.message, 5000); toast(on ? '💜 Marcada como apoiadora' : 'Tirada das apoiadoras'); return fillAdmin(); }
   if ((x = A('[data-sug]'))) { await Cloud.sb.rpc('admin_marcar_sugestao', { p_id: x.dataset.sug, p_lida: x.dataset.lida === '1' }); return fillAdmin(); }
   if ((x = A('[data-tplexc]'))) { excluiTplUsuario(x.dataset.tplexc, x); return true; }
   if ((x = A('[data-tbaixar]'))) { baixarTemplates([x.dataset.tbaixar]); return true; }

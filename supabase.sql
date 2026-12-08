@@ -323,3 +323,37 @@ grant select on colecao.admins to service_role;
 
 -- my-collection: prazo de pagamento por item da CEG
 alter table colecao.ceg_itens add column if not exists prazo date;
+-- my-collection: apoiadoras (ganham mais identificações automáticas por dia; a administradora liga na mão)
+create table if not exists colecao.apoiadoras (
+  user_id uuid primary key references auth.users on delete cascade,
+  email text,
+  created_at timestamptz default now()
+);
+alter table colecao.apoiadoras enable row level security;
+drop policy if exists ver on colecao.apoiadoras;
+create policy ver on colecao.apoiadoras for select to authenticated using ((select auth.uid()) = user_id);
+grant select on colecao.apoiadoras to authenticated;
+grant select on colecao.apoiadoras to service_role;
+
+create or replace function colecao.admin_apoiadoras() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(a.email) from colecao.apoiadoras a), '[]'::jsonb);
+end $f$;
+
+create or replace function colecao.admin_set_apoiadora(p_email text, p_on boolean) returns void
+language plpgsql volatile security definer set search_path = '' as $f$
+declare uid uuid;
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  select u.id into uid from auth.users u where lower(u.email) = lower(p_email) limit 1;
+  if uid is null then raise exception 'pessoa nao encontrada'; end if;
+  if p_on then insert into colecao.apoiadoras (user_id, email) values (uid, lower(p_email)) on conflict (user_id) do nothing;
+  else delete from colecao.apoiadoras where user_id = uid; end if;
+end $f$;
+revoke all on function colecao.admin_apoiadoras() from public, anon;
+revoke all on function colecao.admin_set_apoiadora(text, boolean) from public, anon;
+grant execute on function colecao.admin_apoiadoras() to authenticated;
+grant execute on function colecao.admin_set_apoiadora(text, boolean) to authenticated;
+select 'ok' as ok;

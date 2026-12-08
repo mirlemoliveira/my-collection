@@ -1,10 +1,10 @@
 // my collection: identificação automática de photocards com o Claude.
 // A chave da Anthropic fica guardada nos segredos do Supabase (ANTHROPIC_API_KEY), nunca no site.
-// Limite por pessoa por dia: IA_LIMITE_DIA fotos (padrão 10). Administradoras não têm limite.
+// Limite por pessoa por dia: IA_LIMITE_DIA fotos (padrão 5); apoiadoras: IA_LIMITE_APOIADORA (padrão 30). Administradoras não têm limite.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const MODELO = Deno.env.get('IA_MODELO') || 'claude-sonnet-5-5';
-const LIMITE = Number(Deno.env.get('IA_LIMITE_DIA') || 10);
+const LIMITE_BASE = Number(Deno.env.get('IA_LIMITE_DIA') || 5), LIMITE_APOIO = Number(Deno.env.get('IA_LIMITE_APOIADORA') || 30);
 const CONFERIR_POR_FOTO = 40;
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const resp = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -25,6 +25,8 @@ Deno.serve(async req => {
 
   const { data: adm } = await admin.from('admins').select('email').eq('email', (user.email || '').toLowerCase()).maybeSingle();
   const ilimitado = !!adm;
+  const { data: apo } = await admin.from('apoiadoras').select('user_id').eq('user_id', user.id).maybeSingle();
+  const LIMITE = apo ? LIMITE_APOIO : LIMITE_BASE;
   const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // dia no horário de Brasília
   const { data: uso } = await admin.from('ia_uso').select('fotos, conferir').eq('user_id', user.id).eq('dia', dia).maybeSingle();
   const fotos = uso?.fotos || 0, conferir = uso?.conferir || 0;
