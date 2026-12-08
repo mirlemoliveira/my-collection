@@ -516,7 +516,7 @@ input[type=color]{padding:3px;height:42px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
 .sgtipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sgtipo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;text-align:center}.sgtipo span{font-size:24px}.sgtipo small{color:var(--muted);font-size:12px}.sgtipo.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}.sairside{margin:-2px 0 10px;color:var(--muted)!important}.sairbtn svg{stroke:#dc2626}.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .pc{position:relative}.pc .qtd{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;box-shadow:var(--sh)}
-.imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
+.imfmt{background:var(--soft2);border-radius:12px;padding:12px}.imex{overflow-x:auto;margin:0 0 8px}.imex table{border-collapse:collapse;font-size:11px;white-space:nowrap;background:var(--card)}.imex th,.imex td{border:1px solid var(--line);padding:4px 7px;text-align:left}.imex th{background:color-mix(in srgb,var(--accent) 14%,var(--card));font-weight:800}.imdicas{margin:0 0 10px;padding-left:18px;font-size:12px;line-height:1.45}.imdicas li{margin:2px 0}.imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
 .bv{text-align:center;padding:10px 6px}.bv h2{margin:12px 0 8px}.bv p{color:var(--muted);max-width:420px;margin:0 auto}.bvic{width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft2);color:var(--accent)}
 .bvdots{display:flex;gap:6px;justify-content:center;margin-top:16px}.bvdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.bvdots i.on{background:var(--accent);width:22px;border-radius:999px}
 .vlink{padding:12px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.vlink input[readonly]{flex:1;min-width:220px}.vpv{color:var(--accent)}
@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208203525';
+const BUILD = '20261208205723';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Início|traduções';
+const NOVIDADE = 'Minhas CEGs|importar planilha';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2117,17 +2117,21 @@ function itemRow(i) {
   </div>`;
 }
 let XLSXLib;
-const COLS_IMP = [['membro', ['membro', 'idol', 'integrante', 'artista', 'nome']], ['tipo', ['pob', 'loja', 'tipo', 'item', 'produto']], ['album', ['album', 'era']], ['versao', ['versao', 'versão', 'set', 'ver']],
-  ['obs', ['obs', 'observacao', 'observação', 'nota']], ['v_item', ['valor', 'valor do item', 'preco', 'preço', 'valor item']], ['v_frete', ['frete', 'frete inter', 'frete internacional']], ['v_taxa', ['taxa', 'taxas']], ['pago', ['pago', 'pagamento', 'status']]];
+const COLS_IMP = [['membro', ['membro', 'idol', 'integrante', 'artista', 'nome', 'member', 'membre', 'miembro', 'thành viên', 'เมมเบอร์', 'メンバー', '成员', '멤버', 'member']], ['tipo', ['pob', 'loja', 'tipo', 'item', 'produto', 'store', 'shop', 'tienda', 'boutique']], ['album', ['album', 'era', 'อัลบั้ม', 'アルバム', '专辑', '앨범']], ['versao', ['versao', 'versão', 'set', 'ver', 'bersyon', 'phiên bản', 'versi', 'version', 'versión', 'เวอร์ชัน', 'バージョン', '版本', '버전']],
+  ['obs', ['obs', 'observacao', 'observação', 'nota', 'catatan', 'ghi chú', 'note', 'notes', 'tala', 'โน้ต', 'メモ', '备注', '메모']], ['v_item', ['valor', 'valor do item', 'preco', 'preço', 'valor item', 'giá', 'harga', 'presyo', 'price', 'prix', 'ราคา', '价格', '価格', '가격']], ['v_frete', ['frete', 'frete inter', 'frete internacional', 'envío', 'frais de port', 'ongkir', 'phí ship', 'shipping', 'shipping fee', 'ค่าส่ง', '运费', '送料', '배송비']], ['v_taxa', ['taxa', 'taxas', 'biaya', 'fee', 'frais', 'phí', 'tasa', 'ค่าธรรมเนียม', '手数料', '手续费', '수수료']], ['pago', ['pago', 'pagamento', 'status', 'bayad na', 'lunas', 'pagado', 'paid', 'payé', 'đã trả', 'จ่ายแล้ว', '已付', '支払い済み', '결제 완료']]];
 function openImportar() {
   const c = state.cegs.find(x => x.id === state.cegId); if (!c) return;
   let linhas = [];
   showModal(`<h2>Importar planilha <span class="muted sm">· ${esc(cegLabel(c))}</span></h2>
-    <div class="fields"><p class="full" style="margin:0">Envie um arquivo do Excel (.xlsx) ou CSV, ou uma planilha do Google Sheets baixada. A primeira linha precisa ter os títulos das colunas, por exemplo: <b>Membro, POB, Álbum, Versão, Valor, Frete, Taxa, Pago</b>.</p>
+    <div class="fields"><div class="full imfmt"><p style="margin:0 0 8px"><b>Como montar a planilha</b><br><span class="muted sm">Excel (.xlsx), CSV ou Google Sheets baixado. A 1ª linha tem os títulos das colunas e cada linha abaixo vira um item.</span></p>
+      <div class="imex"><table><tr><th>Membro</th><th>POB</th><th>Álbum</th><th>Versão</th><th>Obs</th><th>Valor</th><th>Frete</th><th>Taxa</th><th>Pago</th></tr><tr><td>Haru</td><td>Withmuu</td><td>Starlight</td><td>Ver. A</td><td></td><td>35,00</td><td>8,50</td><td>2,00</td><td>sim</td></tr><tr><td>Jun</td><td>Soundwave</td><td>Starlight</td><td>Ver. B</td><td></td><td>32,00</td><td>8,50</td><td>2,00</td><td></td></tr><tr><td>Minho</td><td>Ktown4u</td><td>Dreamscape</td><td>Ver. Day</td><td>2 cópias</td><td>70,00</td><td>12,00</td><td>3,50</td><td>x</td></tr><tr><td>Ren</td><td>Fansign</td><td>Dreamscape</td><td>Ver. Night</td><td></td><td>45,00</td><td></td><td></td><td>ok</td></tr><tr><td>Sol</td><td>Weverse</td><td>Starlight</td><td>Ver. A</td><td>lucky draw</td><td>28,00</td><td>8,50</td><td>2,00</td><td></td></tr></table></div>
+      <ul class="imdicas"><li>A ordem das colunas não importa e nenhuma é obrigatória.</li><li><b>Pago</b>: escreva sim, x ou ok só nos itens já pagos. Em branco, o item entra como pendente.</li><li>Valores podem ser escritos como 35,00 ou ${MOEDA.sym} 35,00. Frete e taxa podem ficar em branco.</li><li>A foto de cada item você coloca depois, em Editar.</li></ul>
+      <button type="button" class="btn ghost sm" id="im-modelo">${ic('down', 15)} Baixar planilha modelo</button></div>
       <div class="full"><button type="button" class="btn soft" id="im-esc">${ic('file', 16)} Escolher arquivo</button><input type="file" id="im-file" accept=".xlsx,.xls,.csv,.ods" hidden></div>
       <div class="full" id="im-prev"></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="im-ok" disabled>Importar</button></div>`);
   $('#im-esc').onclick = () => $('#im-file').click();
+  $('#im-modelo').onclick = async () => { try { XLSXLib ||= await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm'); const ws = XLSXLib.utils.aoa_to_sheet([["Membro", "POB", "Álbum", "Versão", "Obs", "Valor", "Frete", "Taxa", "Pago"], ["Haru", "Withmuu", "Starlight", "Ver. A", "", 35.0, 8.5, 2.0, "sim"], ["Jun", "Soundwave", "Starlight", "Ver. B", "", 32.0, 8.5, 2.0, ""], ["Minho", "Ktown4u", "Dreamscape", "Ver. Day", "2 cópias", 70.0, 12.0, 3.5, "x"], ["Ren", "Fansign", "Dreamscape", "Ver. Night", "", 45.0, "", "", "ok"], ["Sol", "Weverse", "Starlight", "Ver. A", "lucky draw", 28.0, 8.5, 2.0, ""]]); ws['!cols'] = [12, 12, 12, 10, 16, 9, 9, 9, 7].map(w => ({ wch: w })); const wb = XLSXLib.utils.book_new(); XLSXLib.utils.book_append_sheet(wb, ws, 'CEG'); const out = XLSXLib.write(wb, { type: 'array', bookType: 'xlsx' }); await salvarArquivo(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'modelo-ceg.xlsx'); } catch (e) { toast('Não consegui gerar o modelo: ' + (e.message || e)); } };
   $('#im-file').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
@@ -2136,7 +2140,7 @@ function openImportar() {
       const head = (rows[0] || []).map(h => norm(String(h)).trim()), mapa = {};
       COLS_IMP.forEach(([k, nomes]) => { const i = head.findIndex(h => nomes.some(n => h === norm(n) || h.startsWith(norm(n)))); if (i >= 0 && !Object.values(mapa).includes(i)) mapa[k] = i; });
       const num = v => { const x = parseFloat(String(v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(x) ? 0 : r2(x); };
-      linhas = rows.slice(1).filter(r => r.some(v => String(v).trim())).map(r => { const g = k => mapa[k] != null ? String(r[mapa[k]]).trim() : ''; const pago = /^(sim|s|x|ok|pago|yes|true|1|✓)$/i.test(g('pago'));
+      linhas = rows.slice(1).filter(r => r.some(v => String(v).trim())).map(r => { const g = k => mapa[k] != null ? String(r[mapa[k]]).trim() : ''; const pago = /^(sim|s|x|ok|pago|yes|y|true|1|✓|sí|si|oui|ya|oo|có|예|はい|是|ใช่|paid|pagado|payé|lunas|bayad|đã trả|결제 완료|支払済み|已付|จ่ายแล้ว)$/i.test(g('pago'));
         return { membro: g('membro'), tipo: g('tipo'), album: g('album'), versao: g('versao'), obs: g('obs'), valores: { item: num(g('v_item')), frete: num(g('v_frete')), taxa: num(g('v_taxa')) }, pago }; });
       const achou = COLS_IMP.filter(([k]) => mapa[k] != null).map(([k]) => ({ membro: 'Membro', tipo: 'POB/loja', album: 'Álbum', versao: 'Versão', obs: 'Obs', v_item: 'Valor', v_frete: 'Frete', v_taxa: 'Taxa', pago: 'Pago' })[k]);
       $('#im-prev').innerHTML = `<p class="note" style="margin:0 0 6px"><b>${linhas.length} itens</b> encontrados. Colunas reconhecidas: ${achou.join(', ') || 'nenhuma'}.</p>
