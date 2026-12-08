@@ -382,6 +382,9 @@ input[type=color]{padding:3px;height:42px}
 .stage img{display:block;max-width:100%;max-height:72vh}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .fsrow{padding:18px;margin-top:14px}
+.fsrow.nao{border:2px solid #dc2626;background:#fef2f2}
+.naoachou{display:flex;align-items:center;gap:8px;background:#dc2626;color:#fff;font-weight:600;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.fsrow.nao .cmp figure:first-child img{outline:3px solid #dc2626;outline-offset:2px}
 .fsrow h3{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;flex:none}
 .rtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
@@ -531,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208021442';
+const BUILD = '20261208022023';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2821,14 +2824,32 @@ const iaRemota = {
   },
 };
 const iaRestaMsg = () => FS.sample === iaRemota && FS.iaLimiteDia ? ` Restam ${FS.iaRestante} cards automáticos este mês.` : '';
+// O reconhecimento de imagem roda num worker separado, para a página não travar enquanto ele trabalha.
+function modeloWorker() {
+  const base = new URL('lib/', location.href).href;
+  const code = `importScripts(${JSON.stringify(base + 'ort.wasm.min.js')}); ort.env.wasm.wasmPaths = ${JSON.stringify(base)}; ort.env.wasm.numThreads = 1;
+    let sess; const b64u = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+    onmessage = async e => { const d = e.data;
+      try {
+        if (d.init) { const r = await fetch(d.init); const n = +r.headers.get('Content-Length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+          for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; postMessage({ id: d.id, prog: n ? got / n : 0, mb: got / 1e6 }); }
+          const u = new Uint8Array(got); let o = 0; for (const p of parts) { u.set(p, o); o += p.length; }
+          sess = await ort.InferenceSession.create(b64u(new TextDecoder().decode(u)), { executionProviders: ['wasm'] }); postMessage({ id: d.id, ok: 1 }); return; }
+        const o = await sess.run({ [sess.inputNames[0]]: new ort.Tensor('float32', d.inp, [1, 3, 224, 224]) }); const t = new Float32Array(o[sess.outputNames[0]].data);
+        postMessage({ id: d.id, t }, [t.buffer]);
+      } catch (err) { postMessage({ id: d.id, erro: String(err && err.message || err) }); } };`;
+  const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))), wait = {}; let seq = 0;
+  w.onmessage = e => { const d = e.data, h = wait[d.id]; if (!h) return; if (d.prog !== undefined) { fsSt('Baixando o reconhecimento de imagem (só na primeira vez)… ' + d.mb.toFixed(1).replace('.', ',') + ' MB', .35 * d.prog); return; } delete wait[d.id]; d.erro ? h.rej(new Error(d.erro)) : h.res(d); };
+  w.onerror = e => { for (const k in wait) { wait[k].rej(new Error(e.message || 'worker')); delete wait[k]; } };
+  const call = (msg, tr) => new Promise((res, rej) => { const id = ++seq; wait[id] = { res, rej }; w.postMessage({ ...msg, id }, tr || []); });
+  let fila = Promise.resolve();
+  return call({ init: base + 'mnv2_feat.b64.txt' }).then(() => ({ run: inp => { const p = fila.then(() => call({ inp }, [inp.buffer])).then(d => d.t); fila = p.catch(() => { }); return p; } }));
+}
 function loadCatalog() {
   if (FS.loading) return FS.loading;
   FS.loading = (async () => {
     try {
-      await loadScript('lib/ort.wasm.min.js');
-      ort.env.wasm.wasmPaths = new URL('lib/', location.href).href; ort.env.wasm.numThreads = 1;
-      const m = b64u(new TextDecoder().decode(await fetchP('lib/mnv2_feat.b64.txt', 'Baixando o reconhecimento de imagem (só na primeira vez)…', 0, .35)));
-      FS.sess = await ort.InferenceSession.create(m, { executionProviders: ['wasm'] });
+      FS.sess = await modeloWorker();
       const p = JSON.parse(new TextDecoder().decode(await fetchP('lib/pca.json', 'Preparando…', .35, .42)));
       FS.mu = new Float32Array(b64u(p.mu).buffer); FS.P = new Float32Array(b64u(p.P).buffer);
       const list = await fetch('templates/index.json').then(r => r.json());
@@ -3015,9 +3036,9 @@ function grab(src, sx, sy, sw, sh, max) {
 async function embed(src, sx, sy, sw, sh, dw, dh) {
   const g0 = grab(src, sx, sy, sw, sh, 1200);
   let img = g0.rgb, w = g0.cw, h = g0.ch; if (dw) { img = area(g0.rgb, w, h, dw, dh); w = dw; h = dh; }
-  const c = cubic(img, w, h, 224, 224);
+  const c = cubic(img, w, h, 224, 224), inp = new Float32Array(3 * 50176);
   for (let i = 0; i < 50176; i++) { inp[i] = (c[i * 3] / 255 - .485) / .229; inp[i + 50176] = (c[i * 3 + 1] / 255 - .456) / .224; inp[i + 100352] = (c[i * 3 + 2] / 255 - .406) / .225; }
-  const o = await FS.sess.run({ [FS.sess.inputNames[0]]: new ort.Tensor('float32', inp, [1, 3, 224, 224]) }); const t = o[FS.sess.outputNames[0]].data;
+  const t = await FS.sess.run(inp);
   const g = new Float32Array(1280); let n = 0;
   for (let c2 = 0; c2 < 1280; c2++) { let s = 0; for (let k = 0; k < 49; k++) { const v = t[c2 * 49 + k]; if (v > 0) s += v * v * v; } g[c2] = Math.cbrt(s / 49); n += g[c2] * g[c2]; }
   n = Math.sqrt(n) || 1; const y = new Float32Array(FD);
@@ -3162,11 +3183,17 @@ function fsAutoLocal() {
   FS.boxesIA = false; FS.boxes = bx.map(([x, y, w, h]) => ({ x, y, w, h })); FS.sel = -1; FS.results = []; fsDraw(); fsRes();
   fsSt(FS.boxes.length + (FS.boxes.length === 1 ? ' card encontrado' : ' cards encontrados') + '. Confira as caixas e ajuste se precisar.'); fsIdentify();
 }
+function semAchar(r) {
+  if (!r || r.ai?.busy || r.ok || r.user) return false;
+  if (!r.pick) return true;
+  if (r.ai) return !(r.ai.k && r.ai.k === tkey(r.pick.t, r.pick.j));
+  return !(r.pick.certo && r.pick === r.all[0]);
+}
 function fsDraw() {
   const ov = $('#ov'); if (!ov || !FS.photo) return;
   const s = Math.max(FS.photo.W, FS.photo.H) / 700;
   ov.innerHTML = FS.boxes.map((b, i) => {
-    const on = i === FS.sel, r = FS.results[i], done = r?.pick && colCard(tkey(r.pick.t, r.pick.j)), col = done ? '#16a34a' : r?.ok ? '#3b82f6' : '#8b5cf6';
+    const on = i === FS.sel, r = FS.results[i], done = r?.pick && colCard(tkey(r.pick.t, r.pick.j)), col = done ? '#16a34a' : r?.ok ? '#3b82f6' : semAchar(r) ? '#dc2626' : '#8b5cf6';
     return `<g data-i="${i}"><rect data-k="move" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${on ? 'rgba(139,92,246,.18)' : 'rgba(0,0,0,0)'}" stroke="${col}" stroke-width="${(on ? 4 : 3) * s}" rx="${6 * s}"/>
       <circle cx="${b.x + 16 * s}" cy="${b.y + 16 * s}" r="${13 * s}" fill="${col}"/><text x="${b.x + 16 * s}" y="${b.y + 21 * s}" font-size="${15 * s}" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">${i + 1}</text>
       ${on ? `<circle data-k="size" cx="${b.x + b.w}" cy="${b.y + b.h}" r="${14 * s}" fill="#fff" stroke="${col}" stroke-width="${3 * s}"/>` : ''}</g>`;
@@ -3177,7 +3204,7 @@ function fsDraw() {
 let fdrag = null;
 function fsPointer(ov) {
   const pt = e => { const r = ov.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * FS.photo.W, y: (e.clientY - r.top) / r.height * FS.photo.H }; };
-  ov.onpointerdown = e => { const p = pt(e), g = e.target.closest('g'), k = e.target.dataset.k; ov.setPointerCapture(e.pointerId); if (g) { FS.sel = +g.dataset.i; fdrag = { m: k === 'size' ? 'size' : 'move', p, b0: { ...FS.boxes[FS.sel] } }; } else { FS.sel = -1; fdrag = { m: 'new', p }; } fsDraw(); };
+  ov.onpointerdown = e => { const p = pt(e), g = e.target.closest('g'), k = e.target.dataset.k; ov.setPointerCapture(e.pointerId); if (g) { FS.sel = +g.dataset.i; const rw = document.querySelector(`[data-row="${FS.sel}"]`); if (rw && semAchar(FS.results[FS.sel])) setTimeout(() => rw.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); fdrag = { m: k === 'size' ? 'size' : 'move', p, b0: { ...FS.boxes[FS.sel] } }; } else { FS.sel = -1; fdrag = { m: 'new', p }; } fsDraw(); };
   ov.onpointermove = e => {
     if (!fdrag) return; const p = pt(e), dx = p.x - fdrag.p.x, dy = p.y - fdrag.p.y;
     if (fdrag.m === 'new') { if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return; FS.boxes.push({ x: fdrag.p.x, y: fdrag.p.y, w: 1, h: 1 }); FS.sel = FS.boxes.length - 1; fdrag = { m: 'size', p: fdrag.p, b0: { x: fdrag.p.x, y: fdrag.p.y, w: 0, h: 0 } }; }
@@ -3336,6 +3363,7 @@ function fsRes() {
   const ms = membros();
   const pend = FS.results.filter(r => r?.pick && r.ok && !colCard(tkey(r.pick.t, r.pick.j))).length;
   el.innerHTML = `<div class="sec"><h2>Resultado</h2>${pend ? `<button class="btn ok" data-fa="all">${ic('check', 16)} Adicionar ${pend} confirmado${pend > 1 ? 's' : ''} à coleção</button>` : ''}</div>
+    ${(() => { const n = FS.results.filter(semAchar).length; return n ? `<p class="naoachou" style="margin:8px 0">${n === 1 ? '1 PC não foi localizado (em vermelho)' : n + ' PCs não foram localizados (em vermelho)'}. Selecione o certo em cada um.</p>` : ''; })()}
     <p class="muted sm">Compare a sua foto com o PC do template. Se não for o mesmo, toque em outra opção embaixo. Quando tiver certeza, marque “Confirmo”.</p>
     <datalist id="fsmembros">${ms.map(m => `<option value="${esc(m)}">`).join('')}</datalist>` +
     FS.results.map((r, i) => {
@@ -3343,17 +3371,18 @@ function fsRes() {
       const p = r.pick, k = p && tkey(p.t, p.j), inC = p && colCard(k), inW = p && wishCard(k), busy = r.ai?.busy;
       const chips = '';
       const era = `<div class="fsera"><label>Era <input class="erain" list="fseras" data-i="${i}" value="${esc(r.era || '')}" ${busy ? 'disabled' : ''}></label><button class="btn sm" data-fa="era" data-i="${i}" ${busy ? 'disabled' : ''}>Buscar nessa era</button></div>`;
-      if (!p) return `<div class="fsrow card"><h3><span class="num">${i + 1}</span>Nenhum PC com esse filtro</h3>${chips}${era}<p class="muted sm">Apague a era para ver todas as opções.</p></div>`;
+      const sa = semAchar(r), aviso = sa ? `<div class="naoachou">${ic('search', 16)} Não localizamos este PC. Selecione o certo nas opções abaixo ou toque em “Não localizei, procurar outros”.</div>` : '';
+      if (!p) return `<div class="fsrow card nao" data-row="${i}"><h3><span class="num">${i + 1}</span>Nenhum PC com esse filtro</h3>${chips}${era}<p class="muted sm">Apague a era para ver todas as opções.</p></div>`;
       let tag = '';
       if (busy) tag = '<span class="chip">IA conferindo…</span>';
       else if (r.ai?.k) tag = r.ai.k === k ? `<span class="chip">IA: é a mesma foto${r.ai.cert ? ' · certeza ' + esc(r.ai.cert) : ''}</span>` : '<span class="chip warn">A IA escolheu outra opção (marcada com IA)</span>';
       else if (r.ai) tag = '<span class="chip warn">IA não achou igual: compare com cuidado</span>';
       const alts = r.cands.slice(0, r.show).map(c => { const ck = tkey(c.t, c.j); return `<button class="cand ${ck === k ? 'on' : ''}" data-fa="pick" data-i="${i}" data-t="${esc(c.t)}" data-j="${c.j}" title="${esc(tLabel(c.t, c.j))}"><div class="th" style="${thStyle(c.t, c.j, 72)}"></div>${r.ai?.k === ck ? '<i class="ia">IA</i>' : ''}${colCard(ck) ? '<i class="okdot"></i>' : ''}<span class="pct">${simPct(c)}%</span></button>`; }).join('') + (r.show < r.cands.length ? `<button class="more" data-fa="more" data-i="${i}">Ver mais</button>` : '');
-      return `<div class="fsrow card"><div class="rtop">
+      return `<div class="fsrow card ${sa ? 'nao' : ''}" data-row="${i}">${aviso}<div class="rtop">
         <div class="cmp"><figure><img src="${r.crop}" alt=""><figcaption>Sua foto</figcaption></figure><figure><div class="big" style="${thStyle(p.t, p.j, 150)}"></div><figcaption>Template</figcaption></figure></div>
         <div class="info">
           <h3><span class="num">${i + 1}</span>${esc(tLabel(p.t, p.j))}</h3>
-          <p class="meta">${p.certo && p === r.all[0] ? '<span class="chip ok">Identificado ✓</span> ' : '<span class="chip warn">Talvez seja um destes: confira</span> '}${eraOf(p.t, p.j) ? esc(eraOf(p.t, p.j)) + ' · ' : ''}Semelhança ${simPct(p)}% ${tag} ${inC ? '<span class="chip ok">Na sua coleção</span>' : inW ? '<span class="chip bad">Na wishlist</span>' : ''}</p>
+          <p class="meta">${sa ? '<span class="chip bad">Não localizado</span> ' : p.certo && p === r.all[0] || r.ai?.k === k ? '<span class="chip ok">Identificado ✓</span> ' : '<span class="chip warn">Talvez seja um destes: confira</span> '}${eraOf(p.t, p.j) ? esc(eraOf(p.t, p.j)) + ' · ' : ''}Semelhança ${simPct(p)}% ${tag} ${inC ? '<span class="chip ok">Na sua coleção</span>' : inW ? '<span class="chip bad">Na wishlist</span>' : ''}</p>
           ${chips}${era}
           <div class="fsera"><label>Membro <input class="memin" list="fsmembros" data-i="${i}" value="${esc(r.membro || '')}"></label></div>
           <label class="conf ${r.ok ? 'on' : ''}"><input type="checkbox" data-fa="conf" data-i="${i}" ${r.ok ? 'checked' : ''}> Confirmo: é o mesmo PC</label>
