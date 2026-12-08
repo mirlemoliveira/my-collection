@@ -482,7 +482,7 @@ input[type=color]{padding:3px;height:42px}
 .vquero{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}.vqth{border:2px solid var(--accent);border-radius:8px;padding:0;width:40px;height:60px;overflow:hidden;background:var(--soft);cursor:pointer}.vqth img{width:100%;height:100%;object-fit:cover}.vqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;max-height:50vh;overflow:auto;margin:12px 0}.vqit{border:2px solid transparent;border-radius:12px;background:var(--card);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}.vqit:hover{border-color:var(--accent)}
 .vpbox{display:grid;gap:10px;background:var(--soft2);border-radius:14px;padding:12px}.vpbox .row label{flex:1;min-width:120px}
 #tplprep{position:fixed;left:16px;bottom:16px;z-index:950;width:min(380px,calc(100vw - 32px));padding:12px 14px;display:grid;gap:6px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(30,20,50,.2)}#tplprep .bar{height:6px}
-.instopc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.instopc button{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer}.instopc button.on{border-color:var(--accent);color:var(--accent)}.instbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.instbox h3{margin:0 0 4px;font-size:15px}.vqpar{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px}.vqpar>div{width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.vqpar small{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}.vqpar b{font-size:12px}.vqpar .ph,.vqvazio{width:96px;aspect-ratio:5/8;border-radius:10px;overflow:hidden}.vqpar .ph img{width:100%;height:100%;object-fit:cover}.vqvazio{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:26px;font-weight:800}.vqseta{font-size:24px;color:var(--accent);font-weight:800}.passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
+.cegbox{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.cegbox .cegchk{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:700}.cegbox .cegchk input{width:18px;height:18px;flex:none}.cegbox .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.instopc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.instopc button{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer}.instopc button.on{border-color:var(--accent);color:var(--accent)}.instbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.instbox h3{margin:0 0 4px;font-size:15px}.vqpar{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px}.vqpar>div{width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.vqpar small{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}.vqpar b{font-size:12px}.vqpar .ph,.vqvazio{width:96px;aspect-ratio:5/8;border-radius:10px;overflow:hidden}.vqpar .ph img{width:100%;height:100%;object-fit:cover}.vqvazio{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:26px;font-weight:800}.vqseta{font-size:24px;color:var(--accent);font-weight:800}.passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:7px 9px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:13px;line-height:1.2}.fonte small{color:var(--muted);font-size:10.5px}.fonte.on{border-color:var(--accent)}
 .emailrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.blur{filter:blur(5px);user-select:none}
@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208152951';
+const BUILD = '20261208165904';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1322,6 +1322,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label class="full">Nome ou descrição<input id="f-nome" value="${esc(c.nome)}"></label>
         <label>Estado<select id="f-estado"><option value="tenho">⭐ Tenho</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
+        ${isNew ? '' : (() => { const ji = state.ceg_itens.find(i => i.card_id === c.id), jc = ji && state.cegs.find(g => g.id === ji.ceg_id); return `<div class="full cegbox" id="fc-box">${jc ? `<b>📦 Está na CEG ${esc(cegLabel(jc))}</b><small class="muted">Este PC já aparece como item nessa CEG.</small>` : `<label class="cegchk"><input type="checkbox" id="fc-on"> 📦 Este PC também está em uma CEG</label><small class="muted">O PC continua na sua coleção e aparece como item na CEG escolhida, com a mesma foto.</small><div class="two" id="fc-pick" hidden>${cegPickHtml('fc')}</div>`}</div>`; })()}
         <label id="f-qtd-l">Quantidade (cópias)<input type="number" id="f-qtd" min="1" max="99" value="${c.qtd || 1}"></label>
         <label id="f-valor-l">Valor do item (R$, opcional)<input type="text" inputmode="numeric" class="money" id="f-valor" placeholder="0,00" value="${moneyFmt(c.valor)}" autocomplete="off"></label>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
@@ -1330,7 +1331,7 @@ function openCard(id, preset = {}, presetBlob = null) {
     </div>
     <div class="actions">${isNew ? '' : `<button class="btn bad" id="del">${ic('trash', 16)} Vendi / excluir</button>`}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="save">Salvar</button></div>`);
   $('#f-estado').value = c.estado || 'tenho';
-  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
+  const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f'); if ($('#fc-on')) { wireCegPick('fc'); $('#fc-on').onchange = e => $('#fc-pick').hidden = !e.target.checked; }
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
@@ -1370,6 +1371,9 @@ function openCard(id, preset = {}, presetBlob = null) {
         const cg = state.cegs.find(x => x.id === cegId);
         closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
       }
+      if (!isNew && $('#fc-on')?.checked && c.estado !== 'quero') {
+        var cegNovo = await cegFromPick('fc');
+      }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
       if (c.estado === 'caminho' || c.estado === 'naotenho') c.pasta_id = await pastaFromForm(c.membro);
       { const v = parseMoney($('#f-valor').value); c.valor = ['tenho', 'caminho'].includes(c.estado) && !isNaN(v) ? Math.round(v * 100) / 100 : (c.estado === 'quero' ? null : c.valor ?? null); }
@@ -1377,7 +1381,8 @@ function openCard(id, preset = {}, presetBlob = null) {
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
       else if (semFoto && !blobs.length && !link) { if (c.img_path) store.dropFile(c.img_path); c.img = ''; c.img_path = null; }
-      if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); if (c.estado === 'vitrine') vSel(state.vaba || 'wts').add(c.id); }
+      if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); if (c.estado === 'vitrine') vSel(state.vaba || 'wts').add(c.id);
+        if (cegNovo && !state.ceg_itens.some(i => i.card_id === c.id && i.ceg_id === cegNovo)) { await save('ceg_itens', { id: uid(), ceg_id: cegNovo, membro: c.membro, tipo: c.pob, album: c.album, versao: c.versao, obs: c.nome, img: c.img || '', img_path: c.img_path || null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', card_id: c.id, cat: c.cat || null, created_at: new Date().toISOString() }); var cegMsg = cegLabel(state.cegs.find(x => x.id === cegNovo)); } }
       else {
         let i = 0;
         for (const b of blobs) {
@@ -1386,7 +1391,7 @@ function openCard(id, preset = {}, presetBlob = null) {
           await setImg(cc, b); await save('cards', cc);
         }
       }
-      closeModal(); render(); if (isNew && c.estado === 'vitrine' && c.troca && blobs.length <= 1) return openTrocaQuero(c.id); toast(blobs.length > 1 ? `${blobs.length} PCs adicionados` : c.estado === 'quero' ? 'Adicionado à wishlist' : 'Salvo');
+      closeModal(); render(); if (isNew && c.estado === 'vitrine' && c.troca && blobs.length <= 1) return openTrocaQuero(c.id); toast(blobs.length > 1 ? `${blobs.length} PCs adicionados` : cegMsg ? `Salvo e adicionado à CEG ${cegMsg}` : c.estado === 'quero' ? 'Adicionado à wishlist' : 'Salvo');
     } catch (e) { console.error(e); toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; btn.textContent = 'Salvar'; }
   };
 }
@@ -1878,7 +1883,7 @@ async function cegFromPick(pre) {
   return ceg;
 }
 async function apagarCeg(c) {
-  for (const i of itensOf(c.id)) { await removeRow('ceg_itens', i.id); if (i.img_path && !i.card_id) store.dropFile(i.img_path); }
+  for (const i of itensOf(c.id)) { await removeRow('ceg_itens', i.id); if (i.img_path && !i.card_id && !state.cards.some(k => k.img_path === i.img_path)) store.dropFile(i.img_path); }
   (c.arquivos || []).forEach(f => store.dropFile(f.path)); store.dropFile(c.capa_path);
   await removeRow('cegs', c.id);
 }
@@ -4240,7 +4245,7 @@ document.addEventListener('click', async e => {
     if (!armed(x)) return;
     const i = state.ceg_itens.find(y => y.id === x.dataset.delitem);
     await removeRow('ceg_itens', i.id); state.sel.delete(i.id);
-    if (i.img_path && !state.cards.some(c => c.img === i.img) && !state.ceg_itens.some(y => y.img_path === i.img_path)) store.dropFile(i.img_path);
+    if (i.img_path && !state.cards.some(c => c.img === i.img || c.img_path === i.img_path) && !state.ceg_itens.some(y => y.img_path === i.img_path)) store.dropFile(i.img_path);
     render(); return toast('Item excluído');
   }
   if ((x = A('[data-bulk]'))) {
