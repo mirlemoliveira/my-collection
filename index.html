@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208062041';
+const BUILD = '20261208062348';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -764,16 +764,33 @@ try { const v = JSON.parse(sessionStorage.getItem('mc-view') || 'null'); if (v) 
 
 // Aviso de versão nova do site
 let NOVAVER = false;
+const ADMAV = { sug: 0, err: 0 }; // avisos da administradora: sugestões não lidas e erros novos
+function atualizaSino() {
+  const n = (typeof pendItems === 'function' ? pendItems().length : 0) + ADMAV.sug + ADMAV.err;
+  $$('.bell').forEach(b => { b.querySelector('i')?.remove(); b.classList.toggle('nova', NOVAVER); if (n) b.insertAdjacentHTML('beforeend', `<i>${n}</i>`); else if (NOVAVER) b.insertAdjacentHTML('beforeend', '<i class="pt"></i>'); });
+}
+async function checaAdmin() {
+  if (!(store === Cloud && Cloud.admin && Cloud.aal2)) return;
+  try {
+    const [sg, er] = await Promise.all([Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_erros')]);
+    ADMAV.sug = (sg.data || []).filter(x => !x.lida).length;
+    const visto = state.settings.admErrVisto || ''; ADMAV.err = (er.data || []).filter(x => (x.created_at || '') > visto).length;
+    atualizaSino();
+  } catch { }
+}
 // Sininho: avisos (versão nova do site e pagamentos pendentes)
 function abreSino(btn) {
   const old = $('#sinopop'); if (old) { old.remove(); return; }
   const n = pendItems().length, r = btn.getBoundingClientRect();
   const itens = [NOVAVER ? `<div class="sinoit"><span>${ic('spark', 18)}</span><div><b>Tem uma versão nova do site</b><small>Atualize para ver as novidades. Seus dados continuam salvos.</small><button class="btn pri sm" data-act="atualizar-versao">Atualizar versão</button></div></div>` : '',
+    ADMAV.sug ? `<div class="sinoit"><span>${ic('star', 18)}</span><div><b>${ADMAV.sug} ${ADMAV.sug === 1 ? 'sugestão ou problema novo' : 'sugestões ou problemas novos'}</b><small>Enviados pelas pessoas e ainda não marcados como lidos.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
+    ADMAV.err ? `<div class="sinoit"><span>${ic('alert', 18)}</span><div><b>${ADMAV.err} ${ADMAV.err === 1 ? 'erro novo no site' : 'erros novos no site'}</b><small>Registrados desde a última vez que você abriu a Administração.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
     n ? `<div class="sinoit"><span>${ic('wallet', 18)}</span><div><b>${n} ${n === 1 ? 'lembrete de pagamento' : 'lembretes de pagamento'}</b><small>Itens das CEGs com pagamento pendente.</small><button class="btn soft sm" data-act="sino-pend">Ver</button></div></div>` : ''].join('');
   document.body.insertAdjacentHTML('beforeend', `<div id="sinopop" class="card" style="top:${Math.round(r.bottom + 8)}px;right:${Math.max(8, Math.round(innerWidth - r.right))}px"><h4>Avisos</h4>${itens || '<p class="muted sm" style="margin:4px 0 2px">Nenhuma novidade por aqui. ✨</p>'}</div>`);
   setTimeout(() => document.addEventListener('click', function fecha(e) { if (!e.target.closest('#sinopop')) { $('#sinopop')?.remove(); document.removeEventListener('click', fecha, true); } }, true));
 }
 async function checaVersao() {
+  checaAdmin();
   try {
     const h = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = h.match(/const BUILD = '([^']+)'/);
@@ -806,6 +823,7 @@ async function boot() {
     const lists = await Promise.all(TABLES.map(t => store.list(t)));
     TABLES.forEach((t, i) => state[t] = lists[i]);
     state.settings = await store.getSettings(); applyTplPrefs();
+    setTimeout(checaAdmin, 1500);
     state.cards.forEach(c => { c.tags ||= []; });
     state.binders.forEach(b => { b.slots ||= {}; });
     state.cegs.forEach(c => { c.arquivos ||= []; });
@@ -1012,7 +1030,7 @@ function renderSide() {
     <div class="dots">${THEMES.filter((x, i) => i < 11 || x.id === t.id).slice(0, 12).map(x => `<button class="dot ${x.id === t.id ? 'on' : ''}" style="background:${x.accent}" data-tema="${x.id}" title="${esc(x.nome)}"></button>`).join('')}</div>`;
 }
 function top(title, sub = '', actions = '') {
-  const n = pendItems().length;
+  const n = pendItems().length + ADMAV.sug + ADMAV.err;
   return `<div class="top"><div>${title.startsWith('<') ? title : `<h1>${title}</h1>`}${sub ? `<p class="sub">${sub}</p>` : ''}</div>
     <div class="top-act">${actions}<button class="iconbtn deskrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar o site">${ic('refresh')}</button><button class="iconbtn bell ${NOVAVER ? 'nova' : ''}" data-act="sino" aria-label="Avisos">${ic('bell')}${n ? `<i>${n}</i>` : NOVAVER ? '<i class="pt"></i>' : ''}</button><button class="avatar sm" data-go="config" aria-label="Perfil">${avatarHtml()}</button>${store === Cloud && Cloud.user ? `<button class="iconbtn sairbtn" data-act="sair" aria-label="Sair da conta" title="Sair da conta">${ic('sair')}</button>` : ''}</div></div>`;
 }
@@ -2930,6 +2948,8 @@ async function fillAdmin() {
   if (al?.currentLevel !== 'aal2') return admMfa(box);
   const [{ data: d, error }, sg, ap, er] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras'), Cloud.sb.rpc('admin_erros')]);
   const erros = er?.data || [];
+  if (erros[0]?.created_at && erros[0].created_at > (state.settings.admErrVisto || '')) { state.settings.admErrVisto = erros[0].created_at; store.saveSettings(state.settings).catch(() => { }); }
+  ADMAV.err = 0; ADMAV.sug = (sg?.data || []).filter(x => !x.lida).length; atualizaSino();
   const apo = new Set((ap?.data || []).map(e => String(e).toLowerCase()));
   if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
   const n = v => Number(v || 0).toLocaleString('pt-BR'), dt = v => v ? new Date(v).toLocaleDateString('pt-BR') : '—', sugs = sg.data || [];
@@ -4041,6 +4061,7 @@ document.addEventListener('click', async e => {
     case 'add-arquivo': { const inp = $('#hidfile'); inp.accept = 'application/pdf,image/*'; inp.onchange = () => { const f = inp.files[0]; inp.value = ''; addArquivo(f); }; return inp.click(); }
     case 'sino': return abreSino(A('[data-act]'));
     case 'atualizar-versao': { $('#sinopop')?.remove(); toast('Atualizando…'); try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { } location.replace(location.pathname + '?v=' + Date.now() + location.hash); return; }
+    case 'sino-adm': $('#sinopop')?.remove(); return go('admin');
     case 'sino-pend': $('#sinopop')?.remove(); return go('pendentes');
     case 'sair': if (!(await confirma('Sair da conta?', 'Seus dados continuam salvos. É só entrar de novo com seu e-mail e senha.'))) return; return Cloud.sb.auth.signOut();
     case 'trocar-senha': return openTrocarSenha();
