@@ -563,3 +563,6 @@ begin
 end $f$;
 revoke all on function colecao.admin_apagar_sugestoes(uuid[]) from public, anon;
 grant execute on function colecao.admin_apagar_sugestoes(uuid[]) to authenticated;
+
+-- my-collection: tipo do item da coleção (null = photocard; album, lightstick, merch)
+alter table colecao.cards add column if not exists tipo text check (tipo in ('album','lightstick','merch'));
