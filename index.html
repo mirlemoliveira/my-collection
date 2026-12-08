@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208065404';
+const BUILD = '20261208070140';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -786,7 +786,7 @@ function abreSino(btn) {
     ADMAV.sug ? `<div class="sinoit"><span>${ic('star', 18)}</span><div><b>${ADMAV.sug} ${ADMAV.sug === 1 ? 'sugestão ou problema novo' : 'sugestões ou problemas novos'}</b><small>Enviados pelas pessoas e ainda não marcados como lidos.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
     ADMAV.err ? `<div class="sinoit"><span>${ic('alert', 18)}</span><div><b>${ADMAV.err} ${ADMAV.err === 1 ? 'erro novo no site' : 'erros novos no site'}</b><small>Registrados desde a última vez que você abriu a Administração.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
     n ? `<div class="sinoit"><span>${ic('wallet', 18)}</span><div><b>${n} ${n === 1 ? 'lembrete de pagamento' : 'lembretes de pagamento'}</b><small>Itens das CEGs com pagamento pendente.</small><button class="btn soft sm" data-act="sino-pend">Ver</button></div></div>` : ''].join('');
-  document.body.insertAdjacentHTML('beforeend', `<div id="sinopop" class="card" style="top:${Math.round(r.bottom + 8)}px;right:${Math.max(8, Math.round(innerWidth - r.right))}px"><h4>Avisos</h4>${itens || '<p class="muted sm" style="margin:4px 0 2px">Nenhuma novidade por aqui. ✨</p>'}</div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="sinopop" class="card" style="top:${Math.round(r.bottom + 8)}px;left:${Math.round(Math.max(8, Math.min(r.right - Math.min(320, innerWidth - 16), innerWidth - 8 - Math.min(320, innerWidth - 16))))}px"><h4>Avisos</h4>${itens || '<p class="muted sm" style="margin:4px 0 2px">Nenhuma novidade por aqui. ✨</p>'}</div>`);
   setTimeout(() => document.addEventListener('click', function fecha(e) { if (!e.target.closest('#sinopop')) { $('#sinopop')?.remove(); document.removeEventListener('click', fecha, true); } }, true));
 }
 async function checaVersao() {
