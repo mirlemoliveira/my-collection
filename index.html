@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208062927';
+const BUILD = '20261208062940';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -802,7 +802,8 @@ const errosVistos = new Set();
 function registraErro(msg, stack) {
   try {
     msg = String(msg || '').slice(0, 1000); if (!msg || errosVistos.has(msg) || errosVistos.size >= 5) return; errosVistos.add(msg);
-    if (/ResizeObserver loop|Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|chrome-extension:|moz-extension:/i.test(msg + ' ' + (stack || ''))) return;
+    if (/^Script error\.?$/i.test(msg.trim())) return;
+    if (/ResizeObserver loop|Load failed|Failed to fetch|NetworkError|AbortError|chrome-extension:|moz-extension:/i.test(msg + ' ' + (stack || ''))) return;
     if (!(typeof store !== 'undefined' && store === Cloud && Cloud.user)) return;
     Cloud.sb.from('erros').insert({ user_id: Cloud.user.id, email: Cloud.user.email, msg, stack: String(stack || '').slice(0, 4000), pagina: String((state.view || '') + (state.bmode ? ':' + state.bmode : '')).slice(0, 200), navegador: navigator.userAgent.slice(0, 300), versao: BUILD }).then(() => { }, () => { });
   } catch { }
