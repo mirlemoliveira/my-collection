@@ -536,7 +536,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208031725';
+const BUILD = '20261208032009';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1407,7 +1407,7 @@ function desenhaFundo(x, f, W, H) {
   else put(W / 2, H / 2, Math.max(W / im.width, H / im.height) * z);
   x.restore();
 }
-async function binderCanvas(b, pages, fmt, tema, fundo) {
+async function binderCanvas(b, pages, fmt, tema, fundo, txt) {
   const [cols, rows] = LAYOUT[b.bolsos] || [3, 3], cor = bCor(b), accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
   const font = getComputedStyle(document.body).fontFamily, s = state.settings;
   const vertical = fmt === 'story', pageW = vertical ? 760 : fmt === 'cada' ? 860 : 700;
@@ -1459,8 +1459,8 @@ async function binderCanvas(b, pages, fmt, tema, fundo) {
   x.restore();
   // rodapé
   x.textAlign = 'left'; x.fillStyle = dark ? '#d8d0ea' : '#4a4160'; x.font = `700 28px ${font}`;
-  const quem = s.arroba ? '@' + s.arroba.replace(/^@/, '') : (s.nome || '');
-  x.fillText([quem, new Date().toLocaleDateString('pt-BR')].filter(Boolean).join('  ·  '), 60, H - 50);
+  const quem = txt ? (txt.arroba || '').trim() : (s.arroba ? '@' + s.arroba.replace(/^@/, '') : (s.nome || ''));
+  x.fillText((txt ? [quem, (txt.msg || '').trim()] : [quem, new Date().toLocaleDateString('pt-BR')]).filter(Boolean).join('  ·  '), 60, H - 50);
   x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('My Collection Kpop', W - 96, H - 50); heart(x, W - 72, H - 76, 24);
   return { canvas: c, falhou };
 }
@@ -1478,17 +1478,20 @@ function openBaixarBinder() {
           <div class="sliders"><label>Tamanho<input type="range" data-fk="zoom" min="0.4" max="2.5" step="0.05" value="1"></label><label>Para os lados<input type="range" data-fk="px" min="-0.5" max="0.5" step="0.01" value="0"></label>
           <label>Para cima/baixo<input type="range" data-fk="py" min="-0.5" max="0.5" step="0.01" value="0"></label><label>Desfocar<input type="range" data-fk="blur" min="0" max="24" step="1" value="0"></label>
           <label>Suavizar a foto<input type="range" data-fk="veil" min="0" max="0.9" step="0.05" value="0.35"></label></div></div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Texto no rodapé</p><div class="row" style="gap:10px;flex-wrap:wrap"><label style="flex:1;min-width:160px">@ na imagem<input id="b-arroba" value="${esc(state.settings.bArroba ?? (state.settings.arroba ? '@' + state.settings.arroba.replace(/^@/, '') : (state.settings.nome || '')))}" placeholder="@seuuser"></label><label style="flex:1;min-width:160px">Mensagem no rodapé<input id="b-msg" value="${esc(state.settings.bMsg ?? '')}" placeholder="DM aberta"></label></div><p class="note" style="margin:4px 0 0">Deixe em branco o que não quiser que apareça.</p></div>
       <div class="full bprev" id="bprev"><p class="muted">Montando a prévia…</p></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="bshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="bdown">${ic('down', 16)} Baixar</button></div>`);
   const sel = () => $$('#pgsel input:checked').map(i => +i.value).sort((a, c) => a - c);
+  const btxt = () => ({ arroba: $('#b-arroba')?.value ?? '', msg: $('#b-msg')?.value ?? '' });
   const grupos = () => { const ps = sel(); if (!ps.length) return []; if (fmt === 'cada') return ps.map(p => [p]); const out = []; for (let i = 0; i < ps.length; i += 2) out.push(ps.slice(i, i + 2)); return out; };
   let gen = 0;
   const prev = async () => { const my = ++gen, gs = grupos(); if (!gs.length) { $('#bprev').innerHTML = '<p class="muted">Marque pelo menos uma página.</p>'; return; }
-    const { canvas, falhou } = await binderCanvas(b, gs[0], fmt, tema, fundo); if (my !== gen || !$('#bprev')) return;
+    const { canvas, falhou } = await binderCanvas(b, gs[0], fmt, tema, fundo, btxt()); if (my !== gen || !$('#bprev')) return;
     $('#bprev').innerHTML = ''; canvas.className = 'bprevimg'; $('#bprev').append(canvas);
     if (gs.length > 1) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Vão sair ${gs.length} imagens. A prévia mostra a primeira.</p>`);
     if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scan por uma foto da galeria resolve.</p>`); };
   $('#pgsel').onchange = prev;
+  let bT; for (const [id, k] of [['b-arroba', 'bArroba'], ['b-msg', 'bMsg']]) $('#' + id).oninput = e => { state.settings[k] = e.target.value; clearTimeout(bT); bT = setTimeout(() => { prev(); store.saveSettings(state.settings).catch(() => { }); }, 400); };
   const setFundo = im => { fundo.img = im; $('#bf-tira').hidden = !im; $('#bf-opts').hidden = !im; prev(); };
   $('#bf-modo').onclick = e => { const x = e.target.closest('[data-m]'); if (!x) return; fundo.modo = x.dataset.m; $$('#bf-modo button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   $('#bf-foto').onclick = () => $('#bf-file').click();
@@ -1499,7 +1502,7 @@ function openBaixarBinder() {
   $('#bfmt').onclick = e => { const x = e.target.closest('[data-f]'); if (!x) return; fmt = x.dataset.f; $$('#bfmt button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   $('#btema').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; tema = x.dataset.t; $$('#btema button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   const base = () => (b.nome || 'binder').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'binder';
-  const arquivos = async tipo => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema, fundo); const blob = await new Promise(r => canvas.toBlob(r, tipo, .93)); out.push(new File([blob], `${base()} - pagina ${g.map(p => p + 1).join('-')}.${tipo === 'image/png' ? 'png' : 'jpg'}`, { type: tipo })); } return out; };
+  const arquivos = async tipo => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema, fundo, btxt()); const blob = await new Promise(r => canvas.toBlob(r, tipo, .93)); out.push(new File([blob], `${base()} - pagina ${g.map(p => p + 1).join('-')}.${tipo === 'image/png' ? 'png' : 'jpg'}`, { type: tipo })); } return out; };
   const baixa = (blob, nome) => salvarArquivo(blob, nome);
   $('#bdown').onclick = async () => {
     const n = grupos().length; if (!n) return toast('Marque pelo menos uma página');
