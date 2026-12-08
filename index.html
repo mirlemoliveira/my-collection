@@ -490,7 +490,11 @@ input[type=color]{padding:3px;height:42px}
 .vermais{margin-top:8px}
 .ftam{display:flex;align-items:center;gap:12px;font-size:13px}.ftam input{flex:1;max-width:320px}.ftam b{min-width:48px}
 .corestxt{display:flex;flex-direction:column;gap:10px}.cortxt{display:flex;flex-direction:column;gap:6px}.cortxt>span{font-size:13px;font-weight:600}
-.tadjbtn,.tadjbtn:hover{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}.tadjbtn:hover{background:#b91c1c!important}.tadjbtn svg{stroke:#fff}.tnav{display:flex;align-items:center;gap:6px}.tnav .iconbtn{width:38px;height:38px}.ntwrap{overflow:auto;max-height:65vh;border-radius:10px}.ntzoom{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0 0 6px;text-align:left}.ntzoom input{flex:1;max-width:260px;margin:0}.ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444;cursor:move}.ntstage svg #nt-h{fill:#fff;stroke:#ef4444;stroke-width:6;cursor:nwse-resize}
+.tadjbtn,.tadjbtn:hover{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}.tadjbtn:hover{background:#b91c1c!important}.tadjbtn svg{stroke:#fff}.tnav{display:flex;align-items:center;gap:6px}.tnav .iconbtn{width:38px;height:38px}.wlfaixa{position:absolute!important;left:0;right:0;top:0;height:calc(var(--wlw) * 240 / 1240);background:var(--fx);display:flex;align-items:center;justify-content:center}.wlfaixa span{color:#fff;font-weight:800;text-transform:uppercase;font-size:calc(var(--wlw) * .085);letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.18);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wlfaixa img{position:absolute;right:calc(var(--wlw) * .045);top:calc(var(--wlw) * .03);width:calc(var(--wlw) * .17);height:calc(var(--wlw) * .17);border-radius:50%;object-fit:cover;border:calc(var(--wlw) * .009) solid #fff;box-shadow:0 0 0 calc(var(--wlw) * .011) var(--fx),0 6px 18px rgba(0,0,0,.18)}
+.wlsub{position:absolute!important;left:0;right:0;top:calc(var(--wlw) * 255 / 1240);text-align:center;font-weight:800;font-size:calc(var(--wlw) * .026);color:color-mix(in srgb,var(--fx) 70%,#000)}
+.wlboard.fx .wlera{background:#d9d9de!important;color:#3a3a44!important;border-radius:3px!important;text-transform:uppercase;font-weight:800}.wlboard.fx .wlslot{border-radius:calc(var(--wfs,12px) * .3);box-shadow:none}.wlboard.fx .wlpob{text-transform:uppercase}
+.ntwrap{overflow:auto;max-height:65vh;border-radius:10px}.ntzoom{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0 0 6px;text-align:left}.ntzoom input{flex:1;max-width:260px;margin:0}.ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444;cursor:move}.ntstage svg #nt-h{fill:#fff;stroke:#ef4444;stroke-width:6;cursor:nwse-resize}
 .termos{max-height:60vh;overflow:auto;font-size:14px;line-height:1.55}.termos h3{margin:14px 0 6px}.termos ul{padding-left:20px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
 .sgtipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sgtipo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;text-align:center}.sgtipo span{font-size:24px}.sgtipo small{color:var(--muted);font-size:12px}.sgtipo.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}.sairside{margin:-2px 0 10px;color:var(--muted)!important}.sairbtn svg{stroke:#dc2626}.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
@@ -556,7 +560,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208040932';
+const BUILD = '20261208041543';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2467,6 +2471,9 @@ function wlFundoHtml(f) {
 }
 // layout em proporção A4 (sempre a mesma altura, as vagas se ajustam)
 const WLW = 1240, WLH = 1754, WLTOP = 150, WLBOT = 60;
+// modelo "faixa" (igual aos templates): faixa colorida com o nome, foto redonda e uma linha de texto embaixo
+const wlFx = b => b.modelo === 'faixa', wlTop = b => wlFx(b) ? 350 : WLTOP, WLFX_H = 240;
+const wlSubTxt = b => b.sub ?? (state.settings.arroba ? 'IG | TWT: @' + state.settings.arroba.replace(/^@/, '') : '');
 // vagas = vagas por página (até 50); pags = quantas páginas
 // tamanhos que preenchem a folha A4 certinho (colunas × linhas)
 const WL_EMOS = ['💗', '💖', '💜', '🩷', '🤍', '⭐', '🌟', '✨', '🌸', '🌷', '🎀', '🦋', '🐰', '🐻', '🐱', '🐥', '🍓', '🍒', '🌙', '☁️', '🫧', '🌈', '✈️', '😢', '🥺', '😍', '🔥', '👑', '💿', '📸'];
@@ -2477,7 +2484,7 @@ const wlPP = b => { wlNorm(b); return b.vagas; };
 const wlPags = b => { wlNorm(b); return Math.max(1, b.pags || 1); };
 const wlTot = b => wlPP(b) * wlPags(b);
 function wlLayout(b) {
-  const n = Math.max(1, wlPP(b)), k = b.txt || 1, areaW = WLW - 70, areaH = WLH - WLTOP - WLBOT; let best = null;
+  const n = Math.max(1, wlPP(b)), k = b.txt || 1, areaW = WLW - 70, areaH = WLH - wlTop(b) - WLBOT; let best = null;
   for (const cols of (b.cols ? [b.cols] : [WL_COLS[n] || 4])) {
     const rows = Math.ceil(n / cols), gap = 6 + (b.gap ?? .5) * 20; let cw = (areaW - gap * (cols - 1)) / cols, fs = 0, eraH = 0, capH = 0;
     for (let it = 0; it < 3; it++) { fs = Math.max(17, Math.min(32, cw / 6)) * k; eraH = b.mEra !== false ? fs * .95 + 12 : 0; capH = (b.nomes ? fs + 6 : 0) + (b.mPob !== false ? fs * .95 + 12 : 0); cw = Math.min((areaW - gap * (cols - 1)) / cols, ((areaH - gap * (rows - 1)) / rows - eraH - capH) * 55 / 85); }
@@ -2485,10 +2492,10 @@ function wlLayout(b) {
   }
   // sobra de largura vira espaço entre as colunas (até 3x o normal), sem cantos vazios
   { const livre = WLW - 70 - (best.cols * best.cw + (best.cols - 1) * best.gap); if (best.cols > 1 && livre > 0) best.cgap = best.gap + Math.min(best.gap * .8, livre / (best.cols - 1)); else best.cgap = best.gap; }
-  const gw = best.cols * best.cw + (best.cols - 1) * best.cgap, gh0 = best.rows * (best.eraH + best.ch + best.capH) + (best.rows - 1) * best.gap, sobra = WLH - WLTOP - WLBOT - gh0;
+  const gw = best.cols * best.cw + (best.cols - 1) * best.cgap, gh0 = best.rows * (best.eraH + best.ch + best.capH) + (best.rows - 1) * best.gap, sobra = WLH - wlTop(b) - WLBOT - gh0;
   // espaço que sobra na altura vai para entre as fileiras (até 3x o normal), para a folha ficar cheia
   const rgap = best.rows > 1 ? best.gap + Math.min(best.gap * 2, Math.max(0, sobra) / (best.rows - 1)) : best.gap, gh = gh0 + (rgap - best.gap) * (best.rows - 1);
-  return { ...best, rgap, x0: (WLW - gw) / 2, y0: WLTOP + (WLH - WLTOP - WLBOT - gh) / 2 };
+  return { ...best, rgap, x0: (WLW - gw) / 2, y0: wlTop(b) + (WLH - wlTop(b) - WLBOT - gh) / 2 };
 }
 const wlTxt = (b, i, c) => ({ era: b.textos?.[i]?.era ?? c?.album ?? '', pob: b.textos?.[i]?.pob ?? c?.pob ?? '' });
 const wlCols = b => b.cols || Math.min(6, Math.max(1, Math.ceil(Math.sqrt(b.vagas * 0.8))));
@@ -2502,6 +2509,10 @@ function viewMontarWl() {
   return `<div class="btabs">${wlBoards().map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-wlb="${x.id}">${esc(x.nome || 'wishlist')}</button>`).join('')}<button class="btn sm soft" data-act="wl-novo">${ic('plus', 16)} Nova</button></div>
     ${!state.wlEdit ? `<div class="row wlbar"><button class="btn soft" data-act="wl-editar">${ic('pen', 16)} Editar wishlist</button><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button></div>` : `<div class="card wlopts">
       <label>Nome da wishlist<input id="wl-nome" value="${esc(b.nome || '')}"></label>
+      <div class="full"><small class="muted">Modelo</small><div class="seg"><button type="button" data-wlmod="fofo" class="${!wlFx(b) ? 'on' : ''}">Fofo (enfeites)</button><button type="button" data-wlmod="faixa" class="${wlFx(b) ? 'on' : ''}">Faixa (igual aos templates)</button></div></div>
+      ${wlFx(b) ? `<div class="full"><small class="muted">Cor da faixa (o círculo da foto acompanha)</small><div class="bcores">${['#fdba74', '#f9a8d4', '#f472b6', '#c4b5fd', '#8b5cf6', '#93c5fd', '#3b82f6', '#86efac', '#22c55e', '#fde047', '#ef4444', '#231d33'].map(c => `<button type="button" data-wlct="faixa" data-c="${c}" class="${b.faixa === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="faixa" value="${b.faixa || '#fdba74'}"></label></div></div>
+      <label>Texto embaixo da faixa<input id="wl-sub" value="${esc(wlSubTxt(b))}" placeholder="IG | TWT: @seuuser"></label>
+      <div class="full"><small class="muted">Foto do círculo</small><div class="row"><button type="button" class="btn soft sm" data-act="wl-foto">${ic('image', 15)} ${b.foto?.url ? 'Trocar foto' : 'Escolher foto'}</button>${b.foto?.url ? `<button type="button" class="btn ghost sm" data-act="wl-semfoto">Tirar foto</button>` : ''}</div></div>` : ''}
       <label>Vagas por página <small class="muted">(clique e use as setinhas)</small><select id="wl-vagas" size="${WL_GRADES.length}" class="fontlist vagaslist">${WL_GRADES.map(([n, g]) => `<option value="${n}" ${wlPP(b) === n ? 'selected' : ''}>${n} vagas (${g})</option>`).join('')}</select></label>
       <div class="full row"><small class="muted">Páginas: <b>${wlPags(b)}</b></small><button type="button" class="btn soft sm" data-act="wl-pag-mais">${ic('plus', 15)} Adicionar página</button>${wlPags(b) > 1 ? `<button type="button" class="btn ghost sm" data-act="wl-pag-menos">${ic('trash', 15)} Tirar a última página</button>` : ''}</div>
       <label>Colunas<select id="wl-cols"><option value="0">Automático</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${b.cols === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -2520,8 +2531,8 @@ function viewMontarWl() {
       <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button><button class="btn pri sm" data-act="wl-pronto">${ic('check', 15)} Concluir</button></div>
     </div>`}
     <div class="bwrap">
-      <div class="wlpags">${Array.from({ length: wlPags(b) }, (_, pg) => { const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b); return `<div class="wlboard spread est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
-        ${wlEnfHtml(b)}<div class="wltit">${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).reverse().map(k => ic(k, 22)).join('')}</div>
+      <div class="wlpags">${Array.from({ length: wlPags(b) }, (_, pg) => { const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b); return `<div class="wlboard spread ${wlFx(b) ? 'fx' : ''} est-${wlFx(b) ? 'lisa' : b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
+        ${wlFx(b) ? `<div class="wlfaixa" style="--fx:${b.faixa || '#fdba74'}"><span>${esc(b.nome || 'my wishlist')}</span>${b.foto?.url ? `<img src="${esc(b.foto.url)}" alt="">` : ''}</div><div class="wlsub" style="--fx:${b.faixa || '#fdba74'}">${esc(wlSubTxt(b))}</div>` : ''}${wlFx(b) ? '' : wlEnfHtml(b)}<div class="wltit" ${wlFx(b) ? 'hidden' : ''}>${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).reverse().map(k => ic(k, 22)).join('')}</div>
         <div class="wlgrid" style="${(() => { const L = wlLayout(b); const r = v => `calc(var(--wlw) * ${(v / WLW).toFixed(5)})`; return `display:flex;flex-wrap:wrap;justify-content:center;margin:0 auto;width:${r(L.cols * L.cw + (L.cols - 1) * L.cgap + 1)};gap:${r(L.rgap)} ${r(L.cgap)};--cw:${r(L.cw)};--wfs:${r(L.fs)};top:${r(L.y0)}`; })()}">${Array.from({ length: i1 - i0 }, (_, ii) => { const i = i0 + ii; const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
           return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>${np > 1 ? `<span class="wlpgn">${pg + 1}/${np}</span>` : ''}</div>`; }).join('')}
       </div>
@@ -2537,17 +2548,28 @@ async function wlCanvas(b, pg = 0) {
   const font = b.fonte ? `"${fonteOf(b.fonte)[1]}", sans-serif` : getComputedStyle(document.body).fontFamily;
   const L = wlLayout(b), { cols, cw, ch, gap, fs, eraH, capH } = L, W = WLW, pad = L.x0, H = WLH;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = b.cor; x.fillRect(0, 0, W, H); estampa(x, b.estilo || 'lisa', 0, 0, W, H, b.cor);
+  const fx = wlFx(b), fxc = b.faixa || '#fdba74';
+  x.fillStyle = b.cor; x.fillRect(0, 0, W, H); if (!fx) estampa(x, b.estilo || 'lisa', 0, 0, W, H, b.cor);
   if (b.fundo?.url) { const im = await loadImgCORS(b.fundo.url); if (im) { desenhaFundo(x, { img: im, modo: b.fundo.modo === 'repetir' ? 'repetir' : 'preencher', zoom: b.fundo.zoom, blur: b.fundo.blur }, W, H); x.fillStyle = `rgba(255,255,255,${b.fundo.veil ?? .3})`; x.fillRect(0, 0, W, H); } }
   const ink = b.corTxt || (claro(b.cor) ? '#3b2a4d' : '#ffffff'), tink = b.corTit || (claro(b.cor) ? '#3b2a4d' : '#ffffff');
   // enfeites espalhados
   const enf = (b.enfeites || []).map(enfIcone).filter(k => P[k]), ecor = claro(b.cor) ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)';
-  if (enf.length) { const ims = await Promise.all(enf.map(k => enfImg(k, ecor))); enfPosicoes(46, W, H).forEach((p, i) => { const im = ims[i % ims.length]; if (!im) return; const sz = p.s * 1.4; x.save(); x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180); x.drawImage(im, -sz / 2, -sz / 2, sz, sz); x.restore(); }); }
+  if (enf.length && !fx) { const ims = await Promise.all(enf.map(k => enfImg(k, ecor))); enfPosicoes(46, W, H).forEach((p, i) => { const im = ims[i % ims.length]; if (!im) return; const sz = p.s * 1.4; x.save(); x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180); x.drawImage(im, -sz / 2, -sz / 2, sz, sz); x.restore(); }); }
   // título
-  x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 70px ${font}`; const tit = b.nome || 'my wishlist'; x.fillText(tit, W / 2, 105);
+  if (fx) { // faixa colorida com o nome, foto redonda e linha de texto (igual aos templates)
+    x.fillStyle = fxc; x.fillRect(0, 0, W, WLFX_H);
+    const nome = (b.nome || 'my wishlist').toUpperCase(); let fsz = 112; x.font = `800 ${fsz}px ${font}`; while (x.measureText(nome).width > W * .66 && fsz > 40) { fsz -= 4; x.font = `800 ${fsz}px ${font}`; }
+    x.save(); x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 8; x.shadowOffsetY = 2; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(nome, W / 2, WLFX_H / 2 + 4); x.restore(); x.textBaseline = 'alphabetic';
+    if (b.foto?.url) { const im = await loadImgCORS(b.foto.url); if (im) { const r = 105, cx = W - 56 - r, cy = 37 + r;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = 16; x.fillStyle = fxc; x.beginPath(); x.arc(cx, cy, r + 25, 0, 7); x.fill(); x.restore();
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, r + 11, 0, 7); x.fill();
+      x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const k = Math.max(2 * r / im.width, 2 * r / im.height); x.drawImage(im, cx - im.width * k / 2, cy - im.height * k / 2, im.width * k, im.height * k); x.restore(); } }
+    const sub = wlSubTxt(b); if (sub) { x.fillStyle = mixHex(fxc, '#000000', .3); x.font = `800 32px ${font}`; x.textAlign = 'center'; x.fillText(sub, W / 2, WLFX_H + 52); }
+  }
+  x.textAlign = 'center'; x.fillStyle = tink; x.font = `800 70px ${font}`; const tit = b.nome || 'my wishlist'; if (!fx) x.fillText(tit, W / 2, 105);
   const tw = x.measureText(tit).width;
   if (false) { x.font = `60px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; const e1 = b.emo.join(''), e2 = [...b.emo].reverse().join(''); x.textAlign = 'right'; x.fillText(e1, W / 2 - tw / 2 - 18, 103); x.textAlign = 'left'; x.fillText(e2, W / 2 + tw / 2 + 18, 103); x.textAlign = 'center'; }
-  else { const tk = (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4);
+  else if (!fx) { const tk = (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4);
     if (tk.length) { const ims = await Promise.all(tk.map(k => enfImg(k, tink))), sz = 46, gp = 8; const n = ims.length; ims.forEach((im, i) => { if (!im) return; x.drawImage(im, W / 2 - tw / 2 - 22 - (n - i) * sz - (n - 1 - i) * gp, 82 - sz / 2 - 6, sz, sz); }); [...ims].reverse().forEach((im, j) => { if (im) x.drawImage(im, W / 2 + tw / 2 + 22 + j * (sz + gp), 82 - sz / 2 - 6, sz, sz); }); }
     else { x.fillStyle = claro(b.cor) ? accent : '#ffffff'; heart(x, W / 2 - tw / 2 - 50, 80, 34); heart(x, W / 2 + tw / 2 + 50, 80, 34); } }
   const falhou = [];
@@ -2555,14 +2577,16 @@ async function wlCanvas(b, pg = 0) {
   for (let i = i0; i < i1; i++) {
     const col = (i - i0) % cols, row = Math.floor((i - i0) / cols), naLinha = Math.min(cols, (i1 - i0) - row * cols), px = pad + (cols - naLinha) * (cw + L.cgap) / 2 + col * (cw + L.cgap), py0 = L.y0 + row * (eraH + ch + capH + L.rgap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
     const fit = t => { while (t && x.measureText(t).width > cw) t = t.slice(0, -1); return t; };
-    if (eraH && tx.era) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, py0, cw, eraH - 6, (eraH - 6) / 2); x.fill(); } x.textAlign = 'center'; x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + (eraH - 6) / 2 + fs * .28); }
-    x.save(); x.shadowColor = 'rgba(30,20,50,.2)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, px, py, cw, ch, 16); x.fill(); x.restore();
-    if (card) { const im = await loadImgCORS(card.img); if (im) { x.save(); rr(x, px + 6, py + 6, cw - 12, ch - 12, 12); x.clip(); const r = Math.max((cw - 12) / im.width, (ch - 12) / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + 6 + (cw - 12 - iw) / 2, py + 6 + (ch - 12 - ih) / 2, iw, ih); if (b.tenho?.[i]) { x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(px, py, cw, ch); } x.restore(); }
+    if (eraH && tx.era && fx) { x.fillStyle = '#d9d9de'; rr(x, px, py0, cw, eraH - 6, 3); x.fill(); x.textAlign = 'center'; x.fillStyle = '#3a3a44'; x.font = `800 ${fs * .72}px ${font}`; x.fillText(fit(tx.era.toUpperCase()), px + cw / 2, py0 + (eraH - 6) / 2 + fs * .26); }
+    else if (eraH && tx.era) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, py0, cw, eraH - 6, (eraH - 6) / 2); x.fill(); } x.textAlign = 'center'; x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + (eraH - 6) / 2 + fs * .28); }
+    if (fx) { x.fillStyle = '#f1f1f4'; rr(x, px, py, cw, ch, 8); x.fill(); }
+    else { x.save(); x.shadowColor = 'rgba(30,20,50,.2)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, px, py, cw, ch, 16); x.fill(); x.restore(); }
+    if (card) { const im = await loadImgCORS(card.img); if (im) { const m = fx ? 0 : 6; x.save(); rr(x, px + m, py + m, cw - 2 * m, ch - 2 * m, fx ? 8 : 12); x.clip(); const r = Math.max((cw - 2 * m) / im.width, (ch - 2 * m) / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + m + (cw - 2 * m - iw) / 2, py + m + (ch - 2 * m - ih) / 2, iw, ih); if (b.tenho?.[i]) { x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(px, py, cw, ch); } x.restore(); }
       if (b.tenho?.[i]) { const bw = Math.min(cw * .7, 150), bh = Math.max(26, cw * .16); x.save(); x.shadowColor = 'rgba(30,20,50,.25)'; x.shadowBlur = 10; x.fillStyle = accent; rr(x, px + (cw - bw) / 2, py + ch / 2 - bh / 2, bw, bh, bh / 2); x.fill(); x.restore(); x.fillStyle = '#fff'; x.font = `800 ${bh * .5}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('✓ TENHO', px + cw / 2, py + ch / 2 + 1); x.textBaseline = 'alphabetic'; } else { if (card.img) falhou.push(card.membro || 'PC'); x.fillStyle = '#8a83a0'; x.font = `700 ${Math.max(16, cw / 8)}px ${font}`; x.fillText(card.membro || 'PC', px + cw / 2, py + ch / 2); } }
     else { x.fillStyle = claro(b.cor) ? b.cor : mixHex(b.cor, '#ffffff', .6); heart(x, px + cw / 2, py + ch / 2 - cw * .14, cw * .28); x.fillStyle = '#b4abc7'; x.font = `700 ${Math.max(14, cw / 9)}px ${font}`; x.fillText(String(i + 1), px + cw / 2, py + ch / 2 + cw * .28); }
     { let yy = py + ch + fs + 10; x.textAlign = 'center';
       if (b.nomes && card) { x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; x.fillText(fit(card.membro || ''), px + cw / 2, yy); yy += fs + 10; }
-      if (b.mPob !== false && tx.pob) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, yy - fs * .8 - 4, cw, fs * .8 + 10, (fs * .8 + 10) / 2); x.fill(); } x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.globalAlpha = .9; x.font = `600 ${fs * .8}px ${font}`; x.fillText(fit(tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
+      if (b.mPob !== false && tx.pob) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, yy - fs * .8 - 4, cw, fs * .8 + 10, (fs * .8 + 10) / 2); x.fill(); } x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.globalAlpha = .9; x.font = `${fx ? 800 : 600} ${fs * (fx ? .7 : .8)}px ${font}`; x.fillText(fit(fx ? tx.pob.toUpperCase() : tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
   }
   x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText([s.arroba ? '@' + s.arroba.replace(/^@/, '') : s.nome || '', 'WTB ♡'].filter(Boolean).join('  ·  '), 45, H - 22);
   x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('My Collection Kpop', W - 76, H - 22); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 52, H - 48, 24);
@@ -3749,12 +3773,14 @@ document.addEventListener('change', async e => {
   else if (t.dataset?.vrepceg) { const c = state.cards.find(y => y.id === t.dataset.vrepceg); c.repasse_ceg = t.value.trim(); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseMoney(t.value); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.id === 'wl-fonte') { const b = wlBoard(); b.fonte = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.fontFamily = t.value ? `'${fonteOf(t.value)[1]}'` : ''; }
+  else if (t.dataset?.wlctl === 'faixa') { wlBoard().faixa = t.value; wlSalva(); $$('.wlfaixa,.wlsub').forEach(e => e.style.setProperty('--fx', t.value)); }
   else if (t.dataset?.wlctl) { wlBoard()[t.dataset.wlctl] = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.setProperty(t.dataset.wlctl === 'corTit' ? '--wct' : '--wcx', t.value); }
   else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
   else if (t.id === 'wl-txt') { const b0 = wlBoard(); $$('.wlboard').forEach(bd => bd.style.setProperty('--wtl', (+t.value / (b0.txt || 1)).toFixed(3))); }
   else if (t.id === 'wl-gap') { wlBoard().gap = +t.value; const g = $('.wlgrid'); if (g) g.style.gap = (6 + t.value * 24) + 'px'; wlSalva(); }
   else if (t.dataset?.wlfk) { const f = wlBoard().fundo; f[t.dataset.wlfk] = +t.value; wlSalva(); const old = $('.wlboard .wlbg'); if (old) old.outerHTML = wlFundoHtml(f); }
-  else if (t.id === 'wl-nome') { wlBoard().nome = t.value; wlSalva(); const tt = $('.wltit span'); if (tt) tt.textContent = t.value || 'my wishlist'; $$('[data-wlb]').forEach(b2 => { if (b2.dataset.wlb === state.wlBoard) b2.textContent = t.value || 'wishlist'; }); }
+  else if (t.id === 'wl-sub') { wlBoard().sub = t.value; wlSalva(); $$('.wlsub').forEach(e => e.textContent = t.value); }
+  else if (t.id === 'wl-nome') { wlBoard().nome = t.value; wlSalva(); const tt = $('.wltit span'); if (tt) tt.textContent = t.value || 'my wishlist'; $$('.wlfaixa span').forEach(e => e.textContent = t.value || 'my wishlist'); $$('[data-wlb]').forEach(b2 => { if (b2.dataset.wlb === state.wlBoard) b2.textContent = t.value || 'wishlist'; }); }
   else if (t.id === 'wl-q') { state.wlq = t.value; clearTimeout(t._t); t._t = setTimeout(() => { render(); const q2 = $('#wl-q'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } }, 250); }
   else if (t.id === 's-vpub') { state.settings.vitrinePublica = t.checked; if (t.checked && !state.settings.vitrineSlug) state.settings.vitrineSlug = (slugify(state.settings.arroba || state.settings.nome) || 'vitrine') + '-' + Math.random().toString(36).slice(2, 6); store.saveSettings(state.settings).then(() => { render(); toast(t.checked ? 'Link público ligado' : 'Link público desligado'); }); }
   else if (t.id === 's-mostraremail') { state.settings.mostrarEmail = t.checked; saveSettingsSoon(); }
@@ -3791,6 +3817,8 @@ document.addEventListener('click', async e => {
     case 'wl-pronto': state.wlEdit = false; render(); return toast('Wishlist salva');
     case 'wl-baixar': return wlBaixar();
     case 'wl-fundo': { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const b = wlBoard(), r = await store.putFile(await shrink(f, 1800, .86), 'jpg'); if (b.fundo?.path) store.dropFile(b.fundo.path); b.fundo = { ...(b.fundo || {}), url: r.url, path: r.path }; wlSalva(); render(); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; return inp.click(); }
+    case 'wl-foto': { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const b = wlBoard(), r = await store.putFile(await shrink(f, 700, .88), 'jpg'); if (b.foto?.path) store.dropFile(b.foto.path); b.foto = { url: r.url, path: r.path }; wlSalva(); render(); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; return inp.click(); }
+    case 'wl-semfoto': { const b = wlBoard(); if (b.foto?.path) store.dropFile(b.foto.path); delete b.foto; wlSalva(); return render(); }
     case 'wl-semfundo': { const b = wlBoard(); if (b.fundo?.path) store.dropFile(b.fundo.path); delete b.fundo; wlSalva(); return render(); }
     case 'wl-pag-mais': { const b = wlBoard(); b.pags = wlPags(b) + 1; wlSalva(); render(); toast('Página adicionada'); return; }
     case 'wl-pag-menos': { const b = wlBoard(), np = wlPags(b); if (np < 2) return; const i0 = (np - 1) * wlPP(b); if (Object.keys(b.slots || {}).some(k => +k >= i0 && b.slots[k]) && !armed(document.querySelector('[data-act="wl-pag-menos"]'), 'A última página tem PCs. Clique de novo para tirar')) return; for (const k in b.slots || {}) if (+k >= i0) delete b.slots[k]; b.pags = np - 1; wlSalva(); render(); return; }
@@ -3858,6 +3886,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-wlct]'))) { wlBoard()[x.dataset.wlct] = x.dataset.c; wlSalva(); return render(); }
   if ((x = A('[data-wlfm]'))) { wlBoard().fundo.modo = x.dataset.wlfm; wlSalva(); return render(); }
   if ((x = A('[data-wlcor]'))) { wlBoard().cor = x.dataset.wlcor; wlSalva(); return render(); }
+  if ((x = A('[data-wlmod]'))) { const b = wlBoard(), m = x.dataset.wlmod; if (m === 'faixa' && !b.faixa) { b.faixa = '#fdba74'; b.cor0 = b.cor; b.cor = '#ffffff'; b.corTxt0 = b.corTxt; b.corTxt = '#231d33'; } if (m === 'fofo' && b.modelo === 'faixa' && b.cor0) { b.cor = b.cor0; b.corTxt = b.corTxt0; delete b.faixa; } b.modelo = m; wlSalva(); return render(); }
   if ((x = A('[data-wlest]'))) { wlBoard().estilo = x.dataset.wlest; wlSalva(); return render(); }
   if ((x = A('[data-wlemo]'))) { const b = wlBoard(), e = x.dataset.wlemo, cur = b.emo || []; b.emo = !e ? [] : cur.includes(e) ? cur.filter(y => y !== e) : cur.length >= 3 ? (toast('Escolha até 3 emojis'), cur) : [...cur, e]; wlSalva(); return render(); }
   if ((x = A('[data-wlenf]'))) { const b = wlBoard(), k = x.dataset.wlenf, cur = (b.enfeites || []).map(enfIcone); b.enfeites = cur.includes(k) ? cur.filter(y => y !== k) : [...cur, k]; wlSalva(); return render(); }
