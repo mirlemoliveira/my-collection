@@ -805,3 +805,10 @@ revoke all on function colecao.amigos_perfil(text) from public, anon;
 grant execute on function colecao.amigos_liberado(), colecao.amigos_meu(), colecao.amigos_salvar_perfil(text, boolean, boolean, boolean, boolean, boolean), colecao.amigos_pedir(text),
   colecao.amigos_responder(uuid, boolean), colecao.amigos_remover(uuid, text), colecao.amigos_lista(), colecao.amigos_perfil(text) to authenticated;
 revoke all on function colecao._amigos_match() from public, anon, authenticated;
+-- amigos_liberado: administradora (sem exigir o código do celular), flag geral ou contas de teste
+create or replace function colecao.amigos_liberado() returns boolean
+language sql stable security definer set search_path = '' as $f$
+  select exists (select 1 from colecao.admins a where lower(a.email) = lower(coalesce(auth.jwt()->>'email', '')))
+      or exists (select 1 from colecao.flags where nome = 'amigos' and ligado)
+      or exists (select 1 from colecao.beta_amigos b where lower(b.email) = lower(coalesce(auth.jwt()->>'email', '')));
+$f$;

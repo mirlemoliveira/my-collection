@@ -332,7 +332,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .cfmbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.cfmbtns button{font:inherit;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;border:2px solid #e5e0ee}
 .cfmnao{background:#fff;color:#2a1f3a}.cfmsim{background:#e11d48;border-color:#e11d48!important;color:#fff}
 @media(max-width:640px){.folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.sugresp{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--soft2);border-radius:8px;font-size:13px}.sugorig{margin:6px 0 12px;padding:10px 12px;border-left:3px solid var(--line);background:var(--soft2);border-radius:8px;white-space:pre-wrap;font-size:14px}.adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
+.amrow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}.amrow:last-child{border:0}.amn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.amn b{font-size:15px}.amn small{color:var(--muted);font-size:12px}.amchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.amchips .chip{font-size:11px}.amav{border-radius:50%;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 40%,#a78bfa));color:#fff;display:grid;place-items:center;font-weight:800;flex:none;overflow:hidden}.amav img{width:100%;height:100%;object-fit:cover}.ambusca{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 12px}.ambusca span{font-weight:800;color:var(--muted)}.ambusca input{flex:1;min-width:0;border:0;background:none;padding:6px 0;font:inherit;outline:0}.amtabs{margin:0 0 10px}.amaviso{border:2px solid var(--accent);margin:0 0 12px}.amhdr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;margin:10px 0 14px}.amhdr h2{margin:6px 0 0}.amhdr p{margin:0}.amstats{display:flex;gap:8px;margin:10px 0}.amstats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;display:flex;flex-direction:column}.amstats b{font-size:17px}.amstats small{color:var(--muted);font-size:11px}.ammatch{background:color-mix(in srgb,#16a34a 12%,var(--card));border:1px solid color-mix(in srgb,#16a34a 35%,transparent);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px}.ampc{position:relative}.amselo{position:absolute;left:6px;top:6px;z-index:2;background:#16a34a;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;box-shadow:0 2px 6px #0003}.amselo.q{background:var(--accent)}.ampreco{color:var(--accent);font-weight:700}.ampags{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.ampag{flex:0 0 auto;width:min(240px,70vw);display:grid;grid-template-columns:repeat(var(--c),1fr);gap:4px;background:var(--soft2);border-radius:10px;padding:6px}.ampag span{aspect-ratio:5/7.7;border-radius:5px;background:var(--line);overflow:hidden}.ampag img{width:100%;height:100%;object-fit:cover}.amsw{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.amsw span{display:flex;flex-direction:column}.amsw small{color:var(--muted);font-weight:400}.amsw input{width:22px;height:22px;flex:none}.amsw.dis{opacity:.55}.sugresp{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--soft2);border-radius:8px;font-size:13px}.sugorig{margin:6px 0 12px;padding:10px 12px;border-left:3px solid var(--line);background:var(--soft2);border-radius:8px;white-space:pre-wrap;font-size:14px}.adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
 .adm-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 110px 56px 56px 110px 168px;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
 .adm-h{font-size:12px;color:var(--muted);border-top:0;text-transform:uppercase;letter-spacing:.04em}
 .adm-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-row>:not(:first-child){text-align:center;justify-self:center}.adm-row>:last-child{display:flex;align-items:center;justify-content:flex-end;gap:4px;justify-self:end;text-align:right}.adm-mail em{color:var(--muted);font-style:normal;font-size:12px}
@@ -372,7 +372,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .mini i{aspect-ratio:55/85;background:#d9dbe6;border-radius:2px}
 @media(max-width:640px){.edit{grid-template-columns:minmax(0,1fr)}.edit>div:first-child{width:min(170px,100%);margin:0 auto}.fields{grid-template-columns:minmax(0,1fr)}.fields fieldset{grid-template-columns:minmax(0,1fr)}.mbox{padding:18px}}
 /* ajustes */
-.cfgtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.cfgtabs::-webkit-scrollbar{display:none}.cfgtabs button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}.cfgtabs button.on{border-color:var(--accent);background:var(--accent);color:#fff}.sets[data-cfgsec=perfil]>[data-cs]:not([data-cs=perfil]){display:none}.sets[data-cfgsec=visual]>[data-cs]:not([data-cs=visual]){display:none}.sets[data-cfgsec=fonte]>[data-cs]:not([data-cs=fonte]){display:none}.sets[data-cfgsec=conta]>[data-cs]:not([data-cs=conta]){display:none}.sets{gap:12px!important}.sets>.box{padding:14px 16px!important}.sets>.box h3{font-size:16px;margin:0 0 8px}.sets .box .note{font-size:12px}
+.cfgtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.cfgtabs::-webkit-scrollbar{display:none}.cfgtabs button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}.cfgtabs button.on{border-color:var(--accent);background:var(--accent);color:#fff}.sets[data-cfgsec=perfil]>[data-cs]:not([data-cs=perfil]){display:none}.sets[data-cfgsec=visual]>[data-cs]:not([data-cs=visual]){display:none}.sets[data-cfgsec=fonte]>[data-cs]:not([data-cs=fonte]){display:none}.sets[data-cfgsec=conta]>[data-cs]:not([data-cs=conta]){display:none}.sets[data-cfgsec=privacidade]>[data-cs]:not([data-cs=privacidade]){display:none}.sets:not([data-cfgsec=privacidade])>[data-cs=privacidade]{display:none}.sets{gap:12px!important}.sets>.box{padding:14px 16px!important}.sets>.box h3{font-size:16px;margin:0 0 8px}.sets .box .note{font-size:12px}
 .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
 .sets .box label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208225847';
+const BUILD = '20261208232455';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Início|linguagem neutra';
+const NOVIDADE = 'Amigos|nova aba Amigos';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -812,7 +812,7 @@ const Cloud = {
   async getSettings() {
     const r = await this.q(this.sb.from('perfis').select('settings').eq('id', this.user.id).maybeSingle());
     if (!r) await this.q(this.sb.from('perfis').upsert({ id: this.user.id, settings: {} }));
-    const a = await this.sb.rpc('sou_admin_email'); this.admin = a.data === true; try { const { data: al } = await this.sb.auth.mfa.getAuthenticatorAssuranceLevel(); this.aal2 = al?.currentLevel === 'aal2'; } catch { this.aal2 = false; }
+    const a = await this.sb.rpc('sou_admin_email'); this.admin = a.data === true; try { const am = await this.sb.rpc('amigos_liberado'); this.amigos = am.data === true; } catch { this.amigos = false; } try { const { data: al } = await this.sb.auth.mfa.getAuthenticatorAssuranceLevel(); this.aal2 = al?.currentLevel === 'aal2'; } catch { this.aal2 = false; }
     return r?.settings || {};
   },
   saveSettings(v) { return this.q(this.sb.from('perfis').upsert({ id: this.user.id, settings: v })); },
@@ -1104,7 +1104,8 @@ const NAV = [
   ['config', 'gear', 'Configurações', 'Personalize seu espaço'],
 ];
 const NAV_ARMAZ = ['armazenamento', 'disco', 'Armazenamento', 'Espaço das suas fotos'];
-const navList = () => { const l = store === Cloud ? [...NAV.slice(0, -1), NAV_ARMAZ, NAV[NAV.length - 1]] : NAV; return store === Cloud && Cloud.admin ? [...l, ['admin', 'chart', 'Administração', 'Cadastros no site']] : l; };
+const NAV_AMIGOS = ['amigos', 'user', 'Amigos', 'Coleção e wishlist de amigos'];
+const navList = () => { const l = store === Cloud ? [...NAV.slice(0, -1), ...(Cloud.amigos ? [NAV_AMIGOS] : []), NAV_ARMAZ, NAV[NAV.length - 1]] : NAV; return store === Cloud && Cloud.admin ? [...l, ['admin', 'chart', 'Administração', 'Cadastros no site']] : l; };
 function renderSide() {
   try { $('#mav').innerHTML = avatarHtml(); $('#msair').hidden = !(store === Cloud && Cloud.user); } catch { }
   const s = state.settings, active = ['ceg', 'comunidade'].includes(state.view) ? 'cegs' : state.view;
@@ -1128,7 +1129,7 @@ const imgTag = (o, cls = '') => o.img ? `<img class="${cls}" loading="lazy" refe
 const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro || 'PC'))}</div>`;
 
 // Botão voltar (celular/navegador): cada tela vira um passo do histórico; janelas abertas fecham com o voltar
-const NAVK = ['view', 'sub', 'cegId', 'comId', 'bmode', 'binderId', 'wlTab', 'wlEdit', 'ctab', 'vaba'];
+const NAVK = ['view', 'sub', 'cegId', 'comId', 'bmode', 'binderId', 'wlTab', 'wlEdit', 'ctab', 'vaba', 'amigoH'];
 let navPop = false, navIgnora = 0;
 function navSync(full) {
   try {
@@ -1150,11 +1151,11 @@ addEventListener('popstate', e => {
   const y = st.y || 0; setTimeout(() => scrollTo(0, y), 60);
 });
 function render() {
-  const navFull = { view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, cfgTab: state.cfgTab, ctab: state.ctab, vaba: state.vaba, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem };
+  const navFull = { view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, cfgTab: state.cfgTab, ctab: state.ctab, vaba: state.vaba, amigoH: state.amigoH ?? null, amigoTab: state.amigoTab, amigoSec: state.amigoSec, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem };
   navSync(navFull);
   try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, ctab: state.ctab, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem })); } catch { }
   renderSide();
-  const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, comunidade: viewComunidade, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, armazenamento: viewArmazenamento, admin: viewAdmin };
+  const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, comunidade: viewComunidade, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, amigos: viewAmigos, armazenamento: viewArmazenamento, admin: viewAdmin };
   if (state.view === 'ceg' && !state.cegs.some(c => c.id === state.cegId)) state.view = 'cegs';
   if (state.view === 'comunidade' && !state.comunidades.some(m => m.id === state.comId)) state.view = 'cegs';
   // mesma página: mantém a rolagem onde a pessoa estava
@@ -1166,6 +1167,8 @@ function render() {
   if (state.view === 'colecao') state.sub === 'binders' ? fillBinder() : fillGrid();
   if (state.view === 'ceg') fillCeg();
   if (state.view === 'admin') fillAdmin();
+  if (state.view === 'amigos') fillAmigos();
+  if (state.view === 'config' && Cloud.amigos) fillPriv();
   if (state.view === 'config') cfgBar();
   if (state.view === 'armazenamento') fillEspaco();
   if (state.focusPend) { state.focusPend = false; setTimeout(() => { const r = $('#pendbox'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.add('flash'); } }, 60); }
@@ -2623,8 +2626,9 @@ function viewConfig() {
   if (!state.cfgDirty) state.cfgSnap = structuredClone(state.settings);
   const s = state.settings, t = theme();
   return top('Configurações', 'Personalize seu espaço.') +
-    `<div class="cfgtabs">${[['perfil', '👤 Perfil'], ['visual', '🎨 Visual'], ['fonte', '🔤 Fonte'], ['conta', '🔒 Conta']].map(([k, l]) => `<button type="button" data-cfgtab="${k}" class="${(state.cfgTab || 'perfil') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    `<div class="cfgtabs">${[['perfil', '👤 Perfil'], ['visual', '🎨 Visual'], ['fonte', '🔤 Fonte'], ...(store === Cloud && Cloud.amigos ? [['privacidade', '👥 Privacidade']] : []), ['conta', '🔒 Conta']].map(([k, l]) => `<button type="button" data-cfgtab="${k}" class="${(state.cfgTab || 'perfil') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="sets" data-cfgsec="${state.cfgTab || 'perfil'}">
+    ${store === Cloud && Cloud.amigos ? '<section class="box card" data-cs="privacidade" id="priv"><h3>Amigos e privacidade</h3><p class="muted">Carregando…</p></section>' : ''}
     <section class="box card" data-cs="perfil"><h3>Perfil</h3>
       <div class="row"><button class="avatar" data-act="avatar" aria-label="Trocar foto de perfil" style="width:72px;height:72px">${avatarHtml()}</button>
         <div><button class="btn sm" data-act="avatar">${ic('image', 16)} Trocar foto</button>${s.avatar ? ` <button class="btn ghost sm" data-act="sem-avatar">Tirar</button>` : ''}</div></div>
@@ -3249,6 +3253,83 @@ function viewAdmin() {
   return top('Administração', 'Quem se cadastrou no My Collection Kpop. Só você vê esta página.') +
     `<div id="adm"><div class="empty">Carregando…</div></div>`;
 }
+// ===== Amigos (por enquanto só para quem está liberado: administradora e contas de teste) =====
+// Seguir é sempre por pedido pelo @. Cada pessoa escolhe em Configurações → Privacidade o que os seguidores veem. CEGs e valores nunca aparecem.
+const AM = { lista: null, perfis: {}, meu: null };
+const amErr = e => ({ sem_handle: 'Crie o seu @ em Configurações → Privacidade antes.', nao_encontrado: 'Não achamos esse @. Confira se está certo e se o perfil da pessoa é público.', voce_mesmo: 'Esse @ é o seu 😄', handle_em_uso: 'Esse @ já está em uso. Escolha outro.', handle_invalido: 'Use de 3 a 20 letras minúsculas, números, ponto ou _.', indisponivel: 'Amigos ainda não está liberado para a sua conta.' })[(e?.message || '').trim()] || (e?.message || String(e));
+const amRpc = async (fn, args = {}) => { const { data, error } = await Cloud.sb.rpc(fn, args); if (error) throw error; return data; };
+const amKey = c => { if (c.cat) return 'c:' + c.cat; const k = [c.membro, c.album, c.versao].map(v => norm(String(v || '')).trim()); return k[0] ? k.join('|') : ''; };
+function amMeus() { const tenho = new Set(), quero = new Set(); for (const c of state.cards) { if (c.estado === 'vitrine') continue; const k = amKey(c); if (!k) continue; if (c.estado === 'quero') quero.add(k); else if (['tenho', 'caminho'].includes(c.estado)) tenho.add(k); } return { tenho, quero }; }
+function amMatch(p) { const m = amMeus(); return { voceTem: (p?.wishlist || []).filter(c => m.tenho.has(amKey(c))), voceQuer: (p?.troco || []).filter(c => m.quero.has(amKey(c))) }; }
+const amAv = (p, sz = 46) => `<span class="amav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .38)}px">${p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc((p.nome || p.handle || '?').trim().slice(0, 1).toUpperCase())}</span>`;
+function viewAmigos() {
+  if (!(store === Cloud && Cloud.amigos)) { state.view = 'inicio'; return viewInicio(); }
+  return (state.amigoH ? top('Amigos') : top('Amigos', 'Siga outras pessoas para ver coleção, wishlist e trocas.')) + `<div id="amg"><div class="empty">Carregando…</div></div>`;
+}
+async function fillAmigos() {
+  const box = $('#amg'); if (!box) return;
+  try {
+    if (state.amigoH) return await fillAmigoPerfil(box);
+    [AM.meu, AM.lista] = await Promise.all([amRpc('amigos_meu'), amRpc('amigos_lista')]);
+    if (!$('#amg') || state.amigoH) return;
+    const L = AM.lista, tab = state.amigoTab || (L.pedidos.length ? 'pedidos' : 'seguindo');
+    const linha = (p, acoes, extra = '') => `<div class="amrow">${amAv(p)}<button class="amn" data-amver="${esc(p.handle || '')}"><b>${esc(p.nome || p.handle)}</b><small>@${esc(p.handle || '')}</small>${extra}</button><div class="row" style="gap:6px;flex:none">${acoes}</div></div>`;
+    const lst = tab === 'pedidos' ? L.pedidos.map(p => linha(p, `<button class="btn ok sm" data-amok="${p.id}">Aceitar</button><button class="btn ghost sm" data-amno="${p.id}">Recusar</button>`))
+      : tab === 'seguidores' ? L.seguidores.map(p => linha(p, `${p.sigo ? '' : `<button class="btn soft sm" data-ampedir="${esc(p.handle)}">Seguir de volta</button>`}<button class="btn ghost sm" data-amrem="${p.id}" data-modo="remover">Remover</button>`))
+      : L.seguindo.map(p => linha(p, p.status === 'pendente' ? `<span class="chip gray">Pedido enviado</span><button class="btn ghost sm" data-amrem="${p.id}" data-modo="deixar">Cancelar</button>` : `<button class="btn ghost sm" data-amver="${esc(p.handle)}">Ver</button>`, p.status === 'aceito' ? `<span class="amchips" data-ammatch="${esc(p.handle)}"></span>` : ''));
+    const vazio = { seguindo: 'Você ainda não segue ninguém. Busque pelo @ da pessoa aí em cima.', seguidores: 'Ninguém te segue ainda. Compartilhe o seu @!', pedidos: 'Nenhum pedido novo.' }[tab];
+    box.innerHTML = `${AM.meu.handle ? '' : `<div class="card amaviso"><b>Crie o seu @ para usar Amigos</b><p class="muted sm" style="margin:2px 0 8px">É por ele que as pessoas te acham. Você escolhe o que elas podem ver.</p><button class="btn pri sm" data-go-priv="1">Criar meu @</button></div>`}
+      <form class="ambusca card" id="am-f"><span>@</span><input id="am-q" placeholder="Seguir alguém pelo @" autocomplete="off" autocapitalize="off"><button class="btn pri sm">Enviar pedido</button></form>
+      <div class="tabs amtabs">${[['seguindo', 'Seguindo', L.seguindo.length], ['seguidores', 'Seguidores', L.seguidores.length], ['pedidos', 'Pedidos', L.pedidos.length]].map(([k, l, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-amtab="${k}">${l} <small>${n}</small></button>`).join('')}</div>
+      <div class="card amlist">${lst.join('') || `<p class="muted" style="margin:6px 4px">${vazio}</p>`}</div>
+      ${AM.meu.handle ? `<p class="muted sm" style="margin:10px 4px">Seu @ é <b>@${esc(AM.meu.handle)}</b>${AM.meu.publico ? '' : ' · perfil fechado: ninguém consegue te seguir. Abra em Configurações → Privacidade.'}</p>` : ''}`;
+    $('#am-f').onsubmit = async e => { e.preventDefault(); const h = $('#am-q').value.trim(); if (!h) return; try { const st = await amRpc('amigos_pedir', { p_handle: h }); toast(st === 'aceito' ? 'Você já segue essa pessoa' : 'Pedido enviado! Quando a pessoa aceitar, você vê o perfil 💜'); state.amigoTab = 'seguindo'; fillAmigos(); } catch (er) { toast(amErr(er), 5000); } };
+    // matches de troca de quem eu sigo (até 30 perfis)
+    const ac = L.seguindo.filter(p => p.status === 'aceito').slice(0, 30);
+    ac.forEach(async p => { try { const pf = AM.perfis[p.handle] = await amRpc('amigos_perfil', { p_handle: p.handle }); const m = amMatch(pf), el = document.querySelector(`[data-ammatch="${CSS.escape(p.handle)}"]`); if (!el) return;
+      el.innerHTML = (m.voceTem.length ? `<span class="chip ok">🔁 Quer ${m.voceTem.length} que você tem</span>` : '') + (m.voceQuer.length ? `<span class="chip bad">💗 Tem ${m.voceQuer.length} da sua wishlist</span>` : ''); } catch { } });
+  } catch (e) { box.innerHTML = `<div class="empty card"><p>${esc(amErr(e))}</p></div>`; }
+}
+async function fillAmigoPerfil(box) {
+  const h = state.amigoH, p = AM.perfis[h] = await amRpc('amigos_perfil', { p_handle: h });
+  if (!$('#amg') || state.amigoH !== h) return;
+  const volta = `<button class="btn ghost sm" data-amback="1">${ic('left', 16)} Amigos</button>`;
+  if (!p) { box.innerHTML = volta + `<div class="empty card"><p>Esse perfil não existe ou não é público.</p></div>`; return; }
+  const ok = p.status === 'aceito' || p.status === 'eu', V = p.ver || {};
+  const secs = [['wishlist', '💗 Wishlist', p.n_wishlist], ['troco', '🔁 Troco / Vendo', p.n_troco], ['colecao', '⭐ Coleção', p.n_colecao], ['binders', '📕 Binders', (p.binders || []).length]].filter(([k]) => V[k]);
+  const sec = secs.some(x => x[0] === state.amigoSec) ? state.amigoSec : secs[0]?.[0];
+  const m = amMatch(p), tem = new Set(m.voceTem.map(c => c.id)), quer = new Set(m.voceQuer.map(c => c.id));
+  const btn = p.status === 'eu' ? '<span class="chip gray">Este é você</span>' : p.status === 'aceito' ? `<button class="btn soft" data-amrem="${p.id}" data-modo="deixar" data-conf="1">✓ Seguindo</button>` : p.status === 'pendente' ? '<span class="chip gray">Pedido enviado</span>' : `<button class="btn pri" data-ampedir="${esc(p.handle)}">Seguir</button>`;
+  const pc = (c, selo) => `<div class="pc ampc">${selo || ''}${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small>${c.venda != null ? `<small class="ampreco">${fm(c.venda)}</small>` : ''}</div></div>`;
+  let corpo = '';
+  if (!ok) corpo = `<div class="empty card"><p>${p.status === 'pendente' ? 'Seu pedido foi enviado. Quando a pessoa aceitar, você vê o que ela liberou.' : 'Siga para ver o que essa pessoa liberou.'}</p></div>`;
+  else if (!sec) corpo = '<div class="empty card"><p>Essa pessoa ainda não liberou nada para os seguidores.</p></div>';
+  else if (sec === 'binders') corpo = (p.binders || []).map(b => { const per = b.bolsos || 9, mp = new Map((b.pcs || []).map(x => [x.i, x])), pags = Math.max(1, Math.ceil(Math.max(b.paginas * per || 0, ...[...mp.keys()].map(i => i + 1)) / per));
+      return `<div class="card ambinder"><h3 style="margin:0 0 8px">${esc(b.nome || 'Binder')}</h3><div class="ampags">${Array.from({ length: Math.min(pags, 40) }, (_, pg) => `<div class="ampag" style="--c:${per === 4 ? 2 : per === 6 ? 3 : per === 16 ? 4 : 3}">${Array.from({ length: per }, (_, i) => { const x = mp.get(pg * per + i); return `<span>${x?.img ? `<img src="${esc(x.img)}" loading="lazy" alt="">` : ''}</span>`; }).join('')}</div>`).join('')}</div></div>`; }).join('') || '<p class="muted">Nenhum binder.</p>';
+  else { const its = p[sec] || []; corpo = its.length ? `<div class="grid">${its.map(c => pc(c, sec === 'wishlist' && tem.has(c.id) ? '<span class="amselo">Você tem</span>' : sec === 'troco' && quer.has(c.id) ? '<span class="amselo q">Na sua wishlist</span>' : '')).join('')}</div>` : '<p class="muted">Nada aqui ainda.</p>'; }
+  const banner = ok && p.status !== 'eu' && (m.voceTem.length || m.voceQuer.length) ? `<div class="ammatch">🔁 ${m.voceTem.length ? `<b>Você tem ${m.voceTem.length} PC${m.voceTem.length === 1 ? '' : 's'} que @${esc(p.handle)} procura</b>` : ''}${m.voceTem.length && m.voceQuer.length ? ' e ' : ''}${m.voceQuer.length ? `<b>${m.voceTem.length ? '' : '@' + esc(p.handle) + ' '}tem ${m.voceQuer.length} da sua wishlist</b> para troca ou venda` : ''}. Dá match de troca!</div>` : '';
+  box.innerHTML = `${volta}<div class="amhdr">${amAv(p, 76)}<h2>${esc(p.nome || p.handle)}</h2><p class="muted">@${esc(p.handle)}</p>
+      <div class="amstats"><div><b>${p.n_colecao}</b><small>PCs</small></div><div><b>${p.n_wishlist}</b><small>wishlist</small></div><div><b>${p.n_troco}</b><small>troco/vendo</small></div></div>${btn}</div>
+    ${ok && secs.length ? `<div class="tabs amtabs">${secs.map(([k, l]) => `<button class="tab ${sec === k ? 'on' : ''}" data-amsec="${k}">${l}</button>`).join('')}</div>` : ''}${banner}${corpo}`;
+}
+async function fillPriv() {
+  const box = $('#priv'); if (!box) return;
+  try { const m = AM.meu = await amRpc('amigos_meu'); if (!$('#priv')) return;
+    const sw = (id, on, l, sub = '') => `<label class="amsw"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
+    box.innerHTML = `<h3>Amigos e privacidade</h3>
+      <label>Seu @ no My Collection Kpop<input id="pv-h" value="${esc(m.handle || '')}" placeholder="ex.: ${esc(slugify(state.settings.arroba || state.settings.nome || 'meuuser').replace(/-/g, '_').slice(0, 20) || 'meuuser')}" autocomplete="off" autocapitalize="off"><small class="muted">3 a 20 letras minúsculas, números, ponto ou _. É por ele que as pessoas te acham.</small></label>
+      ${sw('pv-pub', m.publico, 'Perfil público', 'Outras pessoas podem te achar pelo @ e pedir para seguir. Você aceita cada pedido.')}
+      <p class="note" style="margin:10px 0 2px"><b>O que seus seguidores podem ver</b></p>
+      ${sw('pv-wl', m.ver_wishlist, '💗 Wishlist')}${sw('pv-tr', m.ver_troco, '🔁 Troco / Vendo')}${sw('pv-col', m.ver_colecao, '⭐ Coleção (fotos dos PCs)')}${sw('pv-bi', m.ver_binders, '📕 Binders')}
+      <label class="amsw dis"><span>🛍️ CEGs e valores<small>Nunca aparecem para ninguém</small></span><input type="checkbox" disabled></label>
+      <p class="muted sm">Tudo começa desligado. Só aparece o que você ligar aqui, e dá para desligar quando quiser.</p>
+      <div class="row"><button class="btn pri" id="pv-ok">Salvar privacidade</button></div>`;
+    $('#pv-ok').onclick = async () => { const b = $('#pv-ok'); b.disabled = true;
+      try { AM.meu = await amRpc('amigos_salvar_perfil', { p_handle: $('#pv-h').value, p_publico: $('#pv-pub').checked, p_wl: $('#pv-wl').checked, p_troco: $('#pv-tr').checked, p_col: $('#pv-col').checked, p_bind: $('#pv-bi').checked }); $('#pv-h').value = AM.meu.handle || ''; $('#pv-pub').checked = AM.meu.publico; toast(AM.meu.publico ? 'Privacidade salva 💜' : 'Privacidade salva. Perfil fechado: ninguém consegue te seguir.'); }
+      catch (e) { toast(amErr(e), 5000); } b.disabled = false; };
+  } catch (e) { box.innerHTML = `<h3>Amigos e privacidade</h3><p class="muted">${esc(amErr(e))}</p>`; }
+}
+
 let admFiltra = null, ADMSUGS = [];
 // Responder uma sugestão ou problema: a administradora escreve (ou pede um rascunho à IA, revisa) e a resposta chega no sininho da pessoa
 function abrirResposta(id) {
@@ -4476,6 +4557,14 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-cfgtab]'))) { state.cfgTab = x.dataset.cfgtab; $$('[data-cfgtab]').forEach(b => b.classList.toggle('on', b === x)); const st = $('.sets'); if (st) st.dataset.cfgsec = state.cfgTab; return; }
   if ((x = A('[data-admpg]'))) { state.admPg = (state.admPg || 0) + +x.dataset.admpg; admFiltra?.(); $('#adm-pag-t')?.scrollIntoView({ block: 'nearest' }); return; }
   if ((x = A('[data-sugresp]'))) return abrirResposta(x.dataset.sugresp);
+  if ((x = A('[data-amtab]'))) { state.amigoTab = x.dataset.amtab; return fillAmigos(); }
+  if ((x = A('[data-amver]'))) { if (!x.dataset.amver) return; state.amigoH = x.dataset.amver; state.amigoSec = null; render(); return scrollTo(0, 0); }
+  if ((x = A('[data-amback]'))) { state.amigoH = null; return render(); }
+  if ((x = A('[data-amsec]'))) { state.amigoSec = x.dataset.amsec; return fillAmigos(); }
+  if ((x = A('[data-go-priv]'))) { state.cfgTab = 'privacidade'; return go('config'); }
+  if ((x = A('[data-ampedir]'))) { try { await amRpc('amigos_pedir', { p_handle: x.dataset.ampedir }); toast('Pedido enviado 💜'); } catch (e) { toast(amErr(e), 5000); } return fillAmigos(); }
+  if ((x = A('[data-amok]')) || (x = A('[data-amno]'))) { try { await amRpc('amigos_responder', { p_seguidor: x.dataset.amok || x.dataset.amno, p_aceitar: !!x.dataset.amok }); toast(x.dataset.amok ? 'Pedido aceito 💜' : 'Pedido recusado'); } catch (e) { toast(amErr(e), 5000); } return fillAmigos(); }
+  if ((x = A('[data-amrem]'))) { const modo = x.dataset.modo; if (!(await confirma(modo === 'remover' ? 'Remover este seguidor?' : x.dataset.conf ? 'Deixar de seguir?' : 'Cancelar o pedido?', modo === 'remover' ? 'A pessoa para de ver o que você liberou. Ela não recebe aviso.' : 'Você deixa de ver o que a pessoa liberou.'))) return; try { await amRpc('amigos_remover', { p_outro: x.dataset.amrem, p_modo: modo }); } catch (e) { toast(amErr(e), 5000); } return fillAmigos(); }
   if ((x = A('[data-sugdel]'))) { if (!armed(x, 'Toque de novo para limpar')) return; const { error } = await Cloud.sb.rpc('admin_apagar_sugestoes', { p_ids: [x.dataset.sugdel] }); if (error) return toast('Não consegui limpar: ' + error.message, 4000); x.closest('.sug')?.remove(); toast('Limpo'); return; }
   if ((x = A('[data-sugok]'))) { const prob = x.dataset.prob === '1'; if (!(await confirma(prob ? 'Marcar como resolvido?' : 'Marcar sugestão como atendida?', prob ? 'A pessoa recebe no sininho: "Problema resolvido ✅ — o problema que você nos contou foi resolvido. Valeu por avisar!"' : 'A pessoa recebe no sininho: "Sua sugestão virou realidade! 💜 — a ideia que você enviou foi aceita e já está no site. Valeu por contribuir!"'))) return; const { error } = await Cloud.sb.rpc('admin_sugestao_atendida', { p_id: x.dataset.sugok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast('Pronto! A pessoa vai receber o aviso 💜'); return fillAdmin(); }
   if ((x = A('[data-errok]'))) { if (!(await confirma('Marcar como corrigido?', 'Quem teve esse erro recebe um aviso no sininho dizendo que foi corrigido.'))) return; const { data: n, error } = await Cloud.sb.rpc('admin_erro_corrigido', { p_id: +x.dataset.errok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast(n ? `Pronto! ${n} ${n === 1 ? 'pessoa avisada' : 'pessoas avisadas'} 💜` : 'Marcado como corrigido'); return fillAdmin(); }
