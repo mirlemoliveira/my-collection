@@ -464,6 +464,7 @@ input[type=color]{padding:3px;height:42px}
 .est-estrelas{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 6l2.4 5 5.6.6-4.2 3.8 1.2 5.5L15 18l-5 2.9 1.2-5.5L7 11.6l5.6-.6z' fill='white' fill-opacity='.3'/%3E%3C/svg%3E");--patsz:30px 30px}
 .est-coracoes{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 22s-7-4.4-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.6-7 9-7 9z' fill='white' fill-opacity='.3'/%3E%3C/svg%3E");--patsz:30px 30px}
 .bdot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.capawrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto}.bcapa{position:relative;display:flex;width:min(360px,80vw);aspect-ratio:10/13;border-radius:18px;background-color:var(--bc);background-image:var(--pat,none);box-shadow:0 14px 34px rgba(0,0,0,.22);overflow:hidden}.bcapa-lomb{flex:0 0 13%;background:rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:space-around;align-items:center}.bcapa-lomb i{width:60%;height:4%;min-height:10px;border-radius:99px;background:#d4d4d8;box-shadow:inset 0 -2px 0 #a1a1aa}.bcapa-frente{flex:1;margin:4% 4% 4% 3%;border-radius:12px;overflow:hidden;display:flex}.bcapa-frente img{width:100%;height:100%;object-fit:cover}.bcapa-vazia{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:10px}.bcapa-vazia b{font-size:22px;text-shadow:0 1px 3px rgba(0,0,0,.3)}.bcapa-vazia small{opacity:.9}.bcapa-acoes{justify-content:center;gap:6px}
 .bhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}.bhead h2{margin:0;font-size:20px}
 .wlsecs{grid-column:1/-1;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:2px}.wlsecs button{flex:1 1 auto;width:auto!important;min-width:0;white-space:nowrap;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:6px 10px;border-radius:999px;cursor:pointer}.wlsecs button.on{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}.wlopts[data-sec=geral] [data-s]:not([data-s=geral]){display:none!important}.wlopts[data-sec=cores] [data-s]:not([data-s=cores]){display:none!important}.wlopts[data-sec=texto] [data-s]:not([data-s=texto]){display:none!important}.wlopts[data-sec=fundo] [data-s]:not([data-s=fundo]){display:none!important}.wlopts{padding:10px 12px!important;gap:8px 12px!important}.wlopts .bcores{gap:5px}.wlopts .bcores button,.wlopts .bcor-livre{width:24px!important;height:24px!important}.wlopts small.muted{font-size:12px}.wlopts .seg .pg{flex-direction:row!important;align-items:center;gap:5px}.wlopts > .full.row:last-child{gap:6px}.wlopts > .full.row:last-child .btn{padding:7px 12px;font-size:13px}.wlopts .seg button,.wlopts .seg .pg{padding:5px 10px;font-size:13px}
 .bcores{display:flex;flex-wrap:wrap;gap:8px}.bcores button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.bcores button.on{outline:3px solid var(--ink);outline-offset:2px}
@@ -574,9 +575,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208175720';
+const BUILD = '20261208180221';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Sininho|agora avisa das atualizações em até 1 minuto e sempre que você volta para o app.';
+const NOVIDADE = 'Minha coleção → Binders|agora dá para colocar uma foto de capa no binder, ver como fica e baixar a imagem da capa.';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -696,7 +697,7 @@ const KEYS = {
   pastas: ['id', 'nome', 'pai', 'cor', 'created_at'],
   tpl_usuario: ['id', 'nome', 'img', 'img_path', 'meta', 'emb', 'col', 'publico', 'ordem', 'created_at'],
   cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'repasse', 'repasse_ceg', 'valor', 'tipo', 'created_at'],
-  binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
+  binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'capa', 'capa_path', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
   ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'transportadora', 'rastreio', 'repasse', 'prazo', 'created_at'],
@@ -1486,7 +1487,7 @@ function viewBinder() {
   state.binderId = b.id;
   return `<div class="btabs">${state.binders.map(x => `<button class="btn sm ${x.id === b.id ? 'on' : ''}" data-binder="${x.id}"><i class="bdot" style="background:${bCor(x)}"></i>${esc(x.nome)}</button>`).join('')}
       <button class="btn sm soft" data-act="novo-binder">${ic('plus', 16)} Novo binder</button></div>
-    <div class="bhead"><h2>${esc(b.nome)}</h2><button class="btn sm soft" data-act="editar-binder">${ic('pen', 15)} Editar nome e cor</button><span class="sp" style="flex:1"></span><button class="btn sm pri" data-act="baixar-binder">${ic('down', 15)} Baixar / compartilhar</button></div>
+    <div class="bhead"><h2>${esc(b.nome)}</h2><button class="btn sm soft" data-act="editar-binder">${ic('pen', 15)} Editar nome, cor e capa</button><button class="btn sm ${state.bCapa ? 'pri' : 'soft'}" data-act="ver-capa">📕 ${state.bCapa ? 'Ver páginas' : 'Ver capa'}</button><span class="sp" style="flex:1"></span><button class="btn sm pri" data-act="baixar-binder">${ic('down', 15)} Baixar / compartilhar</button></div>
     <div class="bwrap">
       <div>
         <div class="bnav"><button class="iconbtn" data-act="prev" aria-label="Página anterior">${ic('left')}</button><span id="pinfo"></span><button class="iconbtn" data-act="next" aria-label="Próxima página">${ic('right')}</button></div>
@@ -1510,8 +1511,14 @@ function panelCards(b) {
   const cams = f === 'cam' ? [] : null;
   return sorted(state.cards.filter(c => !c.tipo && (f === 'falta' ? (c.estado === 'quero' || c.estado === 'naotenho') : ehMeu(c)) && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f }));
 }
+function capaHtml(b) {
+  return `<div class="bcapa est-${b.estilo || 'lisa'}" style="--bc:${bCor(b)}"><div class="bcapa-lomb"><i></i><i></i><i></i></div><div class="bcapa-frente">${b.capa ? `<img src="${esc(b.capa)}" alt="Capa do binder" referrerpolicy="no-referrer">` : `<div class="bcapa-vazia"><b>${esc(b.nome)}</b><small>Sem foto de capa ainda</small><button class="btn sm" data-act="capa-foto">${ic('image', 15)} Escolher foto da capa</button></div>`}</div></div>
+    <div class="row bcapa-acoes">${b.capa ? `<button class="btn sm soft" data-act="capa-foto">${ic('image', 15)} Trocar foto</button><button class="btn sm ghost" data-act="capa-tirar">Tirar foto</button>` : ''}<button class="btn sm pri" data-act="capa-baixar">${ic('down', 15)} Baixar a capa</button></div>`;
+}
 function fillBinder() {
   const b = curBinder(); if (!b || !$('#spread')) return;
+  if (state.bCapa) { $('#spread').outerHTML = `<div id="spread" class="capawrap">${capaHtml(b)}</div>`; $('#pinfo').textContent = 'Capa'; fillPanel(b); return; }
+  if ($('#spread').classList.contains('capawrap')) $('#spread').outerHTML = `<div class="spread est-${b.estilo || 'lisa'}" id="spread" style="--bc:${bCor(b)}"></div>`;
   $('#pm').value = state.pm;
   const per = perView();
   b.paginas = Math.max(1, b.paginas || 1);
@@ -1554,6 +1561,7 @@ function openBinder(edit) {
       <label class="full">Nome<input id="b-nome" value="${esc(b.nome)}"></label>
       <div class="full"><p class="note" style="margin:0 0 8px">Cor da capa</p><div class="bcores" id="bcores">${BCORES.map(c => `<button type="button" data-c="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="bcor-livre" title="Escolher outra cor">${ic('plus', 15)}<input type="color" id="b-cor" value="${bCor(b)}"></label></div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Estampa</p><div class="bests" id="bests">${BESTILOS.map(([k, l]) => `<button type="button" data-e="${k}" class="${k === (b.estilo || 'lisa') ? 'on' : ''}"><i class="spread est-${k}" style="--bc:${bCor(b)}"></i>${l}</button>`).join('')}</div></div>
+      ${edit ? `<div class="full"><p class="note" style="margin:0 0 8px">Capa (foto)</p><div class="row"><button type="button" class="btn sm soft" id="b-capa">${ic('image', 15)} ${b.capa ? 'Trocar foto da capa' : 'Escolher foto da capa'}</button>${b.capa ? `<img src="${esc(b.capa)}" alt="" style="height:44px;border-radius:6px">` : ''}</div></div>` : ''}
       <div class="full"><p class="note" style="margin:0 0 8px">Bolsos por página</p><div class="sizes" id="sizes">${[2, 4, 6, 9].map(n => `<button type="button" data-n="${n}" class="${n === bolsos ? 'on' : ''}">${mini(n)}${n} bolsos</button>`).join('')}</div></div>
       ${edit ? '' : '<label>Páginas para começar<input id="b-pag" type="number" min="1" max="200" value="10"></label>'}
     </div>
@@ -1564,7 +1572,8 @@ function openBinder(edit) {
   $('#bcores').onclick = e => { const x = e.target.closest('[data-c]'); if (x) setCor(x.dataset.c); };
   $('#b-cor').oninput = e => setCor(e.target.value);
   $('#bests').onclick = e => { const x = e.target.closest('[data-e]'); if (!x) return; b.estilo = x.dataset.e; $$('#bests button').forEach(y => y.classList.toggle('on', y === x)); };
-  if (edit) $('#b-del').onclick = async e => { if (!armed(e.currentTarget, 'Clique de novo: os PCs continuam na coleção')) return; closeModal(); await removeRow('binders', b.id); state.binderId = null; render(); toast('Binder excluído'); };
+  if (edit && $('#b-capa')) $('#b-capa').onclick = () => { closeModal(); state.bCapa = true; render(); setTimeout(() => $('[data-act=capa-foto]')?.click(), 50); };
+  if (edit) $('#b-del').onclick = async e => { if (!armed(e.currentTarget, 'Clique de novo: os PCs continuam na coleção')) return; closeModal(); if (b.capa_path) store.dropFile(b.capa_path); await removeRow('binders', b.id); state.binderId = null; render(); toast('Binder excluído'); };
   $('#b-save').onclick = async () => {
     b.nome = $('#b-nome').value.trim() || `Binder ${state.binders.length + (edit ? 0 : 1)}`;
     if (edit && bolsos !== b.bolsos) {
@@ -1578,6 +1587,22 @@ function openBinder(edit) {
   };
 }
 
+// Capa do binder: imagem do binder fechado (lombada com argolas + foto da capa)
+async function baixarCapa(b) {
+  const W = 1000, H = 1300, L = 120, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const cor = bCor(b); x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+  x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = cor; rr(x, 60, 60, W - 120, H - 120, 34); x.fill(); x.restore();
+  x.fillStyle = mixHex(cor, '#000000', .18); rr(x, 60, 60, L, H - 120, 34); x.fill(); x.fillRect(60 + L - 20, 60, 20, H - 120);
+  const fx = 60 + L + 18, fy = 78, fw = W - 120 - L - 36, fh = H - 156;
+  const im = b.capa ? await loadImgCORS(b.capa) : null;
+  if (im) { x.save(); rr(x, fx, fy, fw, fh, 20); x.clip(); const k = Math.max(fw / im.naturalWidth, fh / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, fx + (fw - w) / 2, fy + (fh - h) / 2, w, h); x.restore(); }
+  else { x.fillStyle = 'rgba(255,255,255,.9)'; x.textAlign = 'center'; x.font = `800 64px ${getComputedStyle(document.body).fontFamily}`; x.fillText(b.nome || 'Meu binder', fx + fw / 2, fy + fh / 2); }
+  for (const yy of [.22, .5, .78]) { const cy = 60 + (H - 120) * yy; x.fillStyle = '#d4d4d8'; rr(x, 60 + L / 2 - 30, cy - 14, 60, 28, 14); x.fill(); x.fillStyle = '#a1a1aa'; x.beginPath(); x.arc(60 + L / 2 - 16, cy, 7, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.textAlign = 'right'; x.font = `600 22px ${getComputedStyle(document.body).fontFamily}`; x.fillText('My Collection Kpop ♥', W - 70, H - 24);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')); const nome = `capa-${(b.nome || 'binder').replace(/[^\w\-]+/g, '-')}.png`;
+  try { const file = new File([blob], nome, { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Capa baixada');
+}
 // ===== Imagem do binder para baixar / compartilhar =====
 function loadImgCORS(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 function mixHex(a, b, t) { const p = h => { h = (h || '').trim(); if (h.startsWith('rgb')) return h.match(/\d+/g).slice(0, 3).map(Number); h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) || 0); }; const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v * (1 - t) + B[i] * t)).join(',')})`; }
@@ -4183,8 +4208,12 @@ document.addEventListener('click', async e => {
     case 'sem-accent': delete state.settings.accent; saveSettingsSoon(); return render();
     case 'exportar': return exportar();
     case 'importar': return $('#s-imp').click();
-    case 'prev': state.page = Math.max(0, state.page - perView()); return fillBinder();
-    case 'next': if (state.page + perView() < b.paginas) state.page += perView(); return fillBinder();
+    case 'prev': if (!state.bCapa && state.page === 0) { state.bCapa = true; return render(); } state.page = Math.max(0, state.page - perView()); return fillBinder();
+    case 'ver-capa': state.bCapa = !state.bCapa; state.page = 0; return render();
+    case 'capa-foto': { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; toast('Enviando a capa…'); try { const blob = await shrink(f, 1600, .88); await setImg(b, blob, 'capa', 'capa_path'); await save('binders', b); state.bCapa = true; render(); toast('Capa salva 💜'); } catch (e) { toast(e?.amigavel ? e.message : 'Não consegui salvar a capa: ' + (e.message || e), 5000); } }; inp.click(); return; }
+    case 'capa-tirar': { if (!armed(A('[data-act]'), 'Toque de novo para tirar')) return; if (b.capa_path) store.dropFile(b.capa_path); b.capa = null; b.capa_path = null; await save('binders', b); return render(); }
+    case 'capa-baixar': return baixarCapa(b);
+    case 'next': if (state.bCapa) { state.bCapa = false; state.page = 0; return render(); } if (state.page + perView() < b.paginas) state.page += perView(); return fillBinder();
     case 'add-page': b.paginas++; if (state.page + perView() < b.paginas) state.page = Math.floor((b.paginas - 1) / perView()) * perView(); return binderChanged(b);
     case 'del-page': {
       if (b.paginas <= 1) return;
