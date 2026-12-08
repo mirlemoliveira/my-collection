@@ -438,3 +438,25 @@ end $$;
 drop policy if exists "colecao pcs mfa" on storage.objects;
 create policy "colecao pcs mfa" on storage.objects as restrictive for all to authenticated
   using (bucket_id <> 'colecao-pcs' or (select colecao.mfa_ok())) with check (bucket_id <> 'colecao-pcs' or (select colecao.mfa_ok()));
+
+-- my-collection: armazenamento por pessoa (1 GB; administradora sem limite)
+create or replace function colecao.meu_espaco() returns jsonb
+language sql stable security definer set search_path = '' as $f$
+  select jsonb_build_object(
+    'bytes', coalesce(sum((o.metadata->>'size')::bigint), 0),
+    'arquivos', count(o.*),
+    'limite', case when colecao.sou_admin_email() then null else 1073741824 end)
+  from storage.objects o where o.bucket_id = 'colecao-pcs' and (storage.foldername(o.name))[1] = auth.uid()::text
+$f$;
+revoke all on function colecao.meu_espaco() from public, anon;
+grant execute on function colecao.meu_espaco() to authenticated;
+create or replace function colecao.espaco_ok() returns boolean
+language sql stable security definer set search_path = '' as $f$
+  select colecao.sou_admin_email() or coalesce((select sum((o.metadata->>'size')::bigint) from storage.objects o
+    where o.bucket_id = 'colecao-pcs' and (storage.foldername(o.name))[1] = auth.uid()::text), 0) < 1073741824
+$f$;
+revoke all on function colecao.espaco_ok() from public, anon;
+grant execute on function colecao.espaco_ok() to authenticated;
+drop policy if exists "colecao pcs limite" on storage.objects;
+create policy "colecao pcs limite" on storage.objects as restrictive for insert to authenticated
+  with check (bucket_id <> 'colecao-pcs' or (select colecao.espaco_ok()));
