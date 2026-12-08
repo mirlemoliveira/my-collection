@@ -60,7 +60,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <style>
 .side{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 16px 18px;display:flex;flex-direction:column;gap:18px;background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(12px);border-right:1px solid var(--line);z-index:30}
 .logo{padding:0 10px}
-.logo b{display:flex;align-items:center;gap:6px;font-size:21px;flex-wrap:wrap;font-weight:800;letter-spacing:-.02em;color:var(--accent);line-height:1.1}
+.logo b{display:flex;align-items:center;gap:6px;font-size:19px;flex-wrap:wrap;font-weight:800;letter-spacing:-.02em;color:var(--accent);line-height:1.1}
 .logo small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .me{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;align-items:center;padding:14px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
 .avatar{width:56px;height:56px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--soft2),color-mix(in srgb,var(--accent) 35%,var(--card)));display:grid;place-items:center;color:var(--accent);font-weight:800;font-size:20px;grid-row:span 2;border:0;padding:0}
@@ -98,7 +98,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 </style>
 <script>
 // aplica a personalização salva antes de tudo aparecer (carregamento, tela de entrar, início)
-try { const m = JSON.parse(localStorage.getItem('mc-tema') || 'null'); if (m) { const r = document.documentElement, set = (k, v) => v && r.style.setProperty(k, v);
+try { const m = JSON.parse(localStorage.getItem('mc-tema') || 'null') || { accent: '#f472b6', titulo: '#ec4899', font: 'Nunito', w: '400;600;700;800', bg: '#fff1f7', mode: 'light' }; if (m) { const r = document.documentElement, set = (k, v) => v && r.style.setProperty(k, v);
   set('--accent', m.accent); set('--ink', m.ink); set('--muted', m.muted); set('--titulo', m.titulo); set('--bg', m.bg); r.dataset.mode = m.mode || 'light';
   if (m.font) { r.style.setProperty('--font', '"' + m.font + '"'); if (m.font !== 'Plus Jakarta Sans') { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(m.font).replace(/%20/g, '+') + (m.w ? ':wght@' + m.w : '') + '&display=swap'; document.head.append(l); } } } } catch (e) { }
 </script>
@@ -542,7 +542,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208035236';
+const BUILD = '20261208035645';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -813,20 +813,22 @@ const FONTES = [
   ['patrick', 'Patrick Hand', 'Escrita à mão', ''], ['gaegu', 'Gaegu', 'Caderninho', '400;700'], ['nanumpen', 'Nanum Pen Script', 'Caneta', ''], ['caveat', 'Caveat', 'Bilhetinho', '400;600;700'],
   ['dancing', 'Dancing Script', 'Cursiva', '400;600;700'], ['pacifico', 'Pacifico', 'Praia', ''],
 ];
-const fonteOf = id => FONTES.find(f => f[0] === id) || FONTES[0];
+const fonteOf = id => FONTES.find(f => f[0] === id) || FONTES.find(f => f[0] === 'nunito') || FONTES[0];
 const fontesCarregadas = new Set(['Plus Jakarta Sans']);
 function carregaFonte(fam) { if (fontesCarregadas.has(fam)) return; fontesCarregadas.add(fam); const w = FONTES.find(f => f[1] === fam)?.[3]; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}${w ? ':wght@' + w : ''}&display=swap`; document.head.append(l); }
-const theme = () => THEMES.find(t => t.id === state.settings.tema) || THEMES[0];
+// visual padrão do site (quem ainda não personalizou): tema Sakura, fonte Nunito e títulos rosa
+const PADRAO = { tema: 'sakura', fonte: 'nunito', corTitulo: '#ec4899' };
+const theme = () => THEMES.find(t => t.id === state.settings.tema) || THEMES.find(t => t.id === PADRAO.tema) || THEMES[0];
 function applySettings() {
   const s = state.settings, t = theme(), r = document.documentElement;
   r.style.setProperty('--accent', s.accent || t.accent);
-  for (const [k, v] of [['corTexto', '--ink'], ['corSuave', '--muted'], ['corTitulo', '--titulo']]) { if (s[k]) r.style.setProperty(v, s[k]); else r.style.removeProperty(v); }
+  for (const [k, v] of [['corTexto', '--ink'], ['corSuave', '--muted'], ['corTitulo', '--titulo']]) { const val = s[k] ?? PADRAO[k]; if (val) r.style.setProperty(v, val); else r.style.removeProperty(v); }
   const fam = fonteOf(s.fonte)[1]; carregaFonte(fam); r.style.setProperty('--font', `"${fam}"`);
   r.dataset.mode = s.dark ? 'dark' : 'light';
   r.style.setProperty('--bg', s.dark ? '#15111d' : t.bg);
   r.style.setProperty('--veil', s.bg ? (s.veil ?? 0.6) : 0);
   // guarda as cores e a fonte neste aparelho: na próxima vez o site já abre (e a tela de entrar aparece) com a personalização
-  try { localStorage.setItem('mc-tema', JSON.stringify({ accent: s.accent || t.accent, ink: s.corTexto || '', muted: s.corSuave || '', titulo: s.corTitulo || '', font: fam, w: fonteOf(s.fonte)[3] || '', bg: s.dark ? '#15111d' : t.bg, mode: s.dark ? 'dark' : 'light' })); } catch { }
+  try { localStorage.setItem('mc-tema', JSON.stringify({ accent: s.accent || t.accent, ink: s.corTexto || '', muted: s.corSuave || '', titulo: s.corTitulo ?? PADRAO.corTitulo ?? '', font: fam, w: fonteOf(s.fonte)[3] || '', bg: s.dark ? '#15111d' : t.bg, mode: s.dark ? 'dark' : 'light' })); } catch { }
   const bgEl = $('#bg'), modo = s.bgModo || 'preencher', bz = s.bgZoom || 1;
   bgEl.className = modo === 'dupla' ? 'dupla' : '';
   if (!s.bg) bgEl.innerHTML = '';
