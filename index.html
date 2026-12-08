@@ -86,7 +86,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);padding:0}
 .dot.on{box-shadow:0 0 0 2px var(--ink)}
 .mtop{display:none;align-items:center;gap:12px;padding:12px 16px;position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.mtop b{font-weight:800;font-size:20px;color:var(--accent);flex:1}
+.mtop b{font-weight:800;font-size:20px;color:var(--accent);flex:1;cursor:pointer;-webkit-tap-highlight-color:transparent}#logo{cursor:pointer}
 #scrim{display:none}
 @media(max-width:900px){
   body{grid-template-columns:minmax(0,1fr)}
@@ -97,7 +97,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 }
 </style>
 <aside class="side" id="side">
-  <div class="logo"><b id="logo">my collection</b><small id="logosub">seu cantinho de collector</small></div>
+  <div class="logo"><b id="logo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">my collection</b><small id="logosub">seu cantinho de collector</small></div>
   <div class="me" id="me"></div>
   <nav class="navl" id="nav"></nav>
   <div class="theme" id="themebox"></div>
@@ -105,7 +105,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <div id="scrim" data-act="close-side"></div>
 
 <div>
-<div class="mtop"><button class="iconbtn" data-act="open-side" aria-label="Abrir menu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b id="mlogo">my collection</b><button class="iconbtn mrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/></svg></button></div>
+<div class="mtop"><button class="iconbtn" data-act="open-side" aria-label="Abrir menu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b id="mlogo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">my collection</b><button class="iconbtn mrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/></svg></button></div>
 
 <style>
 main{padding:26px 30px 48px;max-width:1500px}
@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208030700';
+const BUILD = '20261208031300';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
