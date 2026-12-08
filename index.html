@@ -516,7 +516,7 @@ input[type=color]{padding:3px;height:42px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
 .sgtipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sgtipo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;text-align:center}.sgtipo span{font-size:24px}.sgtipo small{color:var(--muted);font-size:12px}.sgtipo.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}.sairside{margin:-2px 0 10px;color:var(--muted)!important}.sairbtn svg{stroke:#dc2626}.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .pc{position:relative}.pc .qtd{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;box-shadow:var(--sh)}
-.imfmt{background:var(--soft2);border-radius:12px;padding:12px}.imex{overflow-x:auto;margin:0 0 8px}.imex table{border-collapse:collapse;font-size:11px;white-space:nowrap;background:var(--card)}.imex th,.imex td{border:1px solid var(--line);padding:4px 7px;text-align:left}.imex th{background:color-mix(in srgb,var(--accent) 14%,var(--card));font-weight:800}.imdicas{margin:0 0 10px;padding-left:18px;font-size:12px;line-height:1.45}.imdicas li{margin:2px 0}.imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
+.cplist{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;margin:0 -4px;padding:0 4px}.cprow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:8px}.cpimg{position:relative;width:52px;aspect-ratio:5/7.7;border-radius:8px;overflow:hidden;background:var(--soft2)}.cpimg img{width:100%;height:100%;object-fit:cover}.cpimg span{position:absolute;left:4px;top:4px;background:#0009;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px}.cpf{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cpmais{grid-column:1/-1;justify-self:start;font-size:12px!important;padding:4px 8px!important}.cpf label{font-size:11px;display:flex;flex-direction:column;gap:2px;color:var(--muted);font-weight:700}.cpf input,.cpf select{font-size:16px!important;font-weight:500!important;color:var(--ink)!important;padding:4px 8px!important;min-height:0!important;height:36px;min-width:0;border-radius:10px}.imfmt{background:var(--soft2);border-radius:12px;padding:12px}.imex{overflow-x:auto;margin:0 0 8px}.imex table{border-collapse:collapse;font-size:11px;white-space:nowrap;background:var(--card)}.imex th,.imex td{border:1px solid var(--line);padding:4px 7px;text-align:left}.imex th{background:color-mix(in srgb,var(--accent) 14%,var(--card));font-weight:800}.imdicas{margin:0 0 10px;padding-left:18px;font-size:12px;line-height:1.45}.imdicas li{margin:2px 0}.imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
 .bv{text-align:center;padding:10px 6px}.bv h2{margin:12px 0 8px}.bv p{color:var(--muted);max-width:420px;margin:0 auto}.bvic{width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft2);color:var(--accent)}
 .bvdots{display:flex;gap:6px;justify-content:center;margin-top:16px}.bvdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.bvdots i.on{background:var(--accent);width:22px;border-radius:999px}
 .vlink{padding:12px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.vlink input[readonly]{flex:1;min-width:220px}.vpv{color:var(--accent)}
@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208205723';
+const BUILD = '20261208213247';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minhas CEGs|importar planilha';
+const NOVIDADE = 'Minha coleção|completar informações';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1364,7 +1364,8 @@ function confirma(titulo, texto = '') {
     document.addEventListener('keydown', tec, true); document.body.append(d); d.querySelector('.cfmnao').focus();
   });
 }
-function closeModal(peloVoltar) { const m = $('#modal'); const aberto = !m.hidden; m.hidden = true; m.innerHTML = ''; m.onpaste = null; if (aberto && !peloVoltar && history.state?.modal) { navIgnora++; history.back(); } }
+let CP_VOLTA = null; // lista de “Completar informações” para reabrir quando fechar o editor completo de um item
+function closeModal(peloVoltar) { const m = $('#modal'); const aberto = !m.hidden; m.hidden = true; m.innerHTML = ''; m.onpaste = null; if (aberto && !peloVoltar && history.state?.modal) { navIgnora++; history.back(); } if (CP_VOLTA && !m.querySelector('.cplist')) { const v = CP_VOLTA; CP_VOLTA = null; setTimeout(() => { if ($('#modal').hidden) abrirCompletar(...v); }, 350); } }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 // setas do teclado passam para o template anterior/próximo
@@ -1404,6 +1405,45 @@ function photoPicker(drop, file, { multiple, onFiles }) {
 const QUICK_TAGS = ['holo', 'assinado', 'lucky draw', 'repetido'];
 const dl = (k, list) => `<datalist id="dl-${k}">${list.map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
 
+// Depois de enviar várias fotos de uma vez: abre uma lista com todos os itens novos para completar cada um
+function abrirCompletar(tipo, ids, auto = false) {
+  const tab = tipo === 'ceg' ? 'ceg_itens' : 'cards', arr = tipo === 'ceg' ? state.ceg_itens : state.cards;
+  const its = ids.map(id => arr.find(x => x.id === id)).filter(Boolean); if (!its.length) return;
+  const F = tipo === 'ceg' ? [['membro', 'Membro'], ['tipo', 'POB/loja'], ['album', 'Álbum'], ['versao', 'Versão'], ['v_item', 'Valor do item']] : [['membro', 'Membro'], ['pob', 'POB/loja'], ['album', 'Álbum'], ['versao', 'Versão']];
+  const ms = membros();
+  const campoMembro = v => `<select data-k="membro" class="cpsel">${v && !ms.includes(v) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ''}${v ? '' : '<option value="" selected></option>'}${ms.map(m => `<option value="${esc(m)}" ${m === v ? 'selected' : ''}>${esc(m)}</option>`).join('')}<option value="__novo">NOVO</option></select>`;
+  const val = (x, k) => k === 'v_item' ? (x.valores?.item ? String(x.valores.item).replace('.', MOEDA.dp) : '') : (x[k] || '');
+  showModal(`<h2>Completar informações <span class="muted sm">· ${its.length} itens</span></h2>
+    <p class="note" style="margin:0 0 10px">Preencha o que for diferente em cada um. O que você já tinha escrito vale para todos.</p>
+    <div class="cplist">${its.map((x, n) => `<div class="cprow" data-cp="${x.id}"><div class="cpimg">${x.img ? `<img src="${esc(x.img)}" referrerpolicy="no-referrer" alt="">` : ''}<span>${n + 1}</span></div>
+      <div class="cpf">${F.map(([k, l]) => `<label>${l}${k === 'membro' && ms.length ? campoMembro(val(x, k)) : `<input data-k="${k}" value="${esc(val(x, k))}" ${k === 'v_item' ? 'inputmode="decimal"' : ''} autocomplete="off">`}</label>`).join('')}<button type="button" class="btn ghost sm cpmais" data-cpmais="${x.id}">${ic('pen', 14)} Mais opções (onde está, CEG, pasta…)</button></div></div>`).join('')}</div>
+    <div class="actions"><button class="btn" data-act="close">Depois</button><span class="sp"></span><button class="btn pri" id="cp-ok">Salvar todos</button></div>`);
+  $$('.cpsel').forEach(sel => sel.onchange = () => { if (sel.value !== '__novo') return; const inp = document.createElement('input'); inp.dataset.k = 'membro'; inp.autocomplete = 'off'; inp.placeholder = 'Nome do membro'; sel.replaceWith(inp); inp.focus(); });
+  const salvaTudo = async (btn) => {
+    let n = 0;
+      for (const row of $$('.cprow')) {
+        const x = arr.find(y => y.id === row.dataset.cp); if (!x) continue; const antes = x.membro;
+        for (const inp of row.querySelectorAll('[data-k]')) { const k = inp.dataset.k, v = inp.value.trim(); if (k === 'membro' && v === '__novo') continue; if (k === 'v_item') { const m = parseMoney(v); x.valores = { ...(x.valores || {}), item: isNaN(m) ? 0 : r2(m) }; } else x[k] = v; }
+        if (tipo !== 'ceg' && auto && x.membro !== antes) x.pasta_id = await pastaAuto(x.membro);
+        if (btn) btn.textContent = `Salvando ${++n} de ${its.length}…`;
+        await save(tab, x);
+        if (tipo === 'ceg') await syncCegCard(x);
+        else for (const i of state.ceg_itens.filter(i => i.card_id === x.id)) { i.membro = x.membro; i.tipo = x.pob; i.album = x.album; i.versao = x.versao; await save('ceg_itens', i); }
+      }
+  };
+  $$('[data-cpmais]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.cpmais; b.disabled = true;
+    try { await salvaTudo(null); } catch (e) { b.disabled = false; return toast('Não consegui salvar: ' + (e.message || e), 5000); }
+    closeModal(); render(); CP_VOLTA = [tipo, ids, auto];
+    setTimeout(() => tipo === 'ceg' ? openItem(id) : openCard(id), 350);
+  });
+  $('#cp-ok').onclick = async () => {
+    const btn = $('#cp-ok'); btn.disabled = true;
+    try { await salvaTudo(btn);
+      closeModal(); render(); toast('Informações salvas');
+    } catch (e) { console.error(e); toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; btn.textContent = 'Salvar todos'; }
+  };
+}
 function openCard(id, preset = {}, presetBlob = null) {
   const isNew = !id;
   const c = isNew ? { id: uid(), membro: state.membro || '', album: '', versao: '', pob: '', nome: '', tags: [], estado: 'tenho', img: '', img_path: null, lista_id: wlAtual(), created_at: new Date().toISOString(), ...preset }
@@ -1469,13 +1509,14 @@ function openCard(id, preset = {}, presetBlob = null) {
       c.estado = $('#f-estado').value;
       if (c.estado === 'ceg') {
         const cegId = await cegFromPick('f'), link = $('#f-link').value.trim(), fotos = blobs.length ? blobs : [null];
-        let n = 0;
+        let n = 0; const novos = [];
         for (const b of fotos) {
           const it = { id: uid(), ceg_id: cegId, membro: c.membro, tipo: c.pob, album: c.album, versao: c.versao, obs: c.nome, img: '', img_path: null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', cat: c.cat || null, created_at: new Date(Date.now() + n++).toISOString() };
           if (b) await setImg(it, b); else if (link) it.img = link;
-          await save('ceg_itens', it); await syncCegCard(it);
+          await save('ceg_itens', it); await syncCegCard(it); novos.push(it.id);
         }
         const cg = state.cegs.find(x => x.id === cegId);
+        if (novos.length > 1) { render(); return abrirCompletar('ceg', novos); }
         closeModal(); render(); toast(`${fotos.length > 1 ? fotos.length + ' itens adicionados' : 'Adicionado'} à CEG ${cegLabel(cg)}`); return;
       }
       if ($('#fc-on')?.checked && !['quero', 'ceg'].includes(c.estado)) {
@@ -1491,14 +1532,15 @@ function openCard(id, preset = {}, presetBlob = null) {
       if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); if (c.estado === 'vitrine') vSel(state.vaba || 'wts').add(c.id);
         if (cegNovo && !state.ceg_itens.some(i => i.card_id === c.id && i.ceg_id === cegNovo)) { await save('ceg_itens', { id: uid(), ceg_id: cegNovo, membro: c.membro, tipo: c.pob, album: c.album, versao: c.versao, obs: c.nome, img: c.img || '', img_path: c.img_path || null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', card_id: c.id, cat: c.cat || null, created_at: new Date().toISOString() }); var cegMsg = cegLabel(state.cegs.find(x => x.id === cegNovo)); } }
       else {
-        let i = 0;
+        let i = 0; var novosPc = [], autoPasta = $('#f-pasta')?.value === '__auto';
         for (const b of blobs) {
           const cc = { ...structuredClone(c), id: i ? uid() : c.id, img_path: null, created_at: new Date(Date.now() + i).toISOString() };
           btn.textContent = `Salvando ${++i} de ${blobs.length}…`;
-          await setImg(cc, b); await save('cards', cc);
+          await setImg(cc, b); await save('cards', cc); novosPc.push(cc.id);
           if (cegNovo) { await save('ceg_itens', { id: uid(), ceg_id: cegNovo, membro: cc.membro, tipo: cc.pob, album: cc.album, versao: cc.versao, obs: cc.nome, img: cc.img || '', img_path: cc.img_path || null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', card_id: cc.id, cat: cc.cat || null, created_at: new Date(Date.now() + i).toISOString() }); var cegMsg = cegLabel(state.cegs.find(x => x.id === cegNovo)); }
         }
       }
+      if (novosPc?.length > 1) { render(); return abrirCompletar('card', novosPc, autoPasta); }
       closeModal(); render(); if (isNew && c.estado === 'vitrine' && c.troca && blobs.length <= 1) return openTrocaQuero(c.id); toast(blobs.length > 1 ? `${blobs.length} PCs adicionados${cegMsg ? " e na CEG " + cegMsg : ""}` : cegMsg ? `Salvo e adicionado à CEG ${cegMsg}` : c.estado === 'quero' ? 'Adicionado à wishlist' : 'Salvo');
     } catch (e) { console.error(e); toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; btn.textContent = 'Salvar'; }
   };
@@ -2215,7 +2257,7 @@ function openItem(id, preset = {}, presetBlob = null) {
   const f = (k, label) => `<label>${label}<input id="i-${k}" list="dl-${k}" value="${esc(i[k])}">${dl(k, distinct(all, k))}</label>`;
   showModal(`<h2>${src ? 'Editar item' : 'Adicionar item'} <span class="muted sm">· ${esc(cegLabel(c))}</span></h2>
     <div class="edit">
-      <div><button type="button" class="drop" id="drop">${i.img ? imgTag(i) : `${ic('image', 28)}<span>Foto do PC (opcional)</span>`}</button><input type="file" id="file" accept="image/*" hidden>
+      <div><button type="button" class="drop" id="drop">${i.img ? imgTag(i) : `${ic('image', 28)}<span>Foto do PC (opcional)</span>`}</button><input type="file" id="file" accept="image/*" ${src ? '' : 'multiple'} hidden>
         <p class="note">${src ? '' : 'Várias fotos de uma vez criam um item para cada foto, com os mesmos valores.'}</p></div>
       <div class="fields">
         ${f('membro', 'Membro')}${f('tipo', 'POB / loja')}${f('album', 'Álbum / era')}${f('versao', 'Versão')}
@@ -2247,7 +2289,7 @@ function openItem(id, preset = {}, presetBlob = null) {
       const et = $('#i-etapa').value;
       const finish = async x => { if (et === 'aguardando') x.etapa = 'aguardando'; else await setEtapa(x, et); await save('ceg_itens', x); await syncCegCard(x); };
       if (blobs.length <= 1) { if (blobs[0]) await setImg(i, blobs[0]); await finish(i); }
-      else { let n = 0; for (const b of blobs) { const x = { ...structuredClone(i), id: n ? uid() : i.id, img_path: null, created_at: new Date(Date.now() + n).toISOString() }; btn.textContent = `Salvando ${++n} de ${blobs.length}…`; await setImg(x, b); await finish(x); } }
+      else { let n = 0; const novos = []; for (const b of blobs) { const x = { ...structuredClone(i), id: n ? uid() : i.id, img_path: null, created_at: new Date(Date.now() + n).toISOString() }; btn.textContent = `Salvando ${++n} de ${blobs.length}…`; await setImg(x, b); await finish(x); novos.push(x.id); } render(); return abrirCompletar('ceg', novos); }
       closeModal(); render(); toast(et === 'recebido' ? 'Salvo e adicionado à coleção' : 'Item salvo');
     } catch (e) { console.error(e); toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; btn.textContent = 'Salvar'; }
   };
