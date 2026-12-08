@@ -527,7 +527,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208011220';
+const BUILD = '20261208011929';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2742,8 +2742,8 @@ const iaConferir = async () => { const s = await getSample(); return s && (s !==
 const blobUrl = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
 const iaRemota = {
   async json(prompt, opts) {
-    const b = opts?.images?.[0], imagem = typeof b === 'string' ? b : await blobUrl(b), tipo = prompt.startsWith('Esta foto') ? 'cards' : 'conferir';
-    const { data, error } = await Cloud.sb.functions.invoke('colecao-ia', { body: { tipo, prompt, imagem } });
+    const b = opts?.images?.[0], imagem = typeof b === 'string' ? b : await blobUrl(b), tipo = prompt.startsWith('Esta foto') ? 'cards' : 'conferir', card = tipo === 'conferir' ? FS.iaCard : null, novo = !!(card && !card.contado);
+    const { data, error } = await Cloud.sb.functions.invoke('colecao-ia', { body: { tipo, prompt, imagem, novo } });
     if (error) {
       let ctx = null; try { ctx = await error.context?.json(); } catch { }
       if (ctx?.erro === 'limite') { FS.iaLimite = true; FS.sample = null; FS.iaRestante = 0; }
@@ -2751,10 +2751,11 @@ const iaRemota = {
       const e = new Error(ctx?.erro || 'ia'); e.code = ctx?.erro === 'limite' ? 'limite' : 'ia'; throw e;
     }
     if (typeof data?.restante === 'number') FS.iaRestante = data.restante;
+    if (novo) card.contado = true; fsQuota();
     return data?.dados;
   },
 };
-const iaRestaMsg = () => FS.sample === iaRemota && FS.iaLimiteDia ? ` Restam ${FS.iaRestante} identificações automáticas hoje.` : '';
+const iaRestaMsg = () => FS.sample === iaRemota && FS.iaLimiteDia ? ` Restam ${FS.iaRestante} cards automáticos este mês.` : '';
 function loadCatalog() {
   if (FS.loading) return FS.loading;
   FS.loading = (async () => {
@@ -3149,7 +3150,7 @@ A mesma pessoa com pose parecida NÃO basta. Na dúvida, responda 0. Responda SO
   if (n >= 1 && n <= list.length) { const m = list[n - 1]; const idx = r.cands.indexOf(m); r.cands.splice(idx, 1); r.cands.unshift(m); r.ai.k = tkey(m.t, m.j); if (!r.user) r.pick = m; }
 }
 async function fsVerifyCard(i) {
-  const r = FS.results[i]; if (r?.era) return fsScanAll(i, 15);
+  const r = FS.results[i]; FS.iaCard = r; if (r?.era) return fsScanAll(i, 15);
   r.ai = { busy: true }; fsRes();
   await fsVerify(i, 0); r.next = 12;
   if (r.ai?.refilt) { r.ai = { busy: true }; fsRes(); await fsVerify(i, 0); r.next = 12; }
@@ -3159,7 +3160,7 @@ async function fsVerifyAll(my) {
   for (let i = 0; i < FS.results.length; i++) {
     if (my !== FS.run) return; const r = FS.results[i]; if (!r || (r.ai && !r.ai.busy)) continue;
     fsSt('A IA está conferindo o card ' + (i + 1) + ' de ' + FS.results.length + '…', (i + 1) / FS.results.length);
-    try { await fsVerifyCard(i); } catch (e) { for (const x of FS.results) if (x?.ai?.busy) x.ai = null; fsRes(); fsSt(e.code === 'rate_limited' ? 'A IA pausou por excesso de pedidos. Os resultados abaixo são do reconhecimento automático.' : 'A IA não conseguiu conferir agora. Os resultados abaixo são do reconhecimento automático.', 0); return; }
+    try { await fsVerifyCard(i); } catch (e) { for (const x of FS.results) if (x?.ai?.busy) x.ai = null; fsRes(); if (e.code === 'limite') { fsQuota(); fsSt('Acabaram os cards automáticos deste mês. Os outros cards foram identificados pela busca do site: confira e confirme.', 0); return; } fsSt(e.code === 'rate_limited' ? 'A IA pausou por excesso de pedidos. Os resultados abaixo são do reconhecimento automático.' : 'A IA não conseguiu conferir agora. Os resultados abaixo são do reconhecimento automático.', 0); return; }
     reconcile(); fsRes(); fsDraw();
   }
   fsSt('Pronto. Compare, confirme e adicione à coleção.', 0);
@@ -3204,8 +3205,10 @@ function viewFoto() {
 }
 function fsQuota() {
   const el = $('#iaquota'); if (!el) return;
-  if (FS.iaLimite) { el.innerHTML = `<div class="iaq fim"><b>Você usou as ${FS.iaLimiteDia || 5} identificações automáticas de hoje.</b> Amanhã elas voltam! Enquanto isso, é só marcar os cards na foto que o site identifica do mesmo jeito.${APOIO_LINK ? `<br><span class="muted sm">A identificação automática tem um custo para o site. Se quiser ajudar a manter o my collection:</span> <a class="btn sm apoio" href="${esc(APOIO_LINK)}" target="_blank" rel="noopener">Apoiar o site 💜</a>` : ''}</div>`; return; }
-  el.innerHTML = FS.sample === iaRemota && FS.iaLimiteDia ? `<span class="iaq">✨ Identificação automática: ${Math.max(0, FS.iaLimiteDia - FS.iaRestante)} de ${FS.iaLimiteDia} hoje</span>` : FS.sample === iaRemota ? '<span class="iaq">✨ Identificação automática sem limite</span>' : '';
+  const apoio = APOIO_LINK ? `<a class="btn sm apoio" href="${esc(APOIO_LINK)}" target="_blank" rel="noopener">Apoiar o site 💜 a partir de R$ 1</a>` : '';
+  const porque = `<span class="muted sm">A identificação automática usa uma IA paga, por isso ela tem limite. <b>Todo o resto do site continua liberado e de graça</b>: coleção, binders, wishlist, CEGs, templates e a busca por foto marcando os cards à mão.</span>`;
+  if (FS.iaLimite) { el.innerHTML = `<div class="iaq fim"><b>Você usou os ${FS.iaLimiteDia || 5} cards automáticos deste mês. 💜</b> Dia 1º eles voltam! Enquanto isso, é só marcar os cards na foto que o site identifica do mesmo jeito.<br>${porque}${apoio ? `<br><span class="muted sm">Quem apoia, a partir de R$ 1, ganha +10 cards automáticos por mês e ajuda a pagar o custo da IA.</span><br>${apoio}` : ''}</div>`; return; }
+  el.innerHTML = FS.sample === iaRemota && FS.iaLimiteDia ? `<span class="iaq" title="A identificação automática usa uma IA paga, por isso tem limite. O resto do site é liberado.">✨ Cards automáticos: ${Math.max(0, FS.iaLimiteDia - FS.iaRestante)} de ${FS.iaLimiteDia} este mês</span>` : FS.sample === iaRemota ? '<span class="iaq">✨ Identificação automática sem limite</span>' : '';
 }
 function fsFill() {
   const w = $('#fsw'); if (!w) return;
