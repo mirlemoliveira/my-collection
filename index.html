@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208053123';
+const BUILD = '20261208053237';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2717,13 +2717,12 @@ function openTermos() { showModal(`<h2>Termos de uso e privacidade</h2><div clas
 // ===== Login (só com Supabase) =====
 function renderLogin() {
   $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
-  const feats = [['album', 'Coleção e binders', 'Guarde seus PCs com foto, organize em pastas e monte binders de 2, 4, 6 ou 9 bolsos.'],
+  const feats = [['album', 'Coleção e binders', 'Organize seus PCs e monte o seu binder virtual.'],
     ['search', 'Ache o PC pela foto', 'Mande a foto e o site encontra o photocard nos templates. Marque o que você tem em um toque.'],
-    ['heart', 'Wishlist pronta para postar', 'Monte a sua wishlist com a sua cara (ou no estilo dos templates) e baixe a imagem.'],
-    ['bag', 'CEGs sem confusão', 'Comunidades, CEGs, valores, pagamentos, rastreio e o que está a caminho, tudo anotado.'],
-    ['tag', 'Vitrine: vendo, troco e procuro', 'Gere as imagens de venda, troca, repasse e procura com o seu @ para postar nas redes.'],
-    ['chart', 'Quanto vale a sua coleção', 'Some o valor dos seus itens e veja quanto já gastou e quanto falta pagar.']];
-  $('#main').innerHTML = `<div class="land"><section class="landhero">
+    ['heart', 'Wishlist pronta para postar', 'Monte e personalize sua wishlist com a sua cara e compartilhe com seus moots.'],
+    ['bag', 'CEGs sem confusão', 'Organize seus itens por comunidades e CEGs e acompanhe o status de tudo.'],
+    ['tag', 'Vitrine: vendo, troco e procuro', 'Monte suas imagens de venda, troca, repasse e procura e compartilhe nas redes sociais.'],
+    ['chart', 'Quanto vale a sua coleção', 'Veja quanto vale a sua coleção até agora.']];  $('#main').innerHTML = `<div class="land"><section class="landhero">
       <div class="landpcs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h1>${SITE_NOME} ${ic('heart', 30)}</h1><p class="landsub">O cantinho para organizar a sua coleção de K-pop: o que você tem, o que procura e o que está comprando.</p>
       <button type="button" class="btn pri landcta" onclick="document.getElementById('login').scrollIntoView({behavior:'smooth'})">Começar agora, é grátis</button>
