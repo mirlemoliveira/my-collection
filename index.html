@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208214403';
+const BUILD = '20261208215254';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Buscar itens|ajustar marcações';
+const NOVIDADE = 'Buscar itens|templates';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -4212,7 +4212,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tz]'
 // Redesenha o template sem perder o lugar: guarda a rolagem da página e do zoom e volta para o mesmo ponto
 function fsTplFill() {
   const el = $('#fstpl'); if (!el) return fsTplFill0();
-  const mesmo = FS.curT, y = scrollY, vz = $('#vzoom'), vx = vz?.scrollLeft || 0, vy = vz?.scrollTop || 0;
+  const vp = FS.voltaPos && FS.voltaPos.t === FS.curT ? FS.voltaPos : null; FS.voltaPos = null;
+  const mesmo = FS.curT, vz = $('#vzoom'), y = vp ? vp.y : scrollY, vx = vp ? vp.vx : vz?.scrollLeft || 0, vy = vp ? vp.vy : vz?.scrollTop || 0;
   el.style.minHeight = el.offsetHeight + 'px';
   fsTplFill0();
   if (!mesmo || FS.curT !== mesmo) { el.style.minHeight = ''; return; }
@@ -4278,10 +4279,14 @@ async function fsHot(tid, j) {
     else { const card = { id: uid(), tags: [], img: '', img_path: null, created_at: new Date().toISOString(), estado, ...base }; await setImg(card, await tplBlob(tid, j)); await save('cards', card); }
     closeModal(); FS.flash = j; fsTplFill(); fillBusca(); toast(estado === 'tenho' ? 'Adicionado à coleção' : 'Adicionado à wishlist');
   };
-  $('#h-tenho') && ($('#h-tenho').onclick = () => mk('tenho'));
+  // Tenho: abre o formulário completo (foto, CEG, pasta, valor…) e depois volta para o mesmo ponto do template
+  const guardaPos = () => { const z = $('#vzoom'); FS.voltaPos = { t: FS.curT, y: scrollY, vx: z?.scrollLeft || 0, vy: z?.scrollTop || 0 }; FS.flash = j; };
+  $('#h-tenho') && ($('#h-tenho').onclick = async () => { const membro = $('#h-membro')?.value.trim() || ''; guardaPos();
+    if (q) { closeModal(); if (membro) q.membro = membro; return setTimeout(() => openCard(q.id, { _consegui: true }), 350); }
+    const blob = await tplBlob(tid, j); closeModal(); setTimeout(() => openCard(null, { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k, estado: 'tenho' }, blob), 350); });
   $('#h-quero') && ($('#h-quero').onclick = () => mk('quero'));
   wireListaSelect('h-lista', 'h-lista-nova');
-  $('#h-ceg') && ($('#h-ceg').onclick = async () => { const membro = $('#h-membro')?.value.trim() || ''; const blob = await tplBlob(tid, j); closeModal(); openCard(null, { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k, estado: 'ceg' }, blob); });
+  $('#h-ceg') && ($('#h-ceg').onclick = async () => { const membro = $('#h-membro')?.value.trim() || ''; guardaPos(); const blob = await tplBlob(tid, j); closeModal(); openCard(null, { membro, album: eraOf(tid, j), versao: '', pob: pcName(tid, j), nome: t.name, cat: k, estado: 'ceg' }, blob); });
 }
 
 // ===== Eventos =====
