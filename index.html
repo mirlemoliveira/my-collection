@@ -490,7 +490,7 @@ input[type=color]{padding:3px;height:42px}
 .vpreco{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--accent)}.vpreco input{width:100%}
 .vagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-height:52vh;overflow:auto;margin:12px 0}.vaitem{position:relative;border:2px solid transparent;background:var(--card);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit}.vaitem.on{border-color:var(--accent)}.vaitem.ja{opacity:.45}.vaitem i{font-size:11px;color:var(--muted);font-style:normal}.vaitem small{font-size:12px}
 #cfgbar{position:sticky;bottom:12px;margin-top:18px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 16px;z-index:5}#cfgbar.dirty{box-shadow:0 0 0 2px var(--accent),var(--sh)}#cfgbar span{margin-right:auto;font-weight:600;display:inline-flex;gap:6px;align-items:center}
-.logos{display:flex;flex-wrap:wrap;gap:6px}.logos button{border:2px solid var(--line);background:var(--card);color:var(--accent);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:64px}.logos button small{color:var(--muted);font-size:11px}.logos button.on{border-color:var(--accent)}.logos span{font-size:18px;line-height:22px}
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px}.logos button{border:1.5px solid var(--line);background:var(--card);color:var(--accent);border-radius:8px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-width:0}.logos button small{color:var(--muted);font-size:9px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logos button.on{border-color:var(--accent)}.logos span{font-size:18px;line-height:22px}
 .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px}.sliders label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .pbadge{position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}.pbadge.cam{background:#3b82f6}.pbadge.falta{background:#ef4444}.pbadge.emo{background:#fff;font-size:12px;line-height:1}
 .pocket.b-falta img,.pcard .ph+.pbadge.falta~*{}.pocket.b-falta img{opacity:.55;filter:grayscale(.6)}.pcard{position:relative}
@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208122516';
+const BUILD = '20261208122551';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2350,7 +2350,7 @@ function viewConfig() {
       <p class="note" style="margin:0 0 6px">O nome do site é fixo: <b>${SITE_NOME}</b>. Você pode mudar a frase e os desenhos.</p>
       <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
       ${[['logoAntes', 'Desenhos antes do nome (até 2)'], ['logoDepois', 'Desenhos depois do nome (até 2)']].map(([lado, tit]) => { const sel = lado === 'logoAntes' ? (s.logoAntes || []) : (s.logoDepois || (s.logoIcone ? (s.logoIcone === 'nenhum' ? [] : [s.logoIcone]) : ['heart']));
-        return `<p class="note" style="margin:10px 0 4px">${tit}</p><div class="logos">${LOGOS.filter(l => l[0] !== 'nenhum').map(([k, l]) => `<button type="button" data-logo="${k}" data-lado="${lado}" class="${sel.includes(k) ? 'on' : ''}" title="${l}">${ic(k, 22)}<small>${l}</small></button>`).join('')}${sel.length ? `<button type="button" class="btn ghost sm" data-logo="" data-lado="${lado}">Tirar</button>` : ''}</div>`; }).join('')}
+        return `<p class="note" style="margin:10px 0 4px">${tit}</p><div class="logos">${LOGOS.filter(l => l[0] !== 'nenhum').filter(([k], i) => state.cfgLogos?.[lado] || i < 12 || sel.includes(k)).map(([k, l]) => `<button type="button" data-logo="${k}" data-lado="${lado}" class="${sel.includes(k) ? 'on' : ''}" title="${l}">${ic(k, 16)}<small>${l}</small></button>`).join('')}</div><div class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn ghost sm vermais" data-act="cfg-logos" data-lado="${lado}">${state.cfgLogos?.[lado] ? 'Menos opções ▴' : 'Mais opções ▾'}</button>${sel.length ? `<button type="button" class="btn ghost sm" data-logo="" data-lado="${lado}">Tirar</button>` : ''}</div>`; }).join('')}
     </section>
     <section class="box card"><h3>Imagem de fundo</h3>
       <div class="row"><button class="btn" data-act="fundo">${ic('image', 16)} ${s.bg ? 'Trocar imagem' : 'Escolher imagem'}</button>${s.bg ? '<button class="btn ghost" data-act="sem-fundo">Tirar</button>' : ''}</div>
@@ -4066,6 +4066,7 @@ document.addEventListener('click', async e => {
     case 'cfg-salvar': return cfgSalvar();
     case 'cfg-temas': state.cfgTemas = !state.cfgTemas; return render();
     case 'cfg-fontes': state.cfgFontes = !state.cfgFontes; return render();
+    case 'cfg-logos': { const l = A('[data-act]').dataset.lado; state.cfgLogos = { ...state.cfgLogos, [l]: !state.cfgLogos?.[l] }; const y = scrollY; render(); scrollTo(0, y); return; }
     case 'cfg-desfazer': state.settings = structuredClone(state.cfgSnap || state.settings); state.cfgDirty = false; applySettings(); return render();
     case 'vimg': return openVitrineImg();
     case 'nova-ceg': return openCeg(false);
