@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208062456';
+const BUILD = '20261208062927';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -3125,7 +3125,7 @@ const eraNames = () => { const s = new Set(); for (const t of FS.T) for (const e
 const colCard = k => state.cards.find(c => c.cat === k && ehMeu(c));
 const wishCard = k => state.cards.find(c => c.cat === k && c.estado === 'quero');
 
-function catMsg() { const v = tplsVis(), n = v.reduce((a, t) => a + (t.cards || []).length, 0); return v.length ? `${v.length} template${v.length === 1 ? '' : 's'} · ${n.toLocaleString('pt-BR')} photocards no catálogo` : 'Nenhum template na sua lista. Traga de volta em Templates para usar a busca por foto.'; }
+function catMsg() { const v = tplsVis(), n = v.reduce((a, t) => a + (t.cards || []).length, 0); return v.length ? `${v.length} template${v.length === 1 ? '' : 's'} · ${n.toLocaleString('pt-BR')} photocards no catálogo` : 'Você ainda não tem templates. Envie os seus em Templates para usar a busca por foto.'; }
 function fsSt(m, p) { FS.msg = m; FS.p = p || 0; const a = $('#fsst'), b = $('#fsbar'); if (a) a.textContent = m; if (b) b.style.width = Math.round((p || 0) * 100) + '%'; }
 function loadScript(src) { return new Promise((res, rej) => { if (window.ort) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('não carregou ' + src)); document.head.append(s); }); }
 async function fetchP(url, lbl, w0, w1) {
@@ -3916,7 +3916,7 @@ function fsTplFill() {
     };
     el.innerHTML = `<p class="muted">${have} de ${tot.toLocaleString('pt-BR')} PCs do catálogo na sua coleção. Toque num template para ver quais você já tem. Arraste para mudar de ordem.</p>
       <div class="row tbar">${crumbs}<span class="sp" style="flex:1"></span>${FS.tselOn ? `<button class="btn soft sm" data-tsel="all">Selecionar todos</button><button class="btn sm" data-tsel="off">Cancelar</button>` : `<button class="btn pri sm" data-act="tpl-novo">${ic('plus', 15)} Adicionar template</button><button class="btn soft sm" data-tsel="on">${ic('check', 15)} Selecionar</button><button class="btn soft sm" data-act="tpl-nova-pasta">${ic('plus', 15)} ${dir ? 'Nova subpasta' : 'Nova pasta'}</button>`}</div>
-      ${items.length ? `<div class="tgrid ${FS.tselOn ? 'selmode' : ''}" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.</p></div>`}
+      ${items.length ? `<div class="tgrid ${FS.tselOn ? 'selmode' : ''}" id="tgrid">${items.map(tile).join('')}</div>` : `<div class="empty card"><p>${tplsVis().length ? `Esta pasta está vazia. Use o botão ${ic('folder', 14)} de um template para trazê-lo para cá, ou crie uma subpasta.` : 'Você ainda não enviou nenhum template. Toque em <b>Adicionar template</b> para enviar o primeiro. Só você vê os templates que enviar.'}</p></div>`}
       ${hid.length && !dir ? `<div class="sec"><h2>Templates apagados <span class="chip gray">${hid.length}</span></h2><button class="btn ghost sm" data-tplhist="1">${ic('trash', 15)} Apagar histórico</button></div><p class="muted">Eles não aparecem na lista nem na busca por foto. Os PCs que você já salvou deles continuam na coleção.</p>
         <div class="row">${hid.map(x => `<button class="btn soft sm" data-tplshow="${esc(x.id)}">${ic('plus', 15)} ${esc(x.name)}</button>`).join('')}${hid.length > 1 ? `<button class="btn sm" data-tplshow="*">Restaurar todos</button>` : ''}</div>` : ''}`;
     if (FS.tselOn) { const n = FS.tsel.size; el.insertAdjacentHTML('beforeend', `<div class="tselbar card ${n ? 'live' : ''}"><b>${n} selecionado${n === 1 ? '' : 's'}</b><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tsel="baixar" ${n ? '' : 'disabled'}>${ic('down', 15)} Baixar</button><button class="btn soft sm" data-tsel="mover" ${n ? '' : 'disabled'}>${ic('folder', 15)} Mover para pasta</button><button class="btn bad sm" data-tsel="apagar" ${n ? '' : 'disabled'}>${ic('trash', 15)} Apagar</button></div>`); }
