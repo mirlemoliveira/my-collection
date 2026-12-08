@@ -542,7 +542,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208034508';
+const BUILD = '20261208034752';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2056,7 +2056,7 @@ function viewPerfil() {
       ${aba === 'rep' ? `<label class="vpreco">R$<input type="text" inputmode="numeric" class="money" data-vrep="${c.id}" value="${moneyFmt(c.repasse)}" placeholder="0,00"></label>${c.itemId ? `<small class="muted vceg">CEG: ${esc(c.repCeg)}</small>` : `<label class="vceg2">CEG<input data-vrepceg="${c.id}" value="${esc(c.repasse_ceg || '')}" placeholder="nome da CEG"></label>`}` : ''}
       <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'rep' ? `<button class="btn ok sm" data-vrepok="${c.id}">${ic('check', 15)} Repassado</button><button class="iconbtn" data-vreptira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
   return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba === 'rep' ? `<button class="btn soft" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + vitrineLinkHtml() + tabs +
-    (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn soft sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? '☐ Desmarcar todos' : '☑ Selecionar todos'}</button><span class="muted sm">Marcados entram na imagem.</span></div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
+    (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn soft sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? '☐ Desmarcar todos' : '☑ Selecionar todos'}</button><span class="muted sm">Marcados entram na imagem.</span>${aba !== 'wtb' && nSel ? `<span class="sp" style="flex:1"></span><button class="btn bad sm" data-vtiramarc="1">${ic('trash', 15)} Tirar ${nSel} marcado${nSel === 1 ? '' : 's'} da vitrine</button>` : ''}</div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
       : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p><div class="row" style="justify-content:center">${aba === 'rep' ? `<button class="btn pri" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button></div><p class="note">Item avulso é um PC que entra só na vitrine, sem ir para a sua coleção${aba === 'wtb' ? ' nem para a wishlist' : ''}.</p></div>`);
 }
 function openVitrineAddCeg() {
@@ -3800,6 +3800,18 @@ document.addEventListener('click', async e => {
     if (id.startsWith('i:')) { const i = state.ceg_itens.find(y => y.id === id.slice(2)); if (feito) { if (!armed(x, 'Clique de novo: sai da CEG')) return; await removeRow('ceg_itens', i.id); render(); return toast('Repassado! O item saiu da CEG'); } i.repasse = null; await save('ceg_itens', i); return render(); }
     const c = state.cards.find(y => y.id === id); if (c.estado === 'vitrine' || feito) { if (!armed(x, feito ? 'Clique de novo: repassado' : undefined)) return; if (c.estado === 'vitrine') await deleteCard(c.id); else { c.repasse = null; c.repasse_ceg = null; await save('cards', c); } return render(); }
     c.repasse = null; await save('cards', c); return render();
+  }
+  if ((x = A('[data-vtiramarc]'))) {
+    const aba = state.vaba || 'wts', sel = vSel(aba), alvo = vItens(aba).filter(c => sel.has(c.id)); if (!alvo.length) return;
+    if (!(await confirma(`Tirar ${alvo.length} ${alvo.length === 1 ? 'item' : 'itens'} da vitrine?`, 'Os PCs continuam na sua coleção. Só os itens avulsos (que não são da coleção) são apagados.'))) return;
+    for (const c of alvo) {
+      if (aba === 'rep' && String(c.id).startsWith('i:')) { const i = state.ceg_itens.find(y => y.id === c.id.slice(2)); if (i) { i.repasse = null; await save('ceg_itens', i); } continue; }
+      const card = state.cards.find(y => y.id === c.id); if (!card) continue;
+      if (card.estado === 'vitrine') { await deleteCard(card.id); continue; }
+      if (aba === 'rep') { card.repasse = null; card.repasse_ceg = null; } else if (aba === 'wts') card.venda = null; else card.troca = false;
+      await save('cards', card);
+    }
+    sel.clear(); render(); return toast(`${alvo.length} ${alvo.length === 1 ? 'item saiu' : 'itens saíram'} da vitrine`);
   }
   if ((x = A('[data-vtira]'))) { const c = state.cards.find(y => y.id === x.dataset.vtira); if (c.estado === 'vitrine') { if (!armed(x)) return; await deleteCard(c.id); return render(); } if ((state.vaba || 'wts') === 'wts') c.venda = null; else c.troca = false; await save('cards', c); return render(); }
   if ((x = A('[data-vfeito]'))) { const c = state.cards.find(y => y.id === x.dataset.vfeito); if (!armed(x, 'Clique de novo: sai da coleção')) return; await deleteCard(c.id); render(); return toast((state.vaba || 'wts') === 'wts' ? 'Vendido! Saiu da coleção' : 'Trocado! Saiu da coleção'); }
