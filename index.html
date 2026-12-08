@@ -556,7 +556,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208040701';
+const BUILD = '20261208040932';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -751,6 +751,18 @@ async function checaVersao() {
     if (m && m[1] !== BUILD && !document.getElementById('novaver')) document.body.insertAdjacentHTML('beforeend', `<div id="novaver"><span>Tem uma versão nova do site.</span><button class="btn pri sm" onclick="location.reload()">Atualizar</button></div>`);
   } catch { }
 }
+// Registro de erros: guarda no banco (só a administradora vê na tela de Administração). No máximo 5 por visita, sem repetir.
+const errosVistos = new Set();
+function registraErro(msg, stack) {
+  try {
+    msg = String(msg || '').slice(0, 1000); if (!msg || errosVistos.has(msg) || errosVistos.size >= 5) return; errosVistos.add(msg);
+    if (/ResizeObserver loop|Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|chrome-extension:|moz-extension:/i.test(msg + ' ' + (stack || ''))) return;
+    if (!(typeof store !== 'undefined' && store === Cloud && Cloud.user)) return;
+    Cloud.sb.from('erros').insert({ user_id: Cloud.user.id, email: Cloud.user.email, msg, stack: String(stack || '').slice(0, 4000), pagina: String((state.view || '') + (state.bmode ? ':' + state.bmode : '')).slice(0, 200), navegador: navigator.userAgent.slice(0, 300), versao: BUILD }).then(() => { }, () => { });
+  } catch { }
+}
+addEventListener('error', e => registraErro(e.message || e.error?.message, e.error?.stack || (e.filename ? e.filename + ':' + e.lineno : '')));
+addEventListener('unhandledrejection', e => registraErro(e.reason?.message || String(e.reason), e.reason?.stack));
 setTimeout(checaVersao, 8000); setInterval(checaVersao, 10 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checaVersao(); });
 async function boot() {
@@ -774,7 +786,7 @@ async function boot() {
     if (store === Cloud && !state.settings.boasVindas) setTimeout(boasVindas, 400);
     setTimeout(migraLinks, 6000);
   } catch (e) {
-    console.error(e);
+    console.error(e); registraErro('boot: ' + (e?.message || e), e?.stack);
     $('#main').innerHTML = `<div class="empty"><h2>Não consegui carregar</h2><p>${esc(e.message || e)}</p><button class="btn" data-act="reload">Tentar de novo</button></div>`;
   }
 }
@@ -2706,7 +2718,8 @@ function viewAdmin() {
 }
 async function fillAdmin() {
   const box = $('#adm'); if (!box) return;
-  const [{ data: d, error }, sg, ap] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras')]);
+  const [{ data: d, error }, sg, ap, er] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras'), Cloud.sb.rpc('admin_erros')]);
+  const erros = er?.data || [];
   const apo = new Set((ap?.data || []).map(e => String(e).toLowerCase()));
   if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
   const n = v => Number(v || 0).toLocaleString('pt-BR'), dt = v => v ? new Date(v).toLocaleDateString('pt-BR') : '—', sugs = sg.data || [];
@@ -2719,6 +2732,10 @@ async function fillAdmin() {
     </div>
     <div class="card adm-list"><h3>Sugestões e problemas ${d.sugestoes ? `<span class="chip bad">${n(d.sugestoes)} nova${d.sugestoes === 1 ? '' : 's'}</span>` : ''}</h3>
       ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${(m => m ? `<span class="chip ${m[1] === 'Problema' ? 'bad' : 'ok'}">${m[1]}</span> ` + esc(x.texto.slice(m[0].length)) : esc(x.texto))(/^\[(Problema|Sugestão)\] /.exec(x.texto || ''))}</p></div><button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
+    </div>
+    <div class="card adm-list"><div class="sec" style="margin:0"><h3 style="margin:0">Erros no site ${erros.length ? `<span class="chip bad">${erros.length}</span>` : '<span class="chip ok">nenhum</span>'}</h3>${erros.length ? '<button class="btn ghost sm" data-act="admin-limpar-erros">Limpar lista</button>' : ''}</div>
+      <p class="muted sm" style="margin:4px 0 8px">Quando algo dá errado na tela de alguém, aparece aqui (os 100 mais recentes). Ajuda a achar problemas antes das reclamações.</p>
+      ${erros.length ? erros.map(x => `<details class="sug"><summary><b>${esc(x.msg)}</b> <small class="muted">${esc(x.email || '')} · ${new Date(x.created_at).toLocaleString('pt-BR')} · ${esc(x.pagina || '')}</small></summary><pre style="white-space:pre-wrap;font-size:11px;margin:6px 0 0">${esc((x.stack || '') + '\n' + (x.navegador || '') + ' · versão ' + (x.versao || ''))}</pre></details>`).join('') : '<p class="muted">Nenhum erro registrado. 🎉</p>'}
     </div>
     <div class="card adm-list"><h3>Pessoas cadastradas</h3>
       ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span><span>Fotos</span><span>Apoio</span></div>` +
@@ -3802,6 +3819,7 @@ document.addEventListener('click', async e => {
     case 'termos': return openTermos();
     case 'excluir-conta': return openExcluirConta();
     case 'sugestao': return openSugestao();
+    case 'admin-limpar-erros': if (!(await confirma('Limpar a lista de erros?', 'Os erros registrados até agora saem da lista.'))) return; await Cloud.sb.rpc('admin_limpar_erros'); return fillAdmin();
     case 'importar-planilha': return openImportar();
     case 'instalar': return instalarApp();
     case 'atualizar-site': { toast('Atualizando…'); try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { } location.replace(location.pathname + '?v=' + Date.now() + location.hash); return; }

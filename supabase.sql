@@ -360,3 +360,31 @@ select 'ok' as ok;
 
 -- my-collection: valor de cada PC na coleção
 alter table colecao.cards add column if not exists valor numeric;
+-- my-collection: registro de erros do site (só a administradora vê)
+create table if not exists colecao.erros (
+  id bigint generated always as identity primary key,
+  user_id uuid default auth.uid() references auth.users on delete cascade,
+  email text, msg text not null check (length(msg) <= 1000), stack text check (length(stack) <= 4000),
+  pagina text check (length(pagina) <= 200), navegador text check (length(navegador) <= 300), versao text check (length(versao) <= 40),
+  created_at timestamptz default now()
+);
+alter table colecao.erros enable row level security;
+drop policy if exists registrar on colecao.erros;
+create policy registrar on colecao.erros for insert to authenticated with check (user_id = (select auth.uid()));
+grant insert on colecao.erros to authenticated;
+create or replace function colecao.admin_erros() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(x order by x.created_at desc) from (select e.id, e.email, e.msg, e.stack, e.pagina, e.navegador, e.versao, e.created_at from colecao.erros e order by e.created_at desc limit 100) x), '[]'::jsonb);
+end $f$;
+create or replace function colecao.admin_limpar_erros() returns void
+language plpgsql security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  delete from colecao.erros where true;
+end $f$;
+revoke all on function colecao.admin_erros() from public, anon;
+revoke all on function colecao.admin_limpar_erros() from public, anon;
+grant execute on function colecao.admin_erros() to authenticated;
+grant execute on function colecao.admin_limpar_erros() to authenticated;
