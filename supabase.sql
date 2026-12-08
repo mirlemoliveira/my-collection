@@ -460,3 +460,48 @@ grant execute on function colecao.espaco_ok() to authenticated;
 drop policy if exists "colecao pcs limite" on storage.objects;
 create policy "colecao pcs limite" on storage.objects as restrictive for insert to authenticated
   with check (bucket_id <> 'colecao-pcs' or (select colecao.espaco_ok()));
+
+-- my-collection: avisos para cada pessoa (ex.: "o erro que aconteceu com você foi corrigido")
+create table if not exists colecao.avisos (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  titulo text not null check (length(titulo) <= 120), texto text check (length(texto) <= 600),
+  lido boolean not null default false, created_at timestamptz default now()
+);
+create index if not exists avisos_user on colecao.avisos (user_id, lido);
+alter table colecao.avisos enable row level security;
+drop policy if exists dono_ver on colecao.avisos;
+create policy dono_ver on colecao.avisos for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists dono_ler on colecao.avisos;
+create policy dono_ler on colecao.avisos for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists mfa on colecao.avisos;
+create policy mfa on colecao.avisos as restrictive for all to authenticated using ((select colecao.mfa_ok())) with check ((select colecao.mfa_ok()));
+grant select on colecao.avisos to authenticated;
+grant update (lido) on colecao.avisos to authenticated;
+
+alter table colecao.erros add column if not exists corrigido_em timestamptz;
+create or replace function colecao.admin_erros() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(x order by x.created_at desc) from (select e.id, e.email, e.msg, e.stack, e.pagina, e.navegador, e.versao, e.created_at, e.corrigido_em,
+    (select count(distinct o.user_id) from colecao.erros o where o.msg = e.msg) pessoas from colecao.erros e order by e.created_at desc limit 100) x), '[]'::jsonb);
+end $f$;
+-- Marca o erro como corrigido (e os iguais) e avisa cada pessoa que teve esse erro, uma vez
+create or replace function colecao.admin_erro_corrigido(p_id bigint) returns integer
+language plpgsql security definer set search_path = '' as $f$
+declare m text; n integer;
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  select msg into m from colecao.erros where id = p_id;
+  if m is null then return 0; end if;
+  insert into colecao.avisos (user_id, titulo, texto)
+    select distinct e.user_id, 'Problema corrigido ✅',
+      'Um erro que aconteceu na sua tela foi corrigido. Atualize o site (botão de atualizar lá em cima) para pegar a correção. Obrigada pela paciência! 💜'
+    from colecao.erros e where e.msg = m and e.corrigido_em is null and e.user_id is not null;
+  get diagnostics n = row_count;
+  update colecao.erros set corrigido_em = now() where msg = m and corrigido_em is null;
+  return n;
+end $f$;
+revoke all on function colecao.admin_erro_corrigido(bigint) from public, anon;
+grant execute on function colecao.admin_erro_corrigido(bigint) to authenticated;

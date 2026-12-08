@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208152541';
+const BUILD = '20261208152951';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -768,8 +768,13 @@ try { const v = JSON.parse(sessionStorage.getItem('mc-view') || 'null'); if (v) 
 // Aviso de versão nova do site
 let NOVAVER = false;
 const ADMAV = { sug: 0, err: 0 }; // avisos da administradora: sugestões não lidas e erros novos
+let AVISOS = []; // avisos para a pessoa (ex.: erro corrigido)
+async function carregaAvisos() {
+  if (store !== Cloud || !Cloud.user) return;
+  try { const { data } = await Cloud.sb.from('avisos').select('id,titulo,texto,created_at').eq('lido', false).order('created_at', { ascending: false }).limit(20); AVISOS = data || []; atualizaSino(); } catch { }
+}
 function atualizaSino() {
-  const n = (typeof pendItems === 'function' ? pendItems().length : 0) + ADMAV.sug + ADMAV.err;
+  const n = (typeof pendItems === 'function' ? pendItems().length : 0) + ADMAV.sug + ADMAV.err + AVISOS.length;
   $$('.bell').forEach(b => { b.querySelector('i')?.remove(); b.classList.toggle('nova', NOVAVER); if (n) b.insertAdjacentHTML('beforeend', `<i>${n}</i>`); else if (NOVAVER) b.insertAdjacentHTML('beforeend', '<i class="pt"></i>'); });
 }
 async function checaAdmin() {
@@ -785,7 +790,7 @@ async function checaAdmin() {
 function abreSino(btn) {
   const old = $('#sinopop'); if (old) { old.remove(); return; }
   const n = pendItems().length, r = btn.getBoundingClientRect();
-  const itens = [NOVAVER ? `<div class="sinoit"><span>${ic('spark', 18)}</span><div><b>Tem uma versão nova do site</b><small>Atualize para ver as novidades. Seus dados continuam salvos.</small><button class="btn pri sm" data-act="atualizar-versao">Atualizar versão</button></div></div>` : '',
+  const itens = [...AVISOS.map(a => `<div class="sinoit"><span>${ic('check', 18)}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.texto || '')}</small><div class="row" style="gap:6px"><button class="btn pri sm" data-act="atualizar-versao">Atualizar</button><button class="btn soft sm" data-avlido="${a.id}">Ok, entendi</button></div></div></div>`), NOVAVER ? `<div class="sinoit"><span>${ic('spark', 18)}</span><div><b>Tem uma versão nova do site</b><small>Atualize para ver as novidades. Seus dados continuam salvos.</small><button class="btn pri sm" data-act="atualizar-versao">Atualizar versão</button></div></div>` : '',
     ADMAV.sug ? `<div class="sinoit"><span>${ic('star', 18)}</span><div><b>${ADMAV.sug} ${ADMAV.sug === 1 ? 'sugestão ou problema novo' : 'sugestões ou problemas novos'}</b><small>Enviados pelas pessoas e ainda não marcados como lidos.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
     ADMAV.err ? `<div class="sinoit"><span>${ic('alert', 18)}</span><div><b>${ADMAV.err} ${ADMAV.err === 1 ? 'erro novo no site' : 'erros novos no site'}</b><small>Registrados desde a última vez que você abriu a Administração.</small><button class="btn soft sm" data-act="sino-adm">Ver na Administração</button></div></div>` : '',
     n ? `<div class="sinoit"><span>${ic('wallet', 18)}</span><div><b>${n} ${n === 1 ? 'lembrete de pagamento' : 'lembretes de pagamento'}</b><small>Itens das CEGs com pagamento pendente.</small><button class="btn soft sm" data-act="sino-pend">Ver</button></div></div>` : ''].join('');
@@ -793,7 +798,7 @@ function abreSino(btn) {
   setTimeout(() => document.addEventListener('click', function fecha(e) { if (!e.target.closest('#sinopop')) { $('#sinopop')?.remove(); document.removeEventListener('click', fecha, true); } }, true));
 }
 async function checaVersao() {
-  checaAdmin();
+  checaAdmin(); carregaAvisos();
   try {
     const h = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = h.match(/const BUILD = '([^']+)'/);
@@ -2988,7 +2993,7 @@ async function fillAdmin() {
     </div>
     <div class="card adm-list"><div class="sec" style="margin:0"><h3 style="margin:0">Erros no site ${erros.length ? `<span class="chip bad">${erros.length}</span>` : '<span class="chip ok">nenhum</span>'}</h3>${erros.length ? '<button class="btn ghost sm" data-act="admin-limpar-erros">Limpar lista</button>' : ''}</div>
       <p class="muted sm" style="margin:4px 0 8px">Quando algo dá errado na tela de alguém, aparece aqui (os 100 mais recentes). Ajuda a achar problemas antes das reclamações.</p>
-      ${erros.length ? erros.map(x => `<details class="sug"><summary><b>${esc(x.msg)}</b> <small class="muted">${esc(x.email || '')} · ${new Date(x.created_at).toLocaleString('pt-BR')} · ${esc(x.pagina || '')}</small></summary><pre style="white-space:pre-wrap;font-size:11px;margin:6px 0 0">${esc((x.stack || '') + '\n' + (x.navegador || '') + ' · versão ' + (x.versao || ''))}</pre></details>`).join('') : '<p class="muted">Nenhum erro registrado. 🎉</p>'}
+      ${erros.length ? erros.map(x => `<details class="sug"><summary><b>${esc(x.msg)}</b> <small class="muted">${esc(x.email || '')} · ${new Date(x.created_at).toLocaleString('pt-BR')} · ${esc(x.pagina || '')}${x.pessoas > 1 ? ` · ${x.pessoas} pessoas` : ''}</small> ${x.corrigido_em ? `<span class="chip ok">Corrigido ${new Date(x.corrigido_em).toLocaleDateString('pt-BR')}</span>` : ''}</summary><pre style="white-space:pre-wrap;font-size:11px;margin:6px 0 0">${esc((x.stack || '') + '\n' + (x.navegador || '') + ' · versão ' + (x.versao || ''))}</pre>${x.corrigido_em ? '' : `<button class="btn pri sm" data-errok="${x.id}" style="margin-top:6px">${ic('check', 15)} Corrigido (avisar ${x.pessoas > 1 ? 'as pessoas' : 'a pessoa'})</button>`}</details>`).join('') : '<p class="muted">Nenhum erro registrado. 🎉</p>'}
     </div>
     <div class="card adm-list"><h3>Pessoas cadastradas</h3>
       <label class="search" style="margin:4px 0 10px">${ic('search', 18)}<input id="adm-q" type="search" placeholder="Buscar pelo e-mail (por exemplo, para liberar o apoio)" value="${esc(state.admQ || '')}"></label>
@@ -4128,6 +4133,8 @@ document.addEventListener('click', async e => {
   }
   let x;
   if ((x = A('[data-cdir]'))) { state.cdir = x.dataset.cdir || null; state.membro = ''; return fillGrid(); }
+  if ((x = A('[data-avlido]'))) { const id = +x.dataset.avlido; AVISOS = AVISOS.filter(a => a.id !== id); x.closest('.sinoit')?.remove(); atualizaSino(); try { await Cloud.sb.from('avisos').update({ lido: true }).eq('id', id); } catch { } return; }
+  if ((x = A('[data-errok]'))) { if (!(await confirma('Marcar como corrigido?', 'Quem teve esse erro recebe um aviso no sininho dizendo que foi corrigido.'))) return; const { data: n, error } = await Cloud.sb.rpc('admin_erro_corrigido', { p_id: +x.dataset.errok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast(n ? `Pronto! ${n} ${n === 1 ? 'pessoa avisada' : 'pessoas avisadas'} 💜` : 'Marcado como corrigido'); return fillAdmin(); }
   if ((x = A('[data-wlsec]'))) { state.wlSec = x.dataset.wlsec; const y = scrollY; render(); scrollTo(0, y); return; }
   if ((x = A('[data-wltab]'))) { state.wlTab = x.dataset.wltab; return render(); }
   if ((x = A('[data-wlb]'))) { state.wlBoard = x.dataset.wlb; state.wlPick = null; state.wlEdit = false; return render(); }
