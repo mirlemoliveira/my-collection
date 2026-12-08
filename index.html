@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208025558';
+const BUILD = '20261208025615';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1169,8 +1169,8 @@ function openCard(id, preset = {}, presetBlob = null) {
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${c.img ? imgTag(c) : `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`}</button>
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
-        <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scam</button><button type="button" class="btn soft sm" id="f-girar" title="Girar a foto">↻ Girar</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
-        <p class="note" id="fscan">Tem um scam melhor? Toque em "Trocar scam" para escolher da galeria, ou cole o link da foto ao lado.</p>
+        <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scan</button><button type="button" class="btn soft sm" id="f-girar" title="Girar a foto">↻ Girar</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
+        <p class="note" id="fscan">Tem um scan melhor? Toque em "Trocar scan" para escolher da galeria, ou cole o link da foto ao lado.</p>
         <p class="note" id="fnote">${isNew ? 'Pode escolher várias fotos: cada uma vira um PC com os mesmos dados.' : ''}</p></div>
       <div class="fields">
         <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
@@ -1188,7 +1188,7 @@ function openCard(id, preset = {}, presetBlob = null) {
   $('#f-estado').value = c.estado || 'tenho';
   const updLista = () => { $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f');
   let semFoto = false;
-  const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scam' : 'Escolher foto'}`; };
+  const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#fnote').textContent = b.length > 1 ? `${b.length} fotos: vão virar ${b.length} PCs com os mesmos dados.` : ''; $('#f-link').value = ''; updFoto(); } });
   $('#f-trocar').onclick = () => $('#file').click();
   $('#f-girar').onclick = async () => {
@@ -1484,7 +1484,7 @@ function openBaixarBinder() {
     const { canvas, falhou } = await binderCanvas(b, gs[0], fmt, tema, fundo); if (my !== gen || !$('#bprev')) return;
     $('#bprev').innerHTML = ''; canvas.className = 'bprevimg'; $('#bprev').append(canvas);
     if (gs.length > 1) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Vão sair ${gs.length} imagens. A prévia mostra a primeira.</p>`);
-    if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scam por uma foto da galeria resolve.</p>`); };
+    if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scan por uma foto da galeria resolve.</p>`); };
   $('#pgsel').onchange = prev;
   const setFundo = im => { fundo.img = im; $('#bf-tira').hidden = !im; $('#bf-opts').hidden = !im; prev(); };
   $('#bf-modo').onclick = e => { const x = e.target.closest('[data-m]'); if (!x) return; fundo.modo = x.dataset.m; $$('#bf-modo button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
@@ -2159,7 +2159,7 @@ function openVitrineImg() {
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="vshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="vdown">${ic('down', 16)} Baixar</button></div>`);
   let gen = 0, ultimo = null;
   const prev = async () => { const my = ++gen; const r = await vitrineCanvas(aba, itens, fmt, tema, $('#v-tit').value.trim(), { arroba: $('#v-arroba').value, msg: $('#v-msg').value.trim() }, tema === 'perso' ? VE() : null); if (my !== gen || !$('#vprev')) return; ultimo = r.canvas; $('#vprev').innerHTML = ''; r.canvas.className = 'bprevimg'; $('#vprev').append(r.canvas);
-    if (r.falhou.length) $('#vprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(r.falhou)].join(', '))}. Essas fotos vêm de link de outro site. Trocar o scam por uma foto da galeria resolve.</p>`); };
+    if (r.falhou.length) $('#vprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(r.falhou)].join(', '))}. Essas fotos vêm de link de outro site. Trocar o scan por uma foto da galeria resolve.</p>`); };
   let tT; $('#v-tit').oninput = () => { clearTimeout(tT); tT = setTimeout(prev, 300); };
   for (const [id, k] of [['v-arroba', 'vArroba'], ['v-msg', 'vMsg']]) $('#' + id).oninput = e => { state.settings[k] = e.target.value; clearTimeout(tT); tT = setTimeout(() => { prev(); store.saveSettings(state.settings).catch(() => { }); }, 400); };
   $('#vfmt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; fmt = b.dataset.f; $$('#vfmt button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
