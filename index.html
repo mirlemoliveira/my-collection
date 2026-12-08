@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208171751';
+const BUILD = '20261208172132';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1810,7 +1810,7 @@ function viewCegs() {
       <div class="stats">
         ${stat('wallet', '', 'Total em CEGs', fm(all.total), `${all.n} ite${all.n === 1 ? 'm' : 'ns'}`)}
         ${stat('okc', 'ok', 'Total pago', fm(all.pago), `${pf(all.pago, all.total)} do total`, pct(all.pago, all.total), 'var(--ok)')}
-        ${stat('alert', 'warn', 'Pendente', fm(all.pend), `${pf(all.pend, all.total)} do total`, pct(all.pend, all.total), 'var(--warn)')}
+        ${stat('alert', 'warn', 'Pendente', fm(all.pend), `${pf(all.pend, all.total)} do total`, pct(all.pend, all.total), 'var(--warn)', 'pendentes')}
       </div>
       ${state.comunidades.length ? `<div class="cegs">${[...state.comunidades].reverse().map(comCard).join('')}</div>`
       : `<div class="empty card"><h2>Nenhuma comunidade ainda</h2><p>Adicione a comunidade em que você participa das CEGs. Dentro dela você cria cada CEG (a caixa) e coloca os itens.</p><button class="btn pri" data-act="nova-com">${ic('plus', 18)} Adicionar comunidade</button></div>`}
