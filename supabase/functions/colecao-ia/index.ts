@@ -4,6 +4,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const MODELO = Deno.env.get('IA_MODELO') || 'claude-sonnet-5-5';
+const MAX_PESSOAS = Number(Deno.env.get('IA_MAX_PESSOAS') || 400); // pessoas por mês com identificação automática (apoiadoras e administradoras sempre entram)
 const LIMITE_BASE = Number(Deno.env.get('IA_LIMITE_MES') || 5), LIMITE_APOIO = Number(Deno.env.get('IA_LIMITE_APOIADORA') || LIMITE_BASE + 10);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const resp = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -29,8 +30,13 @@ Deno.serve(async req => {
   const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7) + '-01'; // mês no horário de Brasília (guardado como dia 1º)
   const { data: uso } = await admin.from('ia_uso').select('fotos, conferir').eq('user_id', user.id).eq('dia', dia).maybeSingle();
   const fotos = uso?.fotos || 0, conferir = uso?.conferir || 0; // fotos = cards contados no mês
-  const restante = ilimitado ? 999 : Math.max(0, LIMITE - fotos);
-  if (body.status) return resp({ restante, limite: ilimitado ? null : LIMITE });
+  let restante = ilimitado ? 999 : Math.max(0, LIMITE - fotos), vagas = false;
+  if (!ilimitado && !apo && !uso) {
+    const { count } = await admin.from('ia_uso').select('user_id', { count: 'exact', head: true }).eq('dia', dia);
+    if ((count || 0) >= MAX_PESSOAS) { vagas = true; restante = 0; }
+  }
+  if (body.status) return resp({ restante, limite: ilimitado ? null : LIMITE, vagas });
+  if (vagas) return resp({ erro: 'limite', restante: 0, limite: LIMITE, vagas: true }, 429);
 
   const tipo = body.tipo === 'cards' ? 'cards' : 'conferir', conta = tipo === 'conferir' && !!body.novo;
   if (!ilimitado) {

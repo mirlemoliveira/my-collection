@@ -527,7 +527,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208011929';
+const BUILD = '20261208012348';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2730,7 +2730,7 @@ async function getSample() {
   FS.sample = null;
   try { if (window.claude?.use) { const s = await window.claude.use('sample'); if (s) { const l = await s.limits(); if (l?.images) FS.sample = s; } } } catch { FS.sample = null; }
   if (IA_SERVIDOR && !FS.sample && store === Cloud && Cloud.user && !FS.iaLimite) {
-    try { const { data, error } = await Cloud.sb.functions.invoke('colecao-ia', { body: { status: true } }); if (!error && data && data.restante > 0) { FS.sample = iaRemota; FS.iaRestante = data.restante; FS.iaLimiteDia = data.limite; } else if (data?.restante === 0) FS.iaLimite = true; } catch { }
+    try { const { data, error } = await Cloud.sb.functions.invoke('colecao-ia', { body: { status: true } }); if (!error && data && data.restante > 0) { FS.sample = iaRemota; FS.iaRestante = data.restante; FS.iaLimiteDia = data.limite; } else if (data?.restante === 0) { FS.iaLimite = true; FS.iaVagas = !!data.vagas; FS.iaLimiteDia = data.limite; } } catch { }
   }
   return FS.sample;
 }
@@ -2746,7 +2746,7 @@ const iaRemota = {
     const { data, error } = await Cloud.sb.functions.invoke('colecao-ia', { body: { tipo, prompt, imagem, novo } });
     if (error) {
       let ctx = null; try { ctx = await error.context?.json(); } catch { }
-      if (ctx?.erro === 'limite') { FS.iaLimite = true; FS.sample = null; FS.iaRestante = 0; }
+      if (ctx?.erro === 'limite') { FS.iaLimite = true; FS.iaVagas = !!ctx.vagas; FS.sample = null; FS.iaRestante = 0; }
       if (ctx?.erro === 'sem_chave' || ctx?.erro === 'login') FS.sample = null;
       const e = new Error(ctx?.erro || 'ia'); e.code = ctx?.erro === 'limite' ? 'limite' : 'ia'; throw e;
     }
@@ -3207,7 +3207,7 @@ function fsQuota() {
   const el = $('#iaquota'); if (!el) return;
   const apoio = APOIO_LINK ? `<a class="btn sm apoio" href="${esc(APOIO_LINK)}" target="_blank" rel="noopener">Apoiar o site 💜 a partir de R$ 1</a>` : '';
   const porque = `<span class="muted sm">A identificação automática usa uma IA paga, por isso ela tem limite. <b>Todo o resto do site continua liberado e de graça</b>: coleção, binders, wishlist, CEGs, templates e a busca por foto marcando os cards à mão.</span>`;
-  if (FS.iaLimite) { el.innerHTML = `<div class="iaq fim"><b>Você usou os ${FS.iaLimiteDia || 5} cards automáticos deste mês. 💜</b> Dia 1º eles voltam! Enquanto isso, é só marcar os cards na foto que o site identifica do mesmo jeito.<br>${porque}${apoio ? `<br><span class="muted sm">Quem apoia, a partir de R$ 1, ganha +10 cards automáticos por mês e ajuda a pagar o custo da IA.</span><br>${apoio}` : ''}</div>`; return; }
+  if (FS.iaLimite) { el.innerHTML = `<div class="iaq fim">${FS.iaVagas ? '<b>As vagas da identificação automática deste mês já foram preenchidas. 💜</b> Dia 1º abrem de novo!' : `<b>Você usou os ${FS.iaLimiteDia || 5} cards automáticos deste mês. 💜</b> Dia 1º eles voltam!`} Enquanto isso, é só marcar os cards na foto que o site identifica do mesmo jeito.<br>${porque}${apoio ? `<br><span class="muted sm">Quem apoia, a partir de R$ 1, sempre tem vaga, ganha +10 cards automáticos por mês e ajuda a pagar o custo da IA.</span><br>${apoio}` : ''}</div>`; return; }
   el.innerHTML = FS.sample === iaRemota && FS.iaLimiteDia ? `<span class="iaq" title="A identificação automática usa uma IA paga, por isso tem limite. O resto do site é liberado.">✨ Cards automáticos: ${Math.max(0, FS.iaLimiteDia - FS.iaRestante)} de ${FS.iaLimiteDia} este mês</span>` : FS.sample === iaRemota ? '<span class="iaq">✨ Identificação automática sem limite</span>' : '';
 }
 function fsFill() {
