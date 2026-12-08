@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208070922';
+const BUILD = '20261208120946';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -3368,7 +3368,8 @@ const imgWait = {};
 function ensureImg(t) {
   if (t.bmp) return Promise.resolve(t);
   if (!imgWait[t.id]) imgWait[t.id] = fetch(tSrc(t)).then(r => r.blob()).then(async ib => { t.bmp = await createImageBitmap(ib); t.url = URL.createObjectURL(ib); return t; }).catch(e => { delete imgWait[t.id]; throw e; });
-  return imgWait[t.id];
+  // o template pode ter sido recriado (ex.: depois de preparar a busca): passa a imagem já carregada para o objeto novo
+  return imgWait[t.id].then(o => { if (o !== t) { t.bmp ??= o.bmp; t.url ??= o.url; } return t; });
 }
 let imgRedraw = 0;
 function needImgs(ids) {
@@ -3434,7 +3435,8 @@ function rank(qs, col) {
       let best = -9; for (const q of qs) for (let k = 0; k < NV; k++) { const o = (j * NV + k) * FD; let s = 0; for (let d = 0; d < FD; d++) s += v[o + d] * q[d]; if (s > best) best = s; }
       const sc = best / 127; let f = sc;
       if (col && t.bg) { f += .1 * dot108(t.bg, j * 108, col.bg); if (col.full) f += .1 * dot108(t.top, j * 108, col.top) + .1 * dot108(t.bot, j * 108, col.bot); }
-      out.push({ t: t.id, j, s: sc, f });
+      if (!Number.isFinite(f)) f = Number.isFinite(sc) ? sc : 0;
+      out.push({ t: t.id, j, s: Number.isFinite(sc) ? sc : 0, f });
     }
   }
   out.sort((a, b) => b.f - a.f); return out;
@@ -3683,7 +3685,7 @@ async function fsMore(i) {
 }
 
 // tela
-const simPct = c => Math.min(100, Math.round(100 * Math.max(0, c.f) / (c.f - c.s > .15 ? 1.3 : c.f !== c.s ? 1.1 : 1)));
+const simPct = c => { const v = Math.min(100, Math.round(100 * Math.max(0, c.f) / (c.f - c.s > .15 ? 1.3 : c.f !== c.s ? 1.1 : 1))); return Number.isFinite(v) ? v : 0; };
 function viewFoto() {
   return `<div class="card fsbox"><div class="fsst"><span id="fsst">${esc(FS.msg)}</span><div class="bar"><i id="fsbar" style="width:${Math.round(FS.p * 100)}%"></i></div></div><div id="fsw"></div></div>`;
 }
