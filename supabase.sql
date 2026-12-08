@@ -406,3 +406,17 @@ language sql stable security definer set search_path = '' as $f$
   select coalesce(auth.jwt()->>'aal','aal1') = 'aal2'
      and exists (select 1 from colecao.admins a where lower(a.email) = lower(coalesce(auth.jwt()->>'email','')))
 $f$;
+
+-- my-collection: administradora pode apagar um cadastro (menos o de administradoras)
+create or replace function colecao.admin_apagar_usuario(p_email text) returns void
+language plpgsql volatile security definer set search_path = '' as $f$
+declare uid uuid;
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  if exists (select 1 from colecao.admins a where lower(a.email) = lower(p_email)) then raise exception 'nao da para apagar uma administradora'; end if;
+  select u.id into uid from auth.users u where lower(u.email) = lower(p_email) limit 1;
+  if uid is null then raise exception 'pessoa nao encontrada'; end if;
+  delete from auth.users where id = uid;
+end $f$;
+revoke all on function colecao.admin_apagar_usuario(text) from public, anon;
+grant execute on function colecao.admin_apagar_usuario(text) to authenticated;
