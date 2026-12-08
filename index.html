@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208122309';
+const BUILD = '20261208122516';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -831,7 +831,7 @@ async function boot() {
     state.comunidades.forEach(m => { m.goms ||= []; });
     state.ceg_itens.forEach(i => { i.valores ||= {}; i.pagos ||= {}; i.etapa ||= 'aguardando'; });
     applySettings();
-    render();
+    render(); voltaScroll();
     if (store === Cloud && !state.settings.boasVindas) setTimeout(boasVindas, 400);
     setTimeout(migraLinks, 6000);
   } catch (e) {
@@ -1043,7 +1043,7 @@ const imgTag = (o, cls = '') => o.img ? `<img class="${cls}" loading="lazy" refe
 const phOf = (o, txt) => `<div class="ph">${imgTag(o) || esc(txt ?? (o.membro || 'PC'))}</div>`;
 
 function render() {
-  try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl })); } catch { }
+  try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, ctab: state.ctab, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem })); } catch { }
   renderSide();
   const V = { inicio: viewInicio, colecao: viewColecao, buscar: viewBuscar, wishlist: viewWishlist, cegs: viewCegs, comunidade: viewComunidade, ceg: viewCeg, caminho: viewCaminho, stats: viewStats, perfil: viewPerfil, config: viewConfig, armazenamento: viewArmazenamento, admin: viewAdmin };
   if (state.view === 'ceg' && !state.cegs.some(c => c.id === state.cegId)) state.view = 'cegs';
@@ -1062,6 +1062,16 @@ function render() {
   if (state.focusPend) { state.focusPend = false; setTimeout(() => { const r = $('#pendbox'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.add('flash'); } }, 60); }
   if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') { fsTplFill(); ensureTplMeta().then(() => { fsTplFill(); if (state.tpl_usuario.some(r => !r.emb)) tplPrepFila(); }); } else { fsFill(); loadCatalog(); } } }
 }
+// Antes de atualizar o site: salva o que estiver pendente e guarda onde a pessoa estava, para voltar ao mesmo lugar
+async function atualizaSemPerder() {
+  if (!$('#modal').hidden && $('#modal').innerHTML.trim() && !await confirma('Você está com uma janela aberta', 'Se atualizar agora, o que você digitou nela e ainda não salvou se perde. Quer atualizar mesmo assim? Toque em Não para voltar e salvar antes.')) return;
+  $('#sinopop')?.remove(); toast('Atualizando…');
+  try { if (state.cfgDirty) await cfgSalvar(true); else if (setT) { clearTimeout(setT); setT = null; await store.saveSettings(state.settings); } } catch { }
+  try { sessionStorage.setItem('mc-scroll', JSON.stringify({ view: state.view, y: scrollY, t: Date.now() })); } catch { }
+  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { }
+  location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+}
+function voltaScroll() { try { const o = JSON.parse(sessionStorage.getItem('mc-scroll') || 'null'); sessionStorage.removeItem('mc-scroll'); if (!o || o.view !== state.view || Date.now() - o.t > 120000 || !o.y) return; let n = 0; const tenta = () => { scrollTo(0, o.y); if (Math.abs(scrollY - o.y) > 4 && ++n < 15) setTimeout(tenta, 200); }; setTimeout(tenta, 150); } catch { } }
 function go(v) { if (state.selOn) { state.selOn = null; state.msel = new Set(); document.querySelector('.selbar')?.remove(); } if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } if (state.view === 'config' && v !== 'config' && state.cfgDirty) { state.view = v; cfgSalvar(true).then(() => toast('Alterações das configurações salvas')); } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
 
 // ===== Início =====
@@ -4066,7 +4076,7 @@ document.addEventListener('click', async e => {
     case 'notas': return openNotas();
     case 'add-arquivo': { const inp = $('#hidfile'); inp.accept = 'application/pdf,image/*'; inp.onchange = () => { const f = inp.files[0]; inp.value = ''; addArquivo(f); }; return inp.click(); }
     case 'sino': return abreSino(A('[data-act]'));
-    case 'atualizar-versao': { $('#sinopop')?.remove(); toast('Atualizando…'); try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { } location.replace(location.pathname + '?v=' + Date.now() + location.hash); return; }
+    case 'atualizar-versao': return atualizaSemPerder();
     case 'sino-adm': $('#sinopop')?.remove(); return go('admin');
     case 'sino-pend': $('#sinopop')?.remove(); return go('pendentes');
     case 'sair': if (!(await confirma('Sair da conta?', 'Seus dados continuam salvos. É só entrar de novo com seu e-mail e senha.'))) return; return Cloud.sb.auth.signOut();
@@ -4077,7 +4087,7 @@ document.addEventListener('click', async e => {
     case 'admin-limpar-erros': if (!(await confirma('Limpar a lista de erros?', 'Os erros registrados até agora saem da lista.'))) return; await Cloud.sb.rpc('admin_limpar_erros'); return fillAdmin();
     case 'importar-planilha': return openImportar();
     case 'instalar': return instalarApp();
-    case 'atualizar-site': { toast('Atualizando…'); try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { } location.replace(location.pathname + '?v=' + Date.now() + location.hash); return; }
+    case 'atualizar-site': return atualizaSemPerder();
     case 'trocar-email': return openTrocarEmail();
     case 'olho': state.settings.emailVisivel = !state.settings.emailVisivel; saveSettingsSoon(false); return render();
     case 'dark': state.settings.dark = !state.settings.dark; saveSettingsSoon(); if (state.view === 'config') render(); return;
