@@ -571,7 +571,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208135638';
+const BUILD = '20261208141054';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2668,7 +2668,7 @@ async function wlCanvas(b, pg = 0) {
       if (b.nomes && card) { x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; x.fillText(fit(card.membro || ''), px + cw / 2, yy); yy += fs + 10; }
       if (b.mPob !== false && tx.pob) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, yy - fs * .8 - 4, cw, fs * .8 + 10, (fs * .8 + 10) / 2); x.fill(); } x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.globalAlpha = .9; x.font = `${fx ? 800 : 600} ${fs * (fx ? .7 : .8)}px ${font}`; x.fillText(fit(fx ? tx.pob.toUpperCase() : tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
   }
-  x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText('WTB ♡', 45, H - 22);
+  x.fillStyle = ink;
   x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('My Collection Kpop', W - 76, H - 22); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 52, H - 48, 24);
   if (np > 1) { x.textAlign = 'center'; x.fillStyle = ink; x.font = `800 28px ${font}`; x.fillText(`${pg + 1}/${np}`, W / 2, H - 22); }
   return { canvas: c, falhou };
