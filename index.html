@@ -387,9 +387,9 @@ input[type=color]{padding:3px;height:42px}
 .landfeats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.landfeat{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .landfeat>span{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent)}.landfeat b{display:block;font-size:14px}.landfeat small{color:var(--muted);font-size:12.5px;line-height:1.35}
 .adm-row[hidden]{display:none!important}.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}.ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:2px 0}.ou::before,.ou::after{content:'';flex:1;height:1px;background:var(--line)}
-.landcta{display:none;margin:0 0 18px}body:has(#side[hidden]) .mtop{display:none!important}.landsub{max-width:470px!important}.landpcs{position:absolute;right:0;top:-70px;width:150px;height:110px;pointer-events:none}.landpcs i{position:absolute;width:62px;height:92px;border-radius:10px;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.12)}
-.landpcs i:nth-child(1){background:linear-gradient(#f9a8d4,#f472b6);transform:rotate(-14deg);left:0;top:12px}.landpcs i:nth-child(2){background:linear-gradient(#c4b5fd,#8b5cf6);transform:rotate(-3deg);left:30px;top:0}.landpcs i:nth-child(3){background:linear-gradient(#a5f3fc,#22d3ee);transform:rotate(9deg);left:62px;top:8px}.landpcs i:nth-child(4){background:linear-gradient(#bbf7d0,#22c55e);transform:rotate(18deg);left:92px;top:22px}
-@media(max-width:900px){.land{grid-template-columns:minmax(0,1fr);gap:22px;padding:2vh 0}.landpcs{display:none}.landfeats{grid-template-columns:1fr}.landcta{display:inline-flex}}
+.landcta{display:none;margin:0 0 18px}body:has(#side[hidden]) .mtop{display:none!important}.landsub{max-width:470px!important}.landpcs{position:relative;width:190px;height:146px;margin:0 0 10px 6px;pointer-events:none;--u:1px}
+.lptl{position:absolute;width:calc(var(--u)*82);height:calc(var(--u)*120);border-radius:calc(var(--u)*5);background:linear-gradient(120deg,rgba(255,255,255,.6),rgba(255,255,255,.18) 40%,rgba(255,255,255,.45));border:2px solid rgba(255,255,255,.95);box-shadow:0 10px 24px rgba(60,20,50,.2),inset 0 0 0 1px rgba(0,0,0,.06)}.lptl:nth-child(1){left:0;top:calc(var(--u)*18);transform:rotate(-9deg)}.lptl:nth-child(2){left:calc(var(--u)*96);top:calc(var(--u)*6);transform:rotate(8deg)}.lppc{position:absolute;left:calc(var(--u)*6);top:calc(var(--u)*7);right:calc(var(--u)*6);bottom:calc(var(--u)*7);border-radius:calc(var(--u)*6);overflow:hidden}.lppc::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,0,150,.18),rgba(0,200,255,.18),rgba(255,230,0,.18),rgba(150,0,255,.18));mix-blend-mode:overlay}.lppc.c1{background:radial-gradient(circle at 30% 25%,#fff7 0 6%,transparent 7%),radial-gradient(circle at 70% 40%,#fff5 0 9%,transparent 10%),radial-gradient(circle at 45% 70%,#fff4 0 7%,transparent 8%),linear-gradient(170deg,#ffd1e8,#f58fc0 55%,#c0508f)}.lppc.c2{background:radial-gradient(circle at 20% 30%,#fff9 0 3%,transparent 4%),radial-gradient(circle at 60% 20%,#fff8 0 2%,transparent 3%),radial-gradient(circle at 80% 60%,#fff9 0 3%,transparent 4%),radial-gradient(circle at 35% 75%,#fff7 0 2%,transparent 3%),linear-gradient(160deg,#2b2e6e,#6a4bb5 60%,#e78bd0)}.lpgl{position:absolute;inset:0;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.6) 32%,transparent 40%)}.lpst{position:absolute;width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:calc(var(--u)*13);line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+@media(max-width:900px){.land{grid-template-columns:minmax(0,1fr);gap:22px;padding:2vh 0}.landpcs{margin:4px auto 6px;width:150px;height:118px;--u:.79px}.landfeats{grid-template-columns:1fr}.landcta{display:inline-flex}}
 .login h2{margin:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:60;max-width:90vw}
 #toast.on{opacity:1}
@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208053237';
+const BUILD = '20261208053550';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2717,13 +2717,14 @@ function openTermos() { showModal(`<h2>Termos de uso e privacidade</h2><div clas
 // ===== Login (só com Supabase) =====
 function renderLogin() {
   $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
-  const feats = [['album', 'Coleção e binders', 'Organize seus PCs e monte o seu binder virtual.'],
+  const feats = [['album', 'Coleção e binders', 'Organize sua coleção e monte seu binder virtual.'],
     ['search', 'Ache o PC pela foto', 'Mande a foto e o site encontra o photocard nos templates. Marque o que você tem em um toque.'],
     ['heart', 'Wishlist pronta para postar', 'Monte e personalize sua wishlist com a sua cara e compartilhe com seus moots.'],
     ['bag', 'CEGs sem confusão', 'Organize seus itens por comunidades e CEGs e acompanhe o status de tudo.'],
     ['tag', 'Vitrine: vendo, troco e procuro', 'Monte suas imagens de venda, troca, repasse e procura e compartilhe nas redes sociais.'],
-    ['chart', 'Quanto vale a sua coleção', 'Veja quanto vale a sua coleção até agora.']];  $('#main').innerHTML = `<div class="land"><section class="landhero">
-      <div class="landpcs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    ['chart', 'Quanto vale a sua coleção', 'Veja quanto vale a sua coleção até agora.']];
+  $('#main').innerHTML = `<div class="land"><section class="landhero">
+      <div class="landpcs" aria-hidden="true"><div class="lptl"><div class="lppc c1"></div><div class="lpgl"></div><span class="lpst" style="right:-9px;top:-9px">💗</span></div><div class="lptl"><div class="lppc c2"></div><div class="lpgl"></div><span class="lpst" style="left:-9px;bottom:14px">⭐</span><span class="lpst" style="right:6px;bottom:-9px">🎀</span></div></div>
       <h1>${SITE_NOME} ${ic('heart', 30)}</h1><p class="landsub">O cantinho para organizar a sua coleção de K-pop: o que você tem, o que procura e o que está comprando.</p>
       <button type="button" class="btn pri landcta" onclick="document.getElementById('login').scrollIntoView({behavior:'smooth'})">Começar agora, é grátis</button>
       <div class="landfeats">${feats.map(([i, t, d]) => `<div class="landfeat"><span>${ic(i, 20)}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
