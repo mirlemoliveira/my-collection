@@ -533,3 +533,21 @@ begin
 end $f$;
 revoke all on function colecao.admin_sugestao_atendida(uuid) from public, anon;
 grant execute on function colecao.admin_sugestao_atendida(uuid) to authenticated;
+
+-- my-collection: armazenamento geral (só a administradora)
+create or replace function colecao.admin_armazenamento() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'fotos_bytes', coalesce((select sum((o.metadata->>'size')::bigint) from storage.objects o where o.bucket_id = 'colecao-pcs'), 0),
+    'fotos_n', (select count(*) from storage.objects o where o.bucket_id = 'colecao-pcs'),
+    'banco_bytes', pg_database_size(current_database()),
+    'pessoas_com_fotos', (select count(distinct (storage.foldername(o.name))[1]) from storage.objects o where o.bucket_id = 'colecao-pcs'),
+    'top', coalesce((select jsonb_agg(x order by x.bytes desc) from (
+      select u.email, sum((o.metadata->>'size')::bigint) bytes, count(*) n
+      from storage.objects o left join auth.users u on u.id::text = (storage.foldername(o.name))[1]
+      where o.bucket_id = 'colecao-pcs' group by u.email order by 2 desc limit 10) x), '[]'::jsonb));
+end $f$;
+revoke all on function colecao.admin_armazenamento() from public, anon;
+grant execute on function colecao.admin_armazenamento() to authenticated;
