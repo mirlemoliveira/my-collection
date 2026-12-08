@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208070701';
+const BUILD = '20261208070922';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1703,7 +1703,7 @@ function wireListaSelect(selId, nomeId) {
 }
 function viewWishlist() {
   const wtabs = `<div class="tabs card"><button class="tab ${state.wlTab !== 'montar' ? 'on' : ''}" data-wltab="lista">${ic('heart', 18)} Minha wishlist</button><button class="tab ${state.wlTab === 'montar' ? 'on' : ''}" data-wltab="montar">${ic('star', 18)} Montar wishlist</button></div>`;
-  if (state.wlTab === 'montar') return top('Wishlist', 'Monte a sua wishlist do jeito que quiser para postar.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button>`) + wtabs + viewMontarWl();
+  if (state.wlTab === 'montar') return top('Wishlist', 'Monte a sua wishlist do jeito que quiser para postar.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicione foto dos itens</button>`) + wtabs + viewMontarWl();
   const all = state.cards.filter(c => c.estado === 'quero'), ls = listasOrd();
   if (state.wl && state.wl !== 'sem' && !wlAtual()) state.wl = '';
   const cur = state.wl, atual = wlAtual() && state.listas.find(l => l.id === cur);
@@ -1721,11 +1721,11 @@ function viewWishlist() {
     </div>`;
   const titulo = atual ? atual.nome : cur === 'sem' ? 'Sem pasta' : 'Todas as pastas';
   const acoes = atual ? `<button class="btn soft sm" data-act="editar-lista">${ic('pen', 16)} Renomear</button><button class="btn ghost sm" data-act="del-lista">${ic('trash', 16)} Excluir pasta</button>` : '';
-  return top('Wishlist', 'Os PCs que você procura, organizados nas suas pastas.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button>`) + wtabs + folders +
+  return top('Wishlist', 'Os PCs que você procura, organizados nas suas pastas.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicione foto dos itens</button>`) + wtabs + folders +
     `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${list.length ? `<button class="btn soft sm" data-selmodo="wishlist">${state.selOn === 'wishlist' ? 'Cancelar seleção' : '☑ Selecionar'}</button>` : ''}${acoes}</div></div>` +
     (list.length ? `<div class="grid">${(state.selVis = list.map(c => c.id), '')}${list.map(c => { const l = !atual && listaOf(c); if (state.selOn === 'wishlist') return `<button class="pc selpc ${state.msel?.has(c.id) ? 'picked' : ''}" data-selpc="${c.id}"><span class="selck">${state.msel?.has(c.id) ? '✓' : ''}</span>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div></button>`; return `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
       <div class="row"><button class="btn ok sm" data-tenho="${c.id}" title="Vai para a coleção como ⭐ Tenho">⭐ Consegui</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
-      : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Organize seus itens por grupo, membro ou era.<br>Quando conseguir o item, clique em "Consegui" e ele será enviado automaticamente para "Minha coleção".'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
+      : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Organize seus itens por grupo, membro ou era.<br>Quando conseguir o item, clique em "Consegui" e ele será enviado automaticamente para "Minha coleção".'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicione foto dos itens</button></div>`);
 }
 function openLista(edit) {
   const l = edit ? structuredClone(state.listas.find(x => x.id === state.wl)) : { id: uid(), nome: '', cor: LCORES[state.listas.length % LCORES.length], ordem: state.listas.length, created_at: new Date().toISOString() };
