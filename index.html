@@ -568,7 +568,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208041658';
+const BUILD = '20261208041829';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -3132,16 +3132,19 @@ function openNovoTemplate() {
 // Preparo dos templates enviados (busca por foto) em segundo plano, um por vez
 const tplPrepBlobs = {};
 let tplPrepRodando = false;
+// template apagado (escondido) ou excluído não precisa ser preparado
+const tplPrepVivo = r => state.tpl_usuario.includes(r) && !tplOcultos().has('u_' + r.id);
 async function tplPrepFila() {
   if (tplPrepRodando) return; tplPrepRodando = true;
   try {
     const meu = r => store !== Cloud || !r.user_id || r.user_id === Cloud.user?.id;
-    let pend; while ((pend = state.tpl_usuario.filter(r => !r.emb && meu(r) && (r.meta?.cards || []).length)).length) {
+    let pend; while ((pend = state.tpl_usuario.filter(r => !r.emb && meu(r) && (r.meta?.cards || []).length && tplPrepVivo(r))).length) {
       const r = pend[0], tot = pend.length;
       await loadCatalog(); if (!FS.sess) break;
       let blob = tplPrepBlobs[r.id]; if (!blob) { try { blob = await fetch(r.img).then(x => x.blob()); } catch { break; } }
       const bmp = await createImageBitmap(blob); let res;
-      try { res = await preparaTemplate(bmp, r.meta.cards, (i, n) => tplPrepAviso(`Preparando a busca por foto: template ${state.tpl_usuario.filter(x => x.emb).length + 1} de ${state.tpl_usuario.length} · card ${i} de ${n}`, i / n)); } finally { bmp.close?.(); }
+      try { res = await preparaTemplate(bmp, r.meta.cards, (i, n) => { if (!tplPrepVivo(r)) throw new Error('cancelado'); tplPrepAviso(`Preparando a busca por foto: template ${state.tpl_usuario.filter(x => x.emb && tplPrepVivo(x)).length + 1} de ${state.tpl_usuario.filter(tplPrepVivo).length} · card ${i} de ${n}`, i / n); }); } catch (e) { if (e.message === 'cancelado') { delete tplPrepBlobs[r.id]; continue; } throw e; } finally { bmp.close?.(); }
+      if (!tplPrepVivo(r)) { delete tplPrepBlobs[r.id]; continue; }
       r.emb = res.emb; r.col = res.col; await save('tpl_usuario', r); delete tplPrepBlobs[r.id];
       const id = 'u_' + r.id; FS.T = FS.T.filter(t => t.id !== id); delete FS.tById[id]; juntaTplUsuario(); applyTplPrefs();
       if (tot === 1) break;
