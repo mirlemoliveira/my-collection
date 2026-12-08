@@ -1,11 +1,11 @@
 // my collection: identificação automática de photocards com o Claude.
 // A chave da Anthropic fica guardada nos segredos do Supabase (ANTHROPIC_API_KEY), nunca no site.
-// Limite por pessoa por MÊS, contado por card conferido pela IA: IA_LIMITE_MES (padrão 5); apoiadoras: IA_LIMITE_APOIADORA (padrão: 10 a mais). Administradoras não têm limite.
+// Limite por pessoa por MÊS, contado por card conferido pela IA: IA_LIMITE_MES (padrão 10); apoiadoras: IA_LIMITE_APOIADORA (padrão: 10 a mais). Administradoras não têm limite.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const MODELO = Deno.env.get('IA_MODELO') || 'claude-sonnet-5-5';
-const MAX_PESSOAS = Number(Deno.env.get('IA_MAX_PESSOAS') || 400); // pessoas por mês com identificação automática (apoiadoras e administradoras sempre entram)
-const LIMITE_BASE = Number(Deno.env.get('IA_LIMITE_MES') || 5), LIMITE_APOIO = Number(Deno.env.get('IA_LIMITE_APOIADORA') || LIMITE_BASE + 10);
+const MAX_PESSOAS = Number(Deno.env.get('IA_MAX_PESSOAS') || 600); // pessoas por mês com identificação automática (apoiadoras e administradoras sempre entram)
+const LIMITE_BASE = Number(Deno.env.get('IA_LIMITE_MES') || 10), LIMITE_APOIO = Number(Deno.env.get('IA_LIMITE_APOIADORA') || LIMITE_BASE + 10);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const resp = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
