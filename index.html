@@ -497,7 +497,7 @@ input[type=color]{padding:3px;height:42px}
 .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px}.sliders label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .pbadge{position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}.pbadge.cam{background:#3b82f6}.pbadge.falta{background:#ef4444}.pbadge.emo{background:#fff;font-size:12px;line-height:1}
 .pocket.b-falta img,.pcard .ph+.pbadge.falta~*{}.pocket.b-falta img{opacity:.55;filter:grayscale(.6)}.pcard{position:relative}
-.pfil{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}.pfil button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:7px 2px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.15;text-align:center}.pfil button span{font-size:17px;line-height:1}.pfil button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent)}.plist>.note{grid-column:1/-1;text-align:center;margin:18px 0}.panel>h3{text-align:center}.panel>.note{text-align:center}
+.pfil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 10px}.pfil button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:7px 1px;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:-.2px;min-width:0}.pfil button span{font-size:17px;line-height:1}.pfil button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent)}.plist>.note{grid-column:1/-1;text-align:center;margin:18px 0}.panel>h3{text-align:center}.panel>.note{text-align:center}
 .pocket .x.ed{left:4px;right:auto}
 .gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .vermais{margin-top:8px}
@@ -575,9 +575,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208180926';
+const BUILD = '20261208181207';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minha coleção → Binders|a capa do binder ganhou visual de binder de couro, com costura e lingueta.';
+const NOVIDADE = 'Minha coleção → Binders|os filtros do painel Sua coleção agora ficam com o texto em uma linha só.';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
