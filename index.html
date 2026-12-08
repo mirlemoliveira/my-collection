@@ -437,6 +437,7 @@ input[type=color]{padding:3px;height:42px}
 .pgsel{display:flex;flex-wrap:wrap;gap:8px}.pgsel label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .bprev{background:var(--soft2);border-radius:14px;padding:12px;text-align:center;max-height:60vh;overflow:auto}.bprev .bprevimg{margin:4px}.bprevimg{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:var(--sh)}
+.passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
 .emailrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.blur{filter:blur(5px);user-select:none}
@@ -519,7 +520,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208000756';
+const BUILD = '20261208000924';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2433,8 +2434,21 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 async function instalarApp() {
   if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; return; }
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  showModal(`<h2>Instalar no celular</h2><div class="termos">${ios ? '<p>No iPhone, abra o site no <b>Safari</b>, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima) e escolha <b>"Adicionar à Tela de Início"</b>.</p>' : '<p>No Android, abra o site no <b>Chrome</b>, toque nos <b>três pontinhos</b> no canto de cima e escolha <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</p>'}<p>O ícone do my collection aparece junto com os seus apps e abre em tela cheia.</p></div><div class="actions"><span class="sp"></span><button class="btn pri" data-act="close">Entendi</button></div>`);
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const dentroDeApp = /Instagram|FBAN|FBAV|WhatsApp|Line\/|GSA\/|TikTok|Claude/i.test(ua), chromeIos = /CriOS/i.test(ua);
+  const passosIos = `<ol class="passos">
+      <li>Toque no botão <b>Compartilhar</b> <span class="kbd">⬆︎</span> (o quadrado com a setinha). No iPhone mais novo, ele fica na barra de baixo; se não aparecer, toque em <b>•••</b> e depois em <b>Compartilhar</b>.</li>
+      <li>Na lista que abre, <b>role para baixo</b> (passe das bolinhas dos apps e dos contatos).</li>
+      <li>Toque em <b>"Adicionar à Tela de Início"</b> e depois em <b>Adicionar</b>.</li></ol>
+    <p class="note">Não achou? No fim da lista, toque em <b>"Editar Ações"</b> e ative <b>"Adicionar à Tela de Início"</b>.</p>`;
+  let corpo;
+  if (instalado) corpo = '<p>O my collection já está instalado neste aparelho. 💜</p>';
+  else if (ios && dentroDeApp) corpo = `<p><b>Você abriu o site por dentro de outro app</b> (Instagram, WhatsApp ou outro). Por aí não dá para instalar.</p><ol class="passos"><li>Toque em <b>•••</b> ou no ícone de bússola e escolha <b>"Abrir no Safari"</b>. Ou copie o endereço abaixo e cole no Safari.</li><li>No Safari, siga os passos de instalar.</li></ol><p class="kbdlink">${esc(location.origin + location.pathname)}</p>`;
+  else if (ios) corpo = (chromeIos ? '<p>Funciona também no Chrome do iPhone. Se não aparecer, abra o site no <b>Safari</b>.</p>' : '') + passosIos;
+  else corpo = '<ol class="passos"><li>Abra o site no <b>Chrome</b>.</li><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Escolha <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</li></ol>';
+  showModal(`<h2>Instalar no celular</h2><div class="termos">${corpo}<p>O ícone do my collection aparece junto com os seus apps e abre em tela cheia.</p></div><div class="actions"><span class="sp"></span>${ios && dentroDeApp ? '<button class="btn soft" id="inst-copiar">Copiar endereço</button>' : ''}<button class="btn pri" data-act="close">Entendi</button></div>`);
+  $('#inst-copiar') && ($('#inst-copiar').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('Endereço copiado'); } catch { } });
 }
 // ===== Vitrine pública (link para a bio) =====
 async function renderVitrinePublica(slug) {
