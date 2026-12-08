@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208025547';
+const BUILD = '20261208025553';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1484,7 +1484,7 @@ function openBaixarBinder() {
     const { canvas, falhou } = await binderCanvas(b, gs[0], fmt, tema, fundo); if (my !== gen || !$('#bprev')) return;
     $('#bprev').innerHTML = ''; canvas.className = 'bprevimg'; $('#bprev').append(canvas);
     if (gs.length > 1) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Vão sair ${gs.length} imagens. A prévia mostra a primeira.</p>`);
-    if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scan por uma foto da galeria resolve.</p>`); };
+    if (falhou.length) $('#bprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))}. Essas fotos vêm de link de outro site, que não deixa copiar a imagem. Trocar o scam por uma foto da galeria resolve.</p>`); };
   $('#pgsel').onchange = prev;
   const setFundo = im => { fundo.img = im; $('#bf-tira').hidden = !im; $('#bf-opts').hidden = !im; prev(); };
   $('#bf-modo').onclick = e => { const x = e.target.closest('[data-m]'); if (!x) return; fundo.modo = x.dataset.m; $$('#bf-modo button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
@@ -2159,7 +2159,7 @@ function openVitrineImg() {
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="vshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="vdown">${ic('down', 16)} Baixar</button></div>`);
   let gen = 0, ultimo = null;
   const prev = async () => { const my = ++gen; const r = await vitrineCanvas(aba, itens, fmt, tema, $('#v-tit').value.trim(), { arroba: $('#v-arroba').value, msg: $('#v-msg').value.trim() }, tema === 'perso' ? VE() : null); if (my !== gen || !$('#vprev')) return; ultimo = r.canvas; $('#vprev').innerHTML = ''; r.canvas.className = 'bprevimg'; $('#vprev').append(r.canvas);
-    if (r.falhou.length) $('#vprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(r.falhou)].join(', '))}. Essas fotos vêm de link de outro site. Trocar o scan por uma foto da galeria resolve.</p>`); };
+    if (r.falhou.length) $('#vprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(r.falhou)].join(', '))}. Essas fotos vêm de link de outro site. Trocar o scam por uma foto da galeria resolve.</p>`); };
   let tT; $('#v-tit').oninput = () => { clearTimeout(tT); tT = setTimeout(prev, 300); };
   for (const [id, k] of [['v-arroba', 'vArroba'], ['v-msg', 'vMsg']]) $('#' + id).oninput = e => { state.settings[k] = e.target.value; clearTimeout(tT); tT = setTimeout(() => { prev(); store.saveSettings(state.settings).catch(() => { }); }, 400); };
   $('#vfmt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; fmt = b.dataset.f; $$('#vfmt button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
