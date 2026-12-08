@@ -520,7 +520,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208000924';
+const BUILD = '20261208001850';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1449,7 +1449,7 @@ function openBaixarBinder() {
   $('#btema').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; tema = x.dataset.t; $$('#btema button').forEach(y => y.classList.toggle('on', y === x)); prev(); };
   const base = () => (b.nome || 'binder').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'binder';
   const arquivos = async tipo => { const out = []; for (const g of grupos()) { const { canvas } = await binderCanvas(b, g, fmt, tema, fundo); const blob = await new Promise(r => canvas.toBlob(r, tipo, .93)); out.push(new File([blob], `${base()} - pagina ${g.map(p => p + 1).join('-')}.${tipo === 'image/png' ? 'png' : 'jpg'}`, { type: tipo })); } return out; };
-  const baixa = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const baixa = (blob, nome) => salvarArquivo(blob, nome);
   $('#bdown').onclick = async () => {
     const n = grupos().length; if (!n) return toast('Marque pelo menos uma página');
     const btn = $('#bdown'); btn.disabled = true;
@@ -2087,7 +2087,7 @@ function openVitrineImg() {
   $('#vtema').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#vtema button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
   $('#v-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#v-leg').value); toast('Legenda copiada'); } catch { $('#v-leg').select(); toast('Selecionei a legenda: é só copiar'); } };
   const arquivo = async () => { if (!ultimo) await prev(); const blob = await new Promise(r => ultimo.toBlob(r, 'image/jpeg', .93)); return new File([blob], `vitrine ${VABAS.find(v => v[0] === aba)[2]}.jpg`, { type: 'image/jpeg' }); };
-  $('#vdown').onclick = async () => { const f = await arquivo(); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); toast('Imagem baixada'); };
+  $('#vdown').onclick = async () => { const f = await arquivo(); await salvarArquivo(f, f.name); if (!ehIOS) toast('Imagem baixada'); };
   $('#vshare') && ($('#vshare').onclick = async () => { const f = await arquivo(); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: $('#v-leg').value }); else toast('Este aparelho não compartilha imagens; use Baixar.'); } catch { } });
   prev();
 }
@@ -2228,8 +2228,7 @@ async function exportar() {
     zip.file('dados.json', JSON.stringify(data));
     bkMsg('Compactando…');
     const blob = await zip.generateAsync({ type: 'blob' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-collection-copia-${today()}.zip`; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    await salvarArquivo(blob, `my-collection-copia-${today()}.zip`);
     bkMsg(`Pronto! Cópia com ${total} arquivo${total === 1 ? '' : 's'} de foto.`);
   } catch (e) { console.error(e); bkMsg(''); toast('Não consegui gerar a cópia: ' + (e.message || e), 5000); }
 }
@@ -2391,7 +2390,7 @@ async function wlBaixar() {
   if (falhou.length) $('#wlprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(falhou)].join(', '))} (foto de link de outro site).</p>`);
   const base = (b.nome || 'wishlist').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'wishlist';
   const arqs = () => Promise.all(cvs.map(async (c, i) => new File([await new Promise(r => c.toBlob(r, 'image/jpeg', .93))], np > 1 ? `${base} ${i + 1}.jpg` : `${base}.jpg`, { type: 'image/jpeg' })));
-  const down = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); };
+  const down = (blob, nome) => salvarArquivo(blob, nome);
   $('#wldown').onclick = async () => { const fs = await arqs(); if (fs.length === 1) { down(fs[0], fs[0].name); return toast('Imagem baixada'); } const JSZip = await zipLib(), zip = new JSZip(); fs.forEach(f => zip.file(f.name, f)); down(await zip.generateAsync({ type: 'blob' }), base + '.zip'); toast(`${fs.length} imagens baixadas`); };
   $('#wlshare') && ($('#wlshare').onclick = async () => { const fs = await arqs(); try { if (navigator.canShare({ files: fs })) await navigator.share({ files: fs }); } catch { } });
 }
@@ -2651,15 +2650,29 @@ async function tpSortable() {
     onEnd: () => { const ord = { ...(state.settings.tplOrd || {}) }; [...g.children].forEach((e, i) => { if (e.dataset.key) ord[e.dataset.key] = i; }); state.settings.tplOrd = ord; saveSettingsSoon(); },
   });
 }
+// Salvar arquivo: no iPhone/iPad (principalmente no app instalado) o download comum abre a imagem por cima e parece travado;
+// lá usamos o "Compartilhar" do sistema (Salvar imagem / Salvar em Arquivos).
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+async function salvarArquivo(blob, nome) {
+  const f = new File([blob], nome, { type: blob.type || (nome.endsWith('.zip') ? 'application/zip' : 'image/jpeg') });
+  if (ehIOS && navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return true; }
+    catch (e) { if (e?.name === 'AbortError') return false; }
+    // o toque "venceu" enquanto o arquivo era preparado: pede mais um toque
+    return new Promise(res => { showModal(`<h2>Arquivo pronto</h2><p class="muted">Toque em <b>Salvar</b> e escolha <b>"Salvar imagem"</b> ou <b>"Salvar em Arquivos"</b>.</p><p class="note">${esc(nome)}</p><div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button><button class="btn pri" id="sa-ok">Salvar</button></div>`);
+      $('#sa-ok').onclick = async () => { try { await navigator.share({ files: [f] }); closeModal(); res(true); } catch { } }; });
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); return true;
+}
 async function baixarTemplates(ids) {
   const nomeArq = t => (t.name || t.id).replace(/[^\p{L}\p{N}\-. ()]+/gu, '').trim() || t.id;
-  const salva = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const salva = (blob, nome) => salvarArquivo(blob, nome);
   try {
-    if (ids.length === 1) { const t = FS.tById[ids[0]]; salva(await fetch(tSrc(t)).then(r => r.blob()), nomeArq(t) + '.jpg'); return toast('Template baixado'); }
+    if (ids.length === 1) { const t = FS.tById[ids[0]]; const ok = await salva(await fetch(tSrc(t)).then(r => r.blob()), nomeArq(t) + '.jpg'); return ok && !ehIOS && toast('Template baixado'); }
     toast(`Juntando ${ids.length} templates…`);
     const JSZip = await zipLib(), zip = new JSZip(), pasta = zip.folder('templates');
     for (const id of ids) { const t = FS.tById[id]; pasta.file(nomeArq(t) + '.jpg', await fetch(tSrc(t)).then(r => r.blob())); }
-    salva(await zip.generateAsync({ type: 'blob' }), 'templates.zip'); toast(`${ids.length} templates baixados (.zip)`);
+    await salva(await zip.generateAsync({ type: 'blob' }), 'templates.zip'); if (!ehIOS) toast(`${ids.length} templates baixados (.zip)`);
   } catch (e) { toast('Não consegui baixar: ' + (e.message || e), 5000); }
 }
 function showTpl(id) { if (id === '*') { state.settings.tplOcultos = (state.settings.tplOcultos || []).filter(x => (state.settings.tplRemovidos || []).includes(x)); saveSettingsSoon(); fsTplFill(); return toast('Templates de volta'); } const h = tplOcultos(); h.delete(id); state.settings.tplOcultos = [...h]; saveSettingsSoon(); fsTplFill(); toast('Template de volta'); }
