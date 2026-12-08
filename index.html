@@ -475,7 +475,7 @@ input[type=color]{padding:3px;height:42px}
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:900;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;box-shadow:0 10px 40px rgba(30,20,50,.25);width:min(560px,calc(100vw - 24px))}
 .selbar button{white-space:nowrap;flex:none}.selbar b{white-space:nowrap}@media(max-width:520px){.selbar{gap:6px;padding:8px 10px;bottom:calc(10px + env(safe-area-inset-bottom))}.selbar b{font-size:13px}.selbar .btn{padding-left:9px;padding-right:9px}}
 .selpc{position:relative}.selpc.picked{outline:3px solid var(--accent);outline-offset:-3px}.selck{position:absolute;top:10px;left:10px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--accent);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;z-index:2}.selpc.picked .selck{background:var(--accent)}
-.iaq{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px}.iaq.fim{display:block;border-radius:14px;color:var(--ink);font-weight:500;line-height:1.5;padding:10px 14px;margin-top:6px;background:var(--warnb,#fff7ed)}.iaq.fim>b{display:block}.login>form{display:flex;flex-direction:column;gap:10px}.lalt{display:grid;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:13px}.lcod{text-align:center;font-size:26px!important;letter-spacing:.35em;font-weight:800}.lcap{min-height:65px;margin:2px 0 4px}.lcap:empty{min-height:0}.apoiomail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}.apoiomail b{word-break:break-all}.iaq.fim .apoio{text-decoration:none;margin-top:6px}.apoio{margin-top:6px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);font-weight:800}#iaquota{flex-basis:100%}
+.iaq{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px}.iaq.fim{display:block;border-radius:14px;color:var(--ink);font-weight:500;line-height:1.5;padding:10px 14px;margin-top:6px;background:var(--warnb,#fff7ed)}.iaq.fim>b{display:block}.login>form{display:flex;flex-direction:column;gap:10px}.lalt{display:grid;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:13px}.lcod{text-align:center;font-size:26px!important;letter-spacing:.35em;font-weight:800}.mfabox{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:10px}.mfabox h2{margin:0;display:flex;align-items:center;gap:8px}.mfaqr{width:200px;height:200px;align-self:center;background:#fff;padding:8px;border-radius:12px}.mfapassos{margin:0;padding-left:20px;line-height:1.6;font-size:14px}.mfabox code{word-break:break-all;font-size:12px}.lcap{min-height:65px;margin:2px 0 4px}.lcap:empty{min-height:0}.apoiomail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}.apoiomail b{word-break:break-all}.iaq.fim .apoio{text-decoration:none;margin-top:6px}.apoio{margin-top:6px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);font-weight:800}#iaquota{flex-basis:100%}
 .ntpub{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;font-weight:600;cursor:pointer}.ntpub input{margin:0;width:18px;height:18px}
 .somacol{color:var(--accent)}.pcval{color:var(--accent)!important;font-weight:700}
 .vquero{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}.vqth{border:2px solid var(--accent);border-radius:8px;padding:0;width:40px;height:60px;overflow:hidden;background:var(--soft);cursor:pointer}.vqth img{width:100%;height:100%;object-fit:cover}.vqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;max-height:50vh;overflow:auto;margin:12px 0}.vqit{border:2px solid transparent;border-radius:12px;background:var(--card);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}.vqit:hover{border-color:var(--accent)}
@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208055348';
+const BUILD = '20261208055458';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -643,6 +643,7 @@ const P = {
   trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   okc: '<circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   wallet: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   receipt: '<path d="M4 2v20l3-2 2 2 3-2 3 2 2-2 3 2V2l-3 2-2-2-3 2-3-2-2 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
@@ -740,7 +741,7 @@ const Cloud = {
   async getSettings() {
     const r = await this.q(this.sb.from('perfis').select('settings').eq('id', this.user.id).maybeSingle());
     if (!r) await this.q(this.sb.from('perfis').upsert({ id: this.user.id, settings: {} }));
-    const a = await this.sb.rpc('sou_admin'); this.admin = a.data === true;
+    const a = await this.sb.rpc('sou_admin_email'); this.admin = a.data === true; try { const { data: al } = await this.sb.auth.mfa.getAuthenticatorAssuranceLevel(); this.aal2 = al?.currentLevel === 'aal2'; } catch { this.aal2 = false; }
     return r?.settings || {};
   },
   saveSettings(v) { return this.q(this.sb.from('perfis').upsert({ id: this.user.id, settings: v })); },
@@ -2839,6 +2840,36 @@ function renderNovaSenha() {
 }
 
 // ===== Administração (só para quem está na lista de admins) =====
+// A Administração pede um código do app autenticador (Google Authenticator etc.), além da senha.
+async function admMfa(box) {
+  const { data: fs } = await Cloud.sb.auth.mfa.listFactors();
+  const ok = (fs?.totp || []).find(f => f.status === 'verified');
+  const confere = async (factorId) => {
+    const code = $('#mfa-cod').value.replace(/\D/g, ''); if (code.length < 6) return $('#mfa-msg').textContent = 'Digite os 6 números do app.';
+    $('#mfa-msg').textContent = 'Conferindo…';
+    const { error } = await Cloud.sb.auth.mfa.challengeAndVerify({ factorId, code });
+    if (error) return $('#mfa-msg').textContent = /invalid|expired/i.test(error.message) ? 'Código errado ou vencido. Confira no app e tente de novo.' : error.message;
+    Cloud.aal2 = true; toast('Administração liberada'); box.innerHTML = '<div class="empty">Carregando…</div>'; fillAdmin();
+  };
+  const campo = `<input id="mfa-cod" class="lcod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button class="btn pri full" id="mfa-ok">Confirmar</button><p class="note" id="mfa-msg"></p>`;
+  if (ok) {
+    box.innerHTML = `<div class="card mfabox"><h2>${ic('lock', 20)} Confirme que é você</h2><p class="muted">Abra o app autenticador no celular e digite o código de 6 números do <b>My Collection Kpop</b>.</p>${campo}</div>`;
+    $('#mfa-ok').onclick = () => confere(ok.id);
+  } else {
+    for (const f of (fs?.all || []).filter(f => f.status !== 'verified')) await Cloud.sb.auth.mfa.unenroll({ factorId: f.id });
+    const { data: en, error } = await Cloud.sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'My Collection Kpop', issuer: 'My Collection Kpop' });
+    if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
+    box.innerHTML = `<div class="card mfabox"><h2>${ic('lock', 20)} Proteja a Administração</h2>
+      <p class="muted">A Administração mostra os e-mails de todo mundo, então ela pede um código do celular além da senha. É só configurar uma vez:</p>
+      <ol class="mfapassos"><li>Instale no celular o <b>Google Authenticator</b> (ou Microsoft Authenticator).</li><li>No app, toque em <b>+</b> e em <b>Ler código QR</b>, e aponte para este código:</li></ol>
+      <img class="mfaqr" src="${esc(en.totp.qr_code)}" alt="Código QR">
+      <p class="muted sm">Se não der para ler, escolha "Inserir chave de configuração" no app e digite: <code>${esc(en.totp.secret)}</code></p>
+      <ol class="mfapassos" start="3"><li>Digite aqui o código de 6 números que aparecer no app:</li></ol>${campo}</div>`;
+    $('#mfa-ok').onclick = () => confere(en.id);
+  }
+  $('#mfa-cod').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); };
+  $('#mfa-cod').onkeydown = e => { if (e.key === 'Enter') $('#mfa-ok').click(); };
+}
 function viewAdmin() {
   if (!(store === Cloud && Cloud.admin)) { state.view = 'inicio'; return viewInicio(); }
   return top('Administração', 'Quem se cadastrou no My Collection Kpop. Só você vê esta página.') +
@@ -2846,6 +2877,8 @@ function viewAdmin() {
 }
 async function fillAdmin() {
   const box = $('#adm'); if (!box) return;
+  const { data: al } = await Cloud.sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (al?.currentLevel !== 'aal2') return admMfa(box);
   const [{ data: d, error }, sg, ap, er] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras'), Cloud.sb.rpc('admin_erros')]);
   const erros = er?.data || [];
   const apo = new Set((ap?.data || []).map(e => String(e).toLowerCase()));
@@ -3158,7 +3191,7 @@ function openNovoTemplate() {
   let fila = [], cur = 0, sel = -1, zoom = 1;
   showModal(`<h2>Adicionar templates</h2>
     <div class="fields"><div class="full row"><button type="button" class="btn soft" id="nt-esc">${ic('image', 16)} Escolher imagens</button><input type="file" id="nt-file" accept="image/*" multiple hidden>
-        ${Cloud.admin ? '<label class="ntpub"><input type="checkbox" id="nt-pub"> Mostrar para todo mundo</label>' : ''}</div>
+        ${Cloud.admin ? (Cloud.aal2 ? '<label class="ntpub"><input type="checkbox" id="nt-pub"> Mostrar para todo mundo</label>' : '<span class="muted sm">Para mostrar para todo mundo, abra a Administração e confirme o código do app.</span>') : ''}</div>
       <div class="full" id="nt-area"><p class="muted sm">Envie uma ou várias imagens de template (aquelas com vários PCs). O site encontra os cards sozinho e você confere cada uma.</p></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="nt-ok" disabled>Salvar</button></div>`);
   const draw = () => {

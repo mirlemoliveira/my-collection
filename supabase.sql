@@ -393,3 +393,16 @@ grant execute on function colecao.admin_limpar_erros() to authenticated;
 alter table colecao.cards add column if not exists repasse numeric;
 alter table colecao.cards add column if not exists repasse_ceg text;
 alter table colecao.ceg_itens add column if not exists repasse numeric;
+
+-- my-collection: Administração exige o código do app autenticador (MFA, nível aal2)
+create or replace function colecao.sou_admin_email() returns boolean
+language sql stable security definer set search_path = '' as $f$
+  select exists (select 1 from colecao.admins a where lower(a.email) = lower(coalesce(auth.jwt()->>'email','')))
+$f$;
+revoke all on function colecao.sou_admin_email() from public, anon;
+grant execute on function colecao.sou_admin_email() to authenticated;
+create or replace function colecao.sou_admin() returns boolean
+language sql stable security definer set search_path = '' as $f$
+  select coalesce(auth.jwt()->>'aal','aal1') = 'aal2'
+     and exists (select 1 from colecao.admins a where lower(a.email) = lower(coalesce(auth.jwt()->>'email','')))
+$f$;
