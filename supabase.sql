@@ -569,3 +569,36 @@ alter table colecao.cards add column if not exists tipo text check (tipo in ('al
 
 -- my-collection: capa do binder (foto)
 alter table colecao.binders add column if not exists capa text, add column if not exists capa_path text;
+create or replace function colecao.admin_resumo() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+declare r jsonb;
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  with us as (
+    select u.id, u.email, u.created_at, u.last_sign_in_at, (u.email_confirmed_at is not null) as confirmado
+    from auth.users u
+    where u.raw_user_meta_data->>'app' = 'my-collection' or exists (select 1 from colecao.perfis p where p.id = u.id)
+  ), st as (
+    select split_part(o.name, '/', 1) as uid, count(*) as fotos, sum((o.metadata->>'size')::bigint) as bytes
+    from storage.objects o where o.bucket_id = 'colecao-pcs' group by 1
+  ), cc as (select user_id, count(*) n from colecao.cards group by 1),
+     bb as (select user_id, count(*) n from colecao.binders group by 1),
+     gg as (select user_id, count(*) n from colecao.cegs group by 1),
+  l as (
+    select us.*, coalesce(cc.n, 0) as pcs, coalesce(bb.n, 0) as binders, coalesce(gg.n, 0) as cegs,
+      coalesce(st.fotos, 0) as fotos, round(coalesce(st.bytes, 0) / 1048576.0, 1) as mb
+    from us left join cc on cc.user_id = us.id left join bb on bb.user_id = us.id left join gg on gg.user_id = us.id
+      left join st on st.uid = us.id::text
+  )
+  select jsonb_build_object(
+    'total', (select count(*) from l), 'confirmados', (select count(*) from l where confirmado),
+    'ult7', (select count(*) from l where created_at > now() - interval '7 days'),
+    'ult30', (select count(*) from l where created_at > now() - interval '30 days'),
+    'ativos7', (select count(*) from l where last_sign_in_at > now() - interval '7 days'),
+    'pcs', (select coalesce(sum(pcs), 0) from l), 'binders', (select coalesce(sum(binders), 0) from l), 'cegs', (select coalesce(sum(cegs), 0) from l),
+    'fotos', (select coalesce(sum(fotos), 0) from l), 'mb', (select coalesce(sum(mb), 0) from l),
+    'sugestoes', (select count(*) from colecao.sugestoes where not lida),
+    'usuarios', coalesce((select jsonb_agg(to_jsonb(l) - 'id' order by l.created_at desc) from l), '[]'::jsonb)
+  ) into r;
+  return r;
+end $f$;
