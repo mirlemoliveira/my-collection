@@ -569,7 +569,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208042906';
+const BUILD = '20261208043434';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -3877,7 +3877,7 @@ document.addEventListener('click', async e => {
     case 'trocar-senha': return openTrocarSenha();
     case 'termos': return openTermos();
     case 'excluir-conta': return openExcluirConta();
-    case 'sugestao': return openSugestao();
+    case 'sugestao': $('#side').classList.remove('open'); return openSugestao();
     case 'admin-limpar-erros': if (!(await confirma('Limpar a lista de erros?', 'Os erros registrados até agora saem da lista.'))) return; await Cloud.sb.rpc('admin_limpar_erros'); return fillAdmin();
     case 'importar-planilha': return openImportar();
     case 'instalar': return instalarApp();
