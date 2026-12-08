@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208172534';
+const BUILD = '20261208173117';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -980,9 +980,9 @@ const itensDaCom = id => { const ids = new Set(cegsDaCom(id).map(c => c.id)); re
 const gomsTxt = m => (m?.goms || []).filter(Boolean).map(g => '@' + g.replace(/^@/, '')).join(' · ');
 // Rastreio
 const ehCorreios = v => /^[A-Z]{2}\d{9}[A-Z]{2}$/i.test((v || '').replace(/\s/g, ''));
-const TRANSP = [['', '—'], ['correios', 'Correios'], ['jadlog', 'Jadlog'], ['outra', 'Outra']];
+const TRANSP = [['', '—'], ['correios', 'Correios'], ['loggi', 'Loggi'], ['jadlog', 'Jadlog'], ['outra', 'Outra']];
 const transpNome = k => (TRANSP.find(t => t[0] === k) || [, ''])[1];
-const RASTREIO_URL = { correios: 'https://rastreamento.correios.com.br/app/index.php', jadlog: 'https://www.jadlog.com.br/tracking' };
+const RASTREIO_URL = { correios: 'https://rastreamento.correios.com.br/app/index.php', jadlog: 'https://www.jadlog.com.br/tracking', loggi: 'https://www.loggi.com/rastreador/' };
 async function rastrear(i) {
   const cod = (i.rastreio || '').trim(); if (!cod) return;
   try { await navigator.clipboard.writeText(cod); } catch { }
@@ -2141,7 +2141,7 @@ async function addArquivo(file) {
 // ===== A caminho =====
 function viewCaminho() {
   const its = state.ceg_itens.filter(cegOf), f = state.camf || '';
-  const filt = i => !f || (f === 'sem' ? !i.rastreio : f === 'com' ? !!i.rastreio : i.transportadora === f);
+  const filt = i => !f || f === 'com' || (f === 'sem' ? !i.rastreio : i.transportadora === f);
   const cam = its.filter(i => statusOf(i).k === 'cam' && filt(i)), esp = its.filter(i => statusOf(i).k === 'pago' && filt(i));
   const grupos = list => { const g = new Map(); for (const i of list) { const k = i.ceg_id; if (!g.has(k)) g.set(k, []); g.get(k).push(i); } return [...g.entries()]; };
   const row = (i, btn) => `<div class="mini-row card">${phOf(i)}<span><b>${esc(i.membro || 'Item')}${i.tipo ? ' · ' + esc(i.tipo) : ''}</b><small>${i.enviado_em && i.etapa === 'a_caminho' ? 'enviado em ' + fd(i.enviado_em) : ''}</small>${rastreioHtml(i)}</span>${btn(i)}</div>`;
@@ -2150,7 +2150,7 @@ function viewCaminho() {
       ${kind === 'cam' ? `<button class="btn ok sm" data-cxrec="${cid}">${ic('check', 15)} Recebi a caixa toda</button>` : `<button class="btn info sm" data-cxcam="${cid}">${ic('truck', 15)} Caixa enviada</button>`}
       <button class="btn soft sm" data-cxrast="${cid}:${kind}">${ic('truck', 15)} Rastreio da caixa</button></div>
       <div class="list">${l.map(i => row(i, x => kind === 'cam' ? `<button class="btn ok sm" data-rec="${x.id}">${ic('check', 16)} Recebi</button>` : `<button class="btn info sm" data-cam="${x.id}">${ic('truck', 16)} Foi enviado</button>`)).join('')}</div></div>`; }).join('');
-  const FIL = [['', 'Todos'], ['correios', 'Correios'], ['jadlog', 'Jadlog'], ['com', 'Com rastreio'], ['sem', 'Sem rastreio']];
+  const FIL = [['', 'Todos'], ['correios', 'Correios'], ['loggi', 'Loggi'], ['jadlog', 'Jadlog'], ['sem', 'Sem rastreio']];
   return top('A caminho', 'Itens já pagos que estão vindo até você.') +
     `<div class="row" style="margin-bottom:14px">${FIL.map(([k, l]) => `<button class="btn sm ${f === k ? 'pri' : 'soft'}" data-camf="${k}">${l}</button>`).join('')}</div>
     <div class="cols2"><section class="box card"><h3>Em trânsito <span class="chip info">${cam.length}</span></h3>
