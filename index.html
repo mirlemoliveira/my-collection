@@ -125,7 +125,7 @@ try { const m = JSON.parse(localStorage.getItem('mc-tema') || 'null') || { accen
 <div id="scrim" data-act="close-side"></div>
 
 <div>
-<div class="mtop"><button class="iconbtn" data-act="open-side" aria-label="Abrir menu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b id="mlogo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">My Collection Kpop</b><button class="iconbtn bell mbell" data-act="sino" aria-label="Avisos" title="Avisos"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button><button class="iconbtn mrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/></svg></button></div>
+<div class="mtop"><button class="avatar sm mav" id="mav" data-act="open-side" aria-label="Abrir menu"></button><b id="mlogo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">My Collection Kpop</b><button class="iconbtn bell mbell" data-act="sino" aria-label="Avisos" title="Avisos"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button><button class="iconbtn mrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/></svg></button><button class="iconbtn sairbtn msair" id="msair" data-act="sair" aria-label="Sair da conta" title="Sair da conta" hidden><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></button></div>
 
 <style>
 main{padding:26px 30px 48px;max-width:1500px}
@@ -336,7 +336,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .adm-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mail em{color:var(--muted);font-style:normal;font-size:12px}
 @media (max-width:640px){.adm-row{grid-template-columns:minmax(0,1fr) auto auto auto}.adm-row>:nth-child(3),.adm-row>:nth-child(5),.adm-row>:nth-child(6){display:none}}
 .sug{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line)}.sug p{margin:4px 0 0;white-space:pre-wrap}.sug.lida{opacity:.55}
-.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;align-items:start}
 </style>
 
 <style>
@@ -470,7 +470,7 @@ input[type=color]{padding:3px;height:42px}
 .pgsel{display:flex;flex-wrap:wrap;gap:8px}.pgsel label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .bprev{background:var(--soft2);border-radius:14px;padding:12px;text-align:center;max-height:60vh;overflow:auto}.bprev .bprevimg{margin:4px}.bprevimg{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:var(--sh)}
-.mbell{margin-left:auto;position:relative}.mbell+.mrefresh{margin-left:0}@media(max-width:900px){.deskrefresh{display:none!important}.top-act .bell{display:none!important}}
+.mbell{margin-left:auto;position:relative}.mbell+.mrefresh{margin-left:0}.mtop{gap:8px}.mtop .mav{flex:none;width:40px;height:40px;font-size:15px;grid-row:auto}.mtop b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media(max-width:900px){.deskrefresh{display:none!important}.top-act .bell,.top-act .avatar,.top-act .sairbtn{display:none!important}}
 .armbolha{position:fixed;z-index:1001;background:#e11d48;color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:900;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;box-shadow:0 10px 40px rgba(30,20,50,.25);width:min(560px,calc(100vw - 24px))}
 .selbar button{white-space:nowrap;flex:none}.selbar b{white-space:nowrap}@media(max-width:520px){.selbar{gap:6px;padding:8px 10px;bottom:calc(10px + env(safe-area-inset-bottom))}.selbar b{font-size:13px}.selbar .btn{padding-left:9px;padding-right:9px}}
@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208070307';
+const BUILD = '20261208070425';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1021,6 +1021,7 @@ const NAV = [
 const NAV_ARMAZ = ['armazenamento', 'disco', 'Armazenamento', 'Espaço das suas fotos'];
 const navList = () => { const l = store === Cloud ? [...NAV.slice(0, -1), NAV_ARMAZ, NAV[NAV.length - 1]] : NAV; return store === Cloud && Cloud.admin ? [...l, ['admin', 'chart', 'Administração', 'Cadastros no site']] : l; };
 function renderSide() {
+  try { $('#mav').innerHTML = avatarHtml(); $('#msair').hidden = !(store === Cloud && Cloud.user); } catch { }
   const s = state.settings, active = ['ceg', 'comunidade'].includes(state.view) ? 'cegs' : state.view;
   $('#me').innerHTML = `<button class="avatar" data-go="config" aria-label="Trocar foto">${avatarHtml()}</button>
     ${s.nome ? `<b>${esc(s.nome)}</b>` : `<button class="convite" data-go="config">Qual é o seu nome? ${ic('pen', 14)}</button>`}
