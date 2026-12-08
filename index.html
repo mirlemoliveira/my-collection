@@ -520,7 +520,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208001850';
+const BUILD = '20261208002318';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -3009,7 +3009,16 @@ async function fsSetPhoto(file) {
   FS.photo = { bmp, W: bmp.width, H: bmp.height, url: URL.createObjectURL(shown) }; FS.boxes = []; FS.sel = -1; FS.results = []; FS.run++;
   fsFill();
   await loadCatalog();
-  if (await getSample()) fsAuto(); else fsSt('Desenhe uma caixa em volta de cada card e toque em Identificar. Se a foto for de um card só, toque em "A foto é um card só".');
+  if (await getSample()) fsAuto(); else fsAutoLocal();
+}
+// sem IA: o próprio site procura os cards na foto e já marca com caixas
+function fsAutoLocal() {
+  const P = FS.photo; if (!P) return; let bx = [];
+  try { bx = detectaCards(P.bmp).filter(([x, y, w, h]) => w * h > P.W * P.H * .012 && w * h < P.W * P.H * .97); } catch { }
+  if (!bx.length) { const ar = P.W / P.H; if (ar > .45 && ar < .9) { const m = Math.round(Math.min(P.W, P.H) * .015); bx = [[m, m, P.W - 2 * m, P.H - 2 * m]]; } }
+  if (!bx.length) return fsSt('Desenhe uma caixa em volta de cada card e toque em Identificar. Se a foto for de um card só, toque em "A foto é um card só".');
+  FS.boxes = bx.map(([x, y, w, h]) => ({ x, y, w, h })); FS.sel = -1; FS.results = []; fsDraw(); fsRes();
+  fsSt(FS.boxes.length + (FS.boxes.length === 1 ? ' card encontrado' : ' cards encontrados') + '. Confira as caixas e ajuste se precisar.'); fsIdentify();
 }
 function fsDraw() {
   const ov = $('#ov'); if (!ov || !FS.photo) return;
