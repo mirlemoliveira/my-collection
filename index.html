@@ -447,6 +447,7 @@ input[type=color]{padding:3px;height:42px}
 .somacol{color:var(--accent)}.pcval{color:var(--accent)!important;font-weight:700}
 .vquero{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}.vqth{border:2px solid var(--accent);border-radius:8px;padding:0;width:40px;height:60px;overflow:hidden;background:var(--soft);cursor:pointer}.vqth img{width:100%;height:100%;object-fit:cover}.vqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;max-height:50vh;overflow:auto;margin:12px 0}.vqit{border:2px solid transparent;border-radius:12px;background:var(--card);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}.vqit:hover{border-color:var(--accent)}
 .vpbox{display:grid;gap:10px;background:var(--soft2);border-radius:14px;padding:12px}.vpbox .row label{flex:1;min-width:120px}
+#tplprep{position:fixed;left:16px;bottom:16px;z-index:950;width:min(380px,calc(100vw - 32px));padding:12px 14px;display:grid;gap:6px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(30,20,50,.2)}#tplprep .bar{height:6px}
 .passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
@@ -530,7 +531,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208020548';
+const BUILD = '20261208021442';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -934,7 +935,7 @@ function render() {
   if (state.view === 'admin') fillAdmin();
   if (state.view === 'config') cfgBar();
   if (state.focusPend) { state.focusPend = false; setTimeout(() => { const r = $('#pendbox'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.add('flash'); } }, 60); }
-  if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') { fsTplFill(); ensureTplMeta().then(() => fsTplFill()); } else { fsFill(); loadCatalog(); } } }
+  if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') { fsTplFill(); ensureTplMeta().then(() => { fsTplFill(); if (state.tpl_usuario.some(r => !r.emb)) tplPrepFila(); }); } else { fsFill(); loadCatalog(); } } }
 }
 function go(v) { if (state.selOn) { state.selOn = null; state.msel = new Set(); document.querySelector('.selbar')?.remove(); } if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } if (state.view === 'config' && v !== 'config' && state.cfgDirty) { state.view = v; cfgSalvar(true).then(() => toast('Alterações das configurações salvas')); } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
 
@@ -2924,17 +2925,41 @@ function openNovoTemplate() {
   $('#nt-ok').onclick = async () => {
     const btn = $('#nt-ok'), pub = !!$('#nt-pub')?.checked, lista = fila.filter(f => f.boxes.length); btn.disabled = true; let ult = null;
     try {
-      btn.textContent = 'Preparando a busca…'; await loadCatalog(); if (!FS.sess) throw new Error('a busca por foto não carregou');
+      // salva na hora (imagem + marcações); o preparo para a busca por foto acontece depois, em segundo plano
       for (let k = 0; k < lista.length; k++) {
-        const it = lista[k], nome = (it.nome || '').trim() || 'Template ' + (state.tpl_usuario.length + 1), pre = lista.length > 1 ? `${k + 1}/${lista.length} · ` : '';
-        const bmp = await createImageBitmap(it.blob); let emb, col; try { ({ emb, col } = await preparaTemplate(bmp, it.boxes, (i, n) => { btn.textContent = `${pre}Preparando ${i} de ${n}…`; })); } finally { bmp.close?.(); }
-        btn.textContent = `${pre}Salvando…`;
-        const r = { id: uid(), nome, meta: { w: it.w, h: it.h, cards: it.boxes, labels: [] }, emb, col, publico: pub, ordem: state.tpl_usuario.length, created_at: new Date().toISOString() };
-        await setImg(r, it.blob); await save('tpl_usuario', r); ult = r;
+        const it = lista[k], nome = (it.nome || '').trim() || 'Template ' + (state.tpl_usuario.length + 1);
+        btn.textContent = lista.length > 1 ? `Salvando ${k + 1} de ${lista.length}…` : 'Salvando…';
+        const r = { id: uid(), nome, meta: { w: it.w, h: it.h, cards: it.boxes, labels: [] }, emb: null, col: null, publico: pub, ordem: state.tpl_usuario.length, created_at: new Date().toISOString() };
+        await setImg(r, it.blob); await save('tpl_usuario', r); ult = r; tplPrepBlobs[r.id] = it.blob;
       }
-      juntaTplUsuario(); applyTplPrefs(); closeModal(); FS.curT = lista.length === 1 ? 'u_' + ult.id : null; fsTplFill(); scrollTo(0, 0); toast(lista.length > 1 ? `${lista.length} templates adicionados!` : 'Template adicionado!');
+      juntaTplUsuario(); applyTplPrefs(); closeModal(); FS.curT = lista.length === 1 ? 'u_' + ult.id : null; fsTplFill(); scrollTo(0, 0); toast((lista.length > 1 ? `${lista.length} templates adicionados!` : 'Template adicionado!') + ' Já dá para marcar os PCs. A busca por foto fica pronta em alguns minutos.', 6000); tplPrepFila();
     } catch (e2) { console.error(e2); toast('Não consegui salvar: ' + (e2.message || e2), 6000); btn.disabled = false; btn.textContent = 'Tentar de novo'; }
   };
+}
+// Preparo dos templates enviados (busca por foto) em segundo plano, um por vez
+const tplPrepBlobs = {};
+let tplPrepRodando = false;
+async function tplPrepFila() {
+  if (tplPrepRodando) return; tplPrepRodando = true;
+  try {
+    const meu = r => store !== Cloud || !r.user_id || r.user_id === Cloud.user?.id;
+    let pend; while ((pend = state.tpl_usuario.filter(r => !r.emb && meu(r) && (r.meta?.cards || []).length)).length) {
+      const r = pend[0], tot = pend.length;
+      await loadCatalog(); if (!FS.sess) break;
+      let blob = tplPrepBlobs[r.id]; if (!blob) { try { blob = await fetch(r.img).then(x => x.blob()); } catch { break; } }
+      const bmp = await createImageBitmap(blob); let res;
+      try { res = await preparaTemplate(bmp, r.meta.cards, (i, n) => tplPrepAviso(`Preparando a busca por foto: template ${state.tpl_usuario.filter(x => x.emb).length + 1} de ${state.tpl_usuario.length} · card ${i} de ${n}`, i / n)); } finally { bmp.close?.(); }
+      r.emb = res.emb; r.col = res.col; await save('tpl_usuario', r); delete tplPrepBlobs[r.id];
+      const id = 'u_' + r.id; FS.T = FS.T.filter(t => t.id !== id); delete FS.tById[id]; juntaTplUsuario(); applyTplPrefs();
+      if (tot === 1) break;
+    }
+  } catch (e) { console.warn(e); }
+  tplPrepRodando = false; tplPrepAviso(null); if (state.view === 'buscar') { fsTplFill(); }
+}
+function tplPrepAviso(txt, p = 0) {
+  let el = document.getElementById('tplprep'); if (!txt) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'tplprep'; el.className = 'card'; document.body.append(el); }
+  el.innerHTML = `<span>${esc(txt)}</span><div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div><small class="muted">Pode continuar usando o site. Não feche esta página até terminar.</small>`;
 }
 async function excluiTplUsuario(id, btn) {
   const t = FS.tById[id]; if (!t?.user) return; const r = state.tpl_usuario.find(x => x.id === t.rowId); if (!r) return toast('Esse template não é seu');
@@ -3500,7 +3525,7 @@ function fsTplFill() {
     return;
   }
   if (!t.url) needImgs([t.id]);
-  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} ${esc(tpPasta(FS.tdir)?.nome || 'Todos os templates')}</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tbaixar="${esc(t.id)}">${ic('down', 15)} Baixar</button><button class="btn soft sm" data-tplren="${esc(t.id)}">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-tpldel="${esc(t.id)}">${ic('trash', 15)} Apagar</button>${t.user && state.tpl_usuario.some(r => r.id === t.rowId && (store !== Cloud || !r.user_id || r.user_id === Cloud.user.id)) ? `<button class="btn bad sm" data-tplexc="${esc(t.id)}">${ic('trash', 15)} Excluir de vez</button>` : ''}${t.publico ? '<span class="chip">para todos</span>' : t.user ? '<span class="chip gray">só seu</span>' : ''}</div>
+  el.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn" data-tplback="1">${ic('left', 16)} ${esc(tpPasta(FS.tdir)?.nome || 'Todos os templates')}</button><h2 style="margin:0;font-size:20px">${esc(t.name)}</h2><span class="muted">${cnt(t)} de ${t.cards.length} na coleção</span><span class="sp" style="flex:1"></span><button class="btn soft sm" data-tbaixar="${esc(t.id)}">${ic('down', 15)} Baixar</button><button class="btn soft sm" data-tplren="${esc(t.id)}">${ic('pen', 15)} Renomear</button><button class="btn ghost sm" data-tpldel="${esc(t.id)}">${ic('trash', 15)} Apagar</button>${t.user && state.tpl_usuario.some(r => r.id === t.rowId && (store !== Cloud || !r.user_id || r.user_id === Cloud.user.id)) ? `<button class="btn bad sm" data-tplexc="${esc(t.id)}">${ic('trash', 15)} Excluir de vez</button>` : ''}${t.publico ? '<span class="chip">para todos</span>' : t.user ? '<span class="chip gray">só seu</span>' : ''}${t.user && !t.vec ? '<span class="chip warn">preparando a busca por foto…</span>' : ''}</div>
     ${FS.tadj ? `<div class="adjbar card"><div><b>Ajustar marcações</b><p class="muted sm" style="margin:2px 0 0">Arraste uma marcação para mover e puxe o cantinho para mudar o tamanho. Toque numa marcação para escolher.</p></div><div class="row"><button class="btn soft sm" data-tadj="add">${ic('plus', 15)} Nova marcação</button><button class="btn ghost sm" data-tadj="del" ${FS.tadj.sel != null ? '' : 'disabled'}>${ic('trash', 15)} Apagar a escolhida</button><button class="btn ghost sm" data-tadj="orig">Voltar ao original</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-tadj="cancel">Cancelar</button><button class="btn pri sm" data-tadj="save">${ic('check', 15)} Salvar</button></div></div>` : `<div class="legend"><span><i class="lg ok"></i> Na coleção</span><span><i class="lg want"></i> Na wishlist</span>${t.url ? `<span class="sp" style="flex:1"></span><button class="btn ghost sm" data-tadj="start">${ic('pen', 14)} Marcação torta? Ajustar</button>` : ''}</div>`}
     ${t.url ? `<div class="vzbar"><span class="muted sm">Zoom</span><button class="iconbtn" data-tz="-1" aria-label="Diminuir zoom">−</button><input type="range" id="tzoom" min="100" max="500" step="10" value="${FS.tzoom || 100}" aria-label="Zoom do template"><button class="iconbtn" data-tz="1" aria-label="Aumentar zoom">+</button><b id="tzv">${FS.tzoom || 100}%</b><button class="btn ghost sm" data-tz="0">Ajustar</button></div>` : ''}
     <div class="vzoom ${(FS.tzoom || 100) > 100 ? 'pan' : ''}" id="vzoom"><div class="vimg" style="${(FS.tzoom || 100) > 100 ? `width:calc(min(100%, 640px) * ${(FS.tzoom || 100) / 100});max-width:none` : ''}">${t.url ? `<img src="${t.url}" alt="${esc(t.name)}" draggable="false">` : '<p class="muted">Carregando a imagem…</p>'}${t.url && !FS.tadj ? t.cards.map(([x, y, w, h], j) => { if (t.off?.has(j)) return ''; const k = tkey(t.id, j), c = colCard(k), q = wishCard(k); return `<button class="hot ${c ? 'on' : q ? 'want' : ''} ${FS.flash === j ? 'flash' : ''}" data-j="${j}" title="${esc(tLabel(t.id, j))}" style="left:${x / t.w * 100}%;top:${y / t.h * 100}%;width:${w / t.w * 100}%;height:${h / t.h * 100}%"></button>`; }).join('') : ''}${t.url && FS.tadj ? FS.tadj.cards.map(([x, y, w, h], j) => FS.tadj.off.has(j) ? '' : `<div class="adjbox ${FS.tadj.sel === j ? 'sel' : ''}" data-aj="${j}" style="left:${x / t.w * 100}%;top:${y / t.h * 100}%;width:${w / t.w * 100}%;height:${h / t.h * 100}%"><i class="adjh" data-ajh="${j}"></i></div>`).join('') : ''}</div></div>`;
