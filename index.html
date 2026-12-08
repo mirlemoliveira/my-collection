@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208054009';
+const BUILD = '20261208054442';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2385,11 +2385,11 @@ function openSugestao() {
   };
 }
 function openTrocarSenha() {
-  showModal(`<h2>Alterar senha</h2><div class="fields"><label class="full">Nova senha<input id="ts-1" type="password" minlength="6" autocomplete="new-password"></label><label class="full">Repita a nova senha<input id="ts-2" type="password" minlength="6" autocomplete="new-password"></label><p class="full note" id="ts-msg" style="margin:0"></p></div>
+  showModal(`<h2>Alterar senha</h2><div class="fields"><label class="full">Nova senha<input id="ts-1" type="password" minlength="8" autocomplete="new-password"></label><label class="full">Repita a nova senha<input id="ts-2" type="password" minlength="8" autocomplete="new-password"></label><p class="full note" id="ts-msg" style="margin:0"></p></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="ts-ok">Salvar senha</button></div>`);
   $('#ts-1').focus();
-  $('#ts-ok').onclick = async () => { const a = $('#ts-1').value, b = $('#ts-2').value; if (a.length < 6) return $('#ts-msg').textContent = 'Use pelo menos 6 caracteres.'; if (a !== b) return $('#ts-msg').textContent = 'As duas senhas não são iguais.';
-    const { error } = await Cloud.sb.auth.updateUser({ password: a }); if (error) return $('#ts-msg').textContent = error.message; closeModal(); toast('Senha alterada!'); };
+  $('#ts-ok').onclick = async () => { const a = $('#ts-1').value, b = $('#ts-2').value; if (a.length < 8) return $('#ts-msg').textContent = 'Use pelo menos 8 caracteres.'; if (a !== b) return $('#ts-msg').textContent = 'As duas senhas não são iguais.';
+    const { error } = await Cloud.sb.auth.updateUser({ password: a }); if (error) return $('#ts-msg').textContent = erroSenha(error); closeModal(); toast('Senha alterada!'); };
 }
 function openTrocarEmail() {
   showModal(`<h2>Alterar e-mail</h2><div class="fields"><label class="full">Novo e-mail<input id="te-1" type="email" autocomplete="email"></label><p class="full note" style="margin:0">Vamos mandar um link de confirmação. A troca só vale depois que você clicar nele.</p><p class="full note" id="te-msg" style="margin:0"></p></div>
@@ -2733,7 +2733,7 @@ function renderLogin() {
     <h2>Entre ou crie sua conta</h2><p class="muted">Leva menos de um minuto.</p>
     ${LOGIN_GOOGLE ? `<button type="button" class="btn full gbtn" id="l-google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Entrar com Google</button><div class="ou"><span>ou com e-mail</span></div>` : ''}
     <input id="l-email" type="email" placeholder="E-mail" required autocomplete="email">
-    <input id="l-senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" autocomplete="current-password">
+    <input id="l-senha" type="password" placeholder="Senha" autocomplete="current-password">
     <button class="btn pri full" type="submit">Entrar</button>
     <button type="button" class="btn full" id="l-criar">Criar conta</button>
     <button type="button" class="btn ghost full" id="l-esqueci">Esqueci a senha</button>
@@ -2741,18 +2741,27 @@ function renderLogin() {
   $('#l-google') && ($('#l-google').onclick = async () => { say('Abrindo o Google…'); const { error } = await Cloud.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); if (error) say(error.message); });
   const em = () => $('#l-email').value.trim(), pw = () => $('#l-senha').value, say = t => { $('#l-msg').textContent = t; };
   $('#login').onsubmit = async e => { e.preventDefault(); say('Entrando…'); const { error } = await Cloud.sb.auth.signInWithPassword({ email: em(), password: pw() }); if (error) say(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message); else { $('#side').hidden = false; document.body.style.gridTemplateColumns = ''; } };
-  $('#l-criar').onclick = async () => { if (!em() || pw().length < 6) return say('Preencha o e-mail e uma senha com 6 caracteres ou mais.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection'} } }); if (error) return say(error.message); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
+  $('#l-criar').onclick = async () => { if (!em() || pw().length < 8) return say('Preencha o e-mail e uma senha com 8 caracteres ou mais.'); say('Criando…'); const { data, error } = await Cloud.sb.auth.signUp({ email: em(), password: pw(), options: { emailRedirectTo: location.origin + location.pathname, data: { app: 'my-collection'} } }); if (error) return say(erroSenha(error)); if (!data.session) say('Conta criada. Confira seu e-mail para confirmar e depois entre.'); };
   $('#l-esqueci').onclick = async () => { if (!em()) return say('Escreva seu e-mail primeiro.'); const { error } = await Cloud.sb.auth.resetPasswordForEmail(em(), { redirectTo: location.origin + location.pathname }); say(error ? error.message : 'Enviamos um link para trocar a senha.'); };
 }
 
+// Mensagens de senha do Supabase em português
+function erroSenha(e) {
+  const m = String(e?.message || e || ''), c = e?.code || '';
+  if (c === 'weak_password' || /pwned|leaked|known to be weak|data breach/i.test(m)) return 'Essa senha é muito comum ou já apareceu em vazamentos na internet. Escolha outra, com 8 caracteres ou mais.';
+  if (/at least \d+ characters|should be at least/i.test(m)) return 'A senha precisa ter 8 caracteres ou mais.';
+  if (/same.*(old|password)|different from the old/i.test(m)) return 'A nova senha precisa ser diferente da atual.';
+  if (/already registered|already been registered/i.test(m)) return 'Esse e-mail já tem conta. Use Entrar ou Esqueci a senha.';
+  return m;
+}
 function renderNovaSenha() {
   $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
   $('#main').innerHTML = `<form class="login card" id="nsenha"><h2>Nova senha</h2><p class="muted">Escolha a nova senha da sua conta.</p>
-    <input id="n-senha" type="password" placeholder="Nova senha (mínimo 6 caracteres)" minlength="6" required autocomplete="new-password">
+    <input id="n-senha" type="password" placeholder="Nova senha (mínimo 8 caracteres)" minlength="8" required autocomplete="new-password">
     <button class="btn pri full" type="submit">Salvar senha</button><p class="note" id="n-msg"></p></form>`;
   $('#nsenha').onsubmit = async e => {
     e.preventDefault(); const { error } = await Cloud.sb.auth.updateUser({ password: $('#n-senha').value });
-    if (error) return $('#n-msg').textContent = error.message;
+    if (error) return $('#n-msg').textContent = erroSenha(error);
     $('#side').hidden = false; document.body.style.gridTemplateColumns = ''; history.replaceState(null, '', location.pathname); boot();
   };
 }
