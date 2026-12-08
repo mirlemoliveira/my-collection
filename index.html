@@ -528,7 +528,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208012443';
+const BUILD = '20261208012852';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -540,6 +540,10 @@ const norm = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowe
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const fm = v => BRL.format(+v || 0);
+// campo de dinheiro: a pessoa digita só os números e a vírgula entra sozinha (4500 → 45,00)
+const moneyFmt = v => v == null || v === '' || isNaN(+v) ? '' : (+v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const parseMoney = t => { const v = parseFloat(String(t ?? '').replace(/\./g, '').replace(',', '.')); return isNaN(v) ? NaN : Math.round(v * 100) / 100; };
+document.addEventListener('input', e => { const t = e.target; if (!t.classList?.contains('money')) return; const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, ''); t.value = d ? moneyFmt(+d / 100) : ''; }, true);
 const r2 = v => Math.round((+v || 0) * 100) / 100;
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -1163,7 +1167,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         <label>Estado<select id="f-estado"><option value="tenho">⭐ Tenho</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
         <label id="f-qtd-l">Quantidade (cópias)<input type="number" id="f-qtd" min="1" max="99" value="${c.qtd || 1}"></label>
-        <label id="f-valor-l">Valor do item (R$, opcional)<input type="text" inputmode="decimal" id="f-valor" placeholder="0,00" value="${c.valor != null ? String(c.valor).replace('.', ',') : ''}" autocomplete="off"></label>
+        <label id="f-valor-l">Valor do item (R$, opcional)<input type="text" inputmode="numeric" class="money" id="f-valor" placeholder="0,00" value="${moneyFmt(c.valor)}" autocomplete="off"></label>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : (c.pasta_id || ''), isNew)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
       </div>
@@ -1205,7 +1209,7 @@ function openCard(id, preset = {}, presetBlob = null) {
       }
       if (c.estado === 'quero') c.lista_id = await listaFromForm('f-lista', 'f-lista-nova');
       if (c.estado === 'caminho' || c.estado === 'naotenho') c.pasta_id = await pastaFromForm(c.membro);
-      { const v = parseFloat(String($('#f-valor').value || '').replace(/\./g, '').replace(',', '.')); c.valor = ['tenho', 'caminho'].includes(c.estado) && !isNaN(v) ? Math.round(v * 100) / 100 : (c.estado === 'quero' ? null : c.valor ?? null); }
+      { const v = parseMoney($('#f-valor').value); c.valor = ['tenho', 'caminho'].includes(c.estado) && !isNaN(v) ? Math.round(v * 100) / 100 : (c.estado === 'quero' ? null : c.valor ?? null); }
       if (c.estado === 'tenho') { c.pasta_id = await pastaFromForm(c.membro); c.qtd = Math.max(1, Math.min(99, parseInt($('#f-qtd').value) || 1)); }
       const link = $('#f-link').value.trim();
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
@@ -1865,7 +1869,7 @@ function openItem(id, preset = {}, presetBlob = null) {
         ${f('membro', 'Membro')}${f('tipo', 'POB / loja')}${f('album', 'Álbum / era')}${f('versao', 'Versão')}
         <label class="full">Observação<input id="i-obs" value="${esc(i.obs)}"></label>
         <fieldset><legend>Valores e pagamentos (R$)</legend>
-          ${LINES.map(([k, l]) => `<div style="display:flex;flex-direction:column;gap:6px"><label>${k === 'item' ? 'Valor do item' : l}<input type="number" inputmode="decimal" step="0.01" min="0" id="v-${k}" value="${i.valores[k] ?? ''}" placeholder="0,00"></label>
+          ${LINES.map(([k, l]) => `<div style="display:flex;flex-direction:column;gap:6px"><label>${k === 'item' ? 'Valor do item' : l}<input type="text" inputmode="numeric" class="money" id="v-${k}" value="${moneyFmt(i.valores[k] || null)}" placeholder="0,00"></label>
             <label class="pg"><input type="checkbox" id="p-${k}" ${i.pagos[k] ? 'checked' : ''}> Pago</label></div>`).join('')}
         </fieldset>
         <label>Prazo de pagamento (opcional)<input type="date" id="i-prazo" value="${esc(i.prazo || (!src ? c.prazo || '' : ''))}"></label>
@@ -1887,7 +1891,7 @@ function openItem(id, preset = {}, presetBlob = null) {
       for (const k of ['membro', 'tipo', 'album', 'versao', 'obs']) i[k] = $('#i-' + k).value.trim();
       i.prazo = $('#i-prazo').value || null;
       i.rastreio = $('#i-rastreio').value.replace(/\s/g, '').toUpperCase() || null; i.transportadora = $('#i-transp').value || (ehCorreios(i.rastreio) ? 'correios' : null);
-      LINES.forEach(([k]) => { const v = parseFloat(String($('#v-' + k).value).replace(',', '.')); i.valores[k] = isNaN(v) ? 0 : r2(v); const ck = $('#p-' + k).checked; i.pagos[k] = ck ? (i.pagos[k] || today()) : null; });
+      LINES.forEach(([k]) => { const v = parseMoney($('#v-' + k).value); i.valores[k] = isNaN(v) ? 0 : r2(v); const ck = $('#p-' + k).checked; i.pagos[k] = ck ? (i.pagos[k] || today()) : null; });
       const et = $('#i-etapa').value;
       const finish = async x => { if (et === 'aguardando') x.etapa = 'aguardando'; else await setEtapa(x, et); await save('ceg_itens', x); };
       if (blobs.length <= 1) { if (blobs[0]) await setImg(i, blobs[0]); await finish(i); }
@@ -2020,11 +2024,11 @@ function viewPerfil() {
   const vazio = aba === 'rep' ? 'Coloque aqui os itens das suas CEGs (ou avulsos) que você quer repassar, com o valor e o nome da CEG.' : aba === 'wts' ? 'Escolha da sua coleção os PCs que você quer vender e coloque o valor de cada um.' : aba === 'wtt' ? 'Escolha da sua coleção os PCs que você quer trocar.' : 'Os PCs da sua wishlist aparecem aqui. Marque os que quer colocar na imagem.';
   const tile = c => { const on = sel.has(c.id);
     return `<div class="pc vpc ${on ? 'picked' : ''}"><button class="vchk" data-vpick="${c.id}" aria-label="Marcar">${on ? ic('check', 15) : ''}</button>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div>
-      ${aba === 'wts' ? `<label class="vpreco">R$<input type="number" inputmode="decimal" min="0" step="0.01" data-vpreco="${c.id}" value="${c.venda ?? ''}"></label>` : ''}
-      ${aba === 'rep' ? `<label class="vpreco">R$<input type="number" inputmode="decimal" min="0" step="0.01" data-vrep="${c.id}" value="${c.repasse ?? ''}"></label>${c.itemId ? `<small class="muted vceg">CEG: ${esc(c.repCeg)}</small>` : `<label class="vceg2">CEG<input data-vrepceg="${c.id}" value="${esc(c.repasse_ceg || '')}" placeholder="nome da CEG"></label>`}` : ''}
+      ${aba === 'wts' ? `<label class="vpreco">R$<input type="text" inputmode="numeric" class="money" data-vpreco="${c.id}" value="${moneyFmt(c.venda)}" placeholder="0,00"></label>` : ''}
+      ${aba === 'rep' ? `<label class="vpreco">R$<input type="text" inputmode="numeric" class="money" data-vrep="${c.id}" value="${moneyFmt(c.repasse)}" placeholder="0,00"></label>${c.itemId ? `<small class="muted vceg">CEG: ${esc(c.repCeg)}</small>` : `<label class="vceg2">CEG<input data-vrepceg="${c.id}" value="${esc(c.repasse_ceg || '')}" placeholder="nome da CEG"></label>`}` : ''}
       <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'rep' ? `<button class="btn ok sm" data-vrepok="${c.id}">${ic('check', 15)} Repassado</button><button class="iconbtn" data-vreptira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
   return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba === 'rep' ? `<button class="btn soft" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + vitrineLinkHtml() + tabs +
-    (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn ghost sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? 'Desmarcar todos' : 'Marcar todos'}</button><span class="muted sm">Marcados entram na imagem.</span></div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
+    (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn soft sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? '☐ Desmarcar todos' : '☑ Selecionar todos'}</button><span class="muted sm">Marcados entram na imagem.</span></div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
       : `<div class="empty card"><h2>Nada aqui ainda</h2><p>${vazio}</p><div class="row" style="justify-content:center">${aba === 'rep' ? `<button class="btn pri" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn pri" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : `<button class="btn pri" data-go="wishlist">${ic('heart', 18)} Ir para a wishlist</button>`}<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button></div><p class="note">Item avulso é um PC que entra só na vitrine, sem ir para a sua coleção${aba === 'wtb' ? ' nem para a wishlist' : ''}.</p></div>`);
 }
 function openVitrineAddCeg() {
@@ -2052,7 +2056,7 @@ function openVitrineAdd() {
   };
 }
 // imagem da vitrine
-async function vitrineCanvas(aba, itens, fmt, tema, titulo) {
+async function vitrineCanvas(aba, itens, fmt, tema, titulo, rod = null) {
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', font = getComputedStyle(document.body).fontFamily, s = state.settings;
   const W = fmt === 'x' ? 1600 : 1080, H = fmt === 'story' ? 1920 : fmt === 'x' ? 900 : 1080;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), dark = tema === 'escuro';
@@ -2088,8 +2092,8 @@ async function vitrineCanvas(aba, itens, fmt, tema, titulo) {
   }
   // rodapé
   x.textAlign = 'left'; x.fillStyle = sub; x.font = `700 28px ${font}`;
-  const quem = s.arroba ? '@' + s.arroba.replace(/^@/, '') : (s.nome || '');
-  x.fillText([quem, 'DM aberta'].filter(Boolean).join('  ·  '), 60, H - (fmt === 'story' ? 90 : 46));
+  const arr = rod ? rod.arroba : s.arroba, quem = arr ? '@' + String(arr).trim().replace(/^@/, '') : (rod ? '' : (s.nome || ''));
+  x.fillText([quem, rod ? rod.msg : 'DM aberta'].filter(Boolean).join('  ·  '), 60, H - (fmt === 'story' ? 90 : 46));
   x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('my collection', W - 96, H - (fmt === 'story' ? 90 : 46)); heart(x, W - 72, H - (fmt === 'story' ? 116 : 72), 24);
   return { canvas: c, falhou };
 }
@@ -2103,6 +2107,8 @@ function openVitrineImg() {
   let fmt = 'quadrado', tema = 'fofo';
   showModal(`<h2>Imagem da vitrine</h2>
     <div class="fields"><label class="full">Frase do título<input id="v-tit" value="${esc(({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro', rep: 'Repasse' })[aba])}"></label>
+      <label>@ na imagem<input id="v-arroba" value="${esc(state.settings.vArroba ?? (state.settings.arroba ? '@' + state.settings.arroba.replace(/^@/, '') : ''))}" placeholder="@seuuser"></label>
+      <label>Mensagem no rodapé<input id="v-msg" value="${esc(state.settings.vMsg ?? 'DM aberta')}" placeholder="DM aberta"></label>
       <div class="full"><p class="note" style="margin:0 0 8px">Formato</p><div class="seg" id="vfmt"><button type="button" data-f="quadrado" class="on">Quadrado (post)</button><button type="button" data-f="x">Horizontal (X)</button><button type="button" data-f="story">Vertical (story)</button></div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="vtema">${BIMG_TEMAS.map(([k, l], i) => `<button type="button" data-t="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div></div>
       <div class="full bprev" id="vprev"><p class="muted">Montando a prévia…</p></div>
@@ -2110,9 +2116,10 @@ function openVitrineImg() {
       <div class="full"><button type="button" class="btn soft sm" id="v-copiar">${ic('copy', 15)} Copiar legenda</button></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="vshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="vdown">${ic('down', 16)} Baixar</button></div>`);
   let gen = 0, ultimo = null;
-  const prev = async () => { const my = ++gen; const r = await vitrineCanvas(aba, itens, fmt, tema, $('#v-tit').value.trim()); if (my !== gen || !$('#vprev')) return; ultimo = r.canvas; $('#vprev').innerHTML = ''; r.canvas.className = 'bprevimg'; $('#vprev').append(r.canvas);
+  const prev = async () => { const my = ++gen; const r = await vitrineCanvas(aba, itens, fmt, tema, $('#v-tit').value.trim(), { arroba: $('#v-arroba').value, msg: $('#v-msg').value.trim() }); if (my !== gen || !$('#vprev')) return; ultimo = r.canvas; $('#vprev').innerHTML = ''; r.canvas.className = 'bprevimg'; $('#vprev').append(r.canvas);
     if (r.falhou.length) $('#vprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(r.falhou)].join(', '))}. Essas fotos vêm de link de outro site. Trocar o scan por uma foto da galeria resolve.</p>`); };
   let tT; $('#v-tit').oninput = () => { clearTimeout(tT); tT = setTimeout(prev, 300); };
+  for (const [id, k] of [['v-arroba', 'vArroba'], ['v-msg', 'vMsg']]) $('#' + id).oninput = e => { state.settings[k] = e.target.value; clearTimeout(tT); tT = setTimeout(() => { prev(); store.saveSettings(state.settings).catch(() => { }); }, 400); };
   $('#vfmt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; fmt = b.dataset.f; $$('#vfmt button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
   $('#vtema').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#vtema button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
   $('#v-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#v-leg').value); toast('Legenda copiada'); } catch { $('#v-leg').select(); toast('Selecionei a legenda: é só copiar'); } };
@@ -3500,9 +3507,9 @@ document.addEventListener('change', async e => {
   else if (t.id === 'b-emoji') { const b = curBinder(); state.settings.binderSemEmoji = { ...(state.settings.binderSemEmoji || {}), [b.id]: !t.checked }; try { await store.saveSettings(state.settings); } catch { } render(); }
   else if (t.id === 'csort') { state.csort = t.value; fillCeg(); }
   else if (t.id === 's-dark') { state.settings.dark = t.checked; saveSettingsSoon(); }
-  else if (t.dataset?.vrep) { const id = t.dataset.vrep, v = parseFloat(String(t.value).replace(',', '.')), val = isNaN(v) ? 0 : r2(v); const o = id.startsWith('i:') ? state.ceg_itens.find(y => y.id === id.slice(2)) : state.cards.find(y => y.id === id); o.repasse = val; clearTimeout(t._t); t._t = setTimeout(() => save(id.startsWith('i:') ? 'ceg_itens' : 'cards', o), 500); }
+  else if (t.dataset?.vrep) { const id = t.dataset.vrep, v = parseMoney(t.value), val = isNaN(v) ? 0 : r2(v); const o = id.startsWith('i:') ? state.ceg_itens.find(y => y.id === id.slice(2)) : state.cards.find(y => y.id === id); o.repasse = val; clearTimeout(t._t); t._t = setTimeout(() => save(id.startsWith('i:') ? 'ceg_itens' : 'cards', o), 500); }
   else if (t.dataset?.vrepceg) { const c = state.cards.find(y => y.id === t.dataset.vrepceg); c.repasse_ceg = t.value.trim(); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
-  else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseFloat(String(t.value).replace(',', '.')); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
+  else if (t.dataset?.vpreco) { const c = state.cards.find(y => y.id === t.dataset.vpreco); const v = parseMoney(t.value); c.venda = isNaN(v) ? 0 : r2(v); clearTimeout(t._t); t._t = setTimeout(() => save('cards', c), 500); }
   else if (t.id === 'wl-fonte') { const b = wlBoard(); b.fonte = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.fontFamily = t.value ? `'${fonteOf(t.value)[1]}'` : ''; }
   else if (t.dataset?.wlctl) { wlBoard()[t.dataset.wlctl] = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.setProperty(t.dataset.wlctl === 'corTit' ? '--wct' : '--wcx', t.value); }
   else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
