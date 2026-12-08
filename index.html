@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208061112';
+const BUILD = '20261208061146';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2360,7 +2360,7 @@ async function fillEspaco() {
   const lim = e.limite, pct = lim ? Math.min(100, e.bytes / lim * 100) : 0, cor = pct >= 90 ? '#dc2626' : pct >= 70 ? '#f59e0b' : 'var(--accent)';
   el.innerHTML = lim ? `<p class="espnum"><b>${mb(e.bytes)}</b> de <b>1 GB</b> usados · ${n(e.arquivos)} ${e.arquivos === 1 ? 'arquivo' : 'arquivos'}</p>
     <div class="espbar"><i style="width:${Math.max(pct, e.bytes ? 1 : 0)}%;background:${cor}"></i></div>
-    <p class="muted sm">${pct >= 90 ? '<b style="color:#dc2626">Seu espaço está quase cheio.</b> Apague fotos de PCs que você não tem mais ou comprovantes antigos das CEGs para liberar espaço.' : `Cabem ainda cerca de <b>${n(Math.floor((lim - e.bytes) / 102400))}</b> fotos de PCs.`} Fotos de PCs, fundos, wishlist e comprovantes das CEGs contam aqui. Os templates do site não contam.</p>`
+    <p class="muted sm">${pct >= 90 ? '<b style="color:#dc2626">Seu espaço está quase cheio.</b> Apague fotos de PCs que você não tem mais para liberar espaço.' : `Cabem ainda cerca de <b>${n(Math.floor((lim - e.bytes) / 102400))}</b> fotos de PCs.`} Contam aqui as fotos dos PCs, da wishlist, da vitrine e as imagens de fundo. Os templates do site não contam.</p>`
     : `<p class="espnum"><b>${mb(e.bytes)}</b> usados · ${n(e.arquivos)} arquivos</p><p class="muted sm">Conta de administradora: sem limite.</p>`;
 }
 function openExcluirConta() {
