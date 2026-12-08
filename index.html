@@ -497,7 +497,7 @@ input[type=color]{padding:3px;height:42px}
 .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px}.sliders label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .pbadge{position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}.pbadge.cam{background:#3b82f6}.pbadge.falta{background:#ef4444}.pbadge.emo{background:#fff;font-size:12px;line-height:1}
 .pocket.b-falta img,.pcard .ph+.pbadge.falta~*{}.pocket.b-falta img{opacity:.55;filter:grayscale(.6)}.pcard{position:relative}
-.pfil{margin-bottom:8px}.pfil button{font-size:12px;padding:6px 10px}
+.pfil{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}.pfil button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:7px 2px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.15;text-align:center}.pfil button span{font-size:17px;line-height:1}.pfil button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent)}.plist>.note{grid-column:1/-1;text-align:center;margin:18px 0}.panel>h3{text-align:center}.panel>.note{text-align:center}
 .pocket .x.ed{left:4px;right:auto}
 .gradebtns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .vermais{margin-top:8px}
@@ -575,9 +575,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208180221';
+const BUILD = '20261208180323';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minha coleção → Binders|agora dá para colocar uma foto de capa no binder, ver como fica e baixar a imagem da capa.';
+const NOVIDADE = 'Minha coleção|ícones novos nas abas e, no binder, o filtro Quero no painel Sua coleção.';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -604,6 +604,11 @@ const pf = (a, b) => pct(a, b).toLocaleString('pt-BR') + '%';
 const kb = n => n > 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
 
 const P = {
+  t_pc: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8.3 17.5c.8-2.1 2.1-3.2 3.7-3.2s2.9 1.1 3.7 3.2"/>',
+  t_album: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M7.5 9.2a5.5 5.5 0 0 1 3-2.4M16.5 14.8a5.5 5.5 0 0 1-3 2.4"/>',
+  t_light: '<circle cx="12" cy="7.5" r="5"/><path d="M10 7.2l1.3 1.3 2.7-2.7"/><path d="M10.5 12.3l.4 2.2h2.2l.4-2.2M11 14.5v6.3a1 1 0 0 0 2 0v-6.3"/>',
+  t_merch: '<path d="M8.5 3.5 3.5 6.3l1.8 3.9 2.7-1.1v11.4h8V9.1l2.7 1.1 1.8-3.9-5-2.8c-.6 1.5-2 2.4-3.5 2.4s-2.9-.9-3.5-2.4z"/>',
+  t_binder: '<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><path d="M9 2.5v19"/><path d="M3 7.5h3.5M3 12h3.5M3 16.5h3.5"/>',
   sair: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/>',
   home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
@@ -1189,7 +1194,7 @@ function pcTile(c, placed) {
     ${c.estado !== 'vitrine' ? `<i class="embadge" title="${esc((ESTADOS.find(e => e[0] === estOf(c)) || [])[2] || '')}">${estEmoji(c)}</i>` : ''}${placed?.has?.(c.id) ? '<i class="badge r">no binder</i>' : ''}${(c.qtd || 1) > 1 ? `<i class="qtd">×${c.qtd}</i>` : ''}</button>`;
 }
 // Abas da coleção: cada tipo de item tem a sua (photocard é o padrão, sem tipo salvo)
-const COL_ABAS = [['pcs', 'Photocards', 'album', 'Adicionar photocards', null], ['album', 'Álbuns', 'disco', 'Adicionar álbuns', 'album'], ['lightstick', 'Lightsticks', 'brilho', 'Adicionar lightsticks', 'lightstick'], ['merch', 'Merchs', 'bag', 'Adicionar merchs', 'merch'], ['binders', 'Binders', 'book', 'Adicionar photocards', null]];
+const COL_ABAS = [['pcs', 'Photocards', 't_pc', 'Adicionar photocards', null], ['album', 'Álbuns', 't_album', 'Adicionar álbuns', 'album'], ['lightstick', 'Lightsticks', 't_light', 'Adicionar lightsticks', 'lightstick'], ['merch', 'Merchs', 't_merch', 'Adicionar merchs', 'merch'], ['binders', 'Binders', 't_binder', 'Adicionar photocards', null]];
 const TIPO_NOME = { album: 'álbum', lightstick: 'lightstick', merch: 'merch' };
 const colAba = () => COL_ABAS.find(a => a[0] === state.sub) || COL_ABAS[0];
 const tipoAba = () => colAba()[4];
@@ -1480,7 +1485,7 @@ function slotObj(v) {
 const BOLSO_EMO = { tenho: ['⭐', 'Tenho'], cam: ['✈️', 'A caminho'], falta: ['😢', 'Não tenho'] };
 const bSemEmoji = b => !!(b && state.settings.binderSemEmoji?.[b.id]);
 const badgeBolso = (c, b) => !c || bSemEmoji(b) ? '' : `<span class="pbadge emo" title="${BOLSO_EMO[c.tipoBolso || 'tenho'][1]}">${BOLSO_EMO[c.tipoBolso || 'tenho'][0]}</span>`;
-const PFILTROS = [['tenho', 'Tenho'], ['cam', 'A caminho'], ['falta', 'Não tenho']];
+const PFILTROS = [['tenho', '⭐', 'Tenho'], ['cam', '✈️', 'A caminho'], ['quero', '💗', 'Quero'], ['falta', '😢', 'Não tenho']];
 function viewBinder() {
   const b = curBinder();
   if (!b) return `<div class="empty card"><h2>Nenhum binder ainda</h2><p>Crie um binder e escolha quantos bolsos tem cada página.</p><button class="btn pri" data-act="novo-binder">${ic('plus', 18)} Novo binder</button></div>`;
@@ -1496,7 +1501,7 @@ function viewBinder() {
       </div>
       <aside class="panel card">
         <h3>Sua coleção</h3>
-        <div class="seg pfil">${PFILTROS.map(([k, l]) => `<button type="button" data-pfil="${k}" class="${(state.pfil || 'tenho') === k ? 'on' : ''}">${k === 'cam' ? ic('plane', 13) + ' ' : k === 'falta' ? ic('x', 12) + ' ' : ''}${l}</button>`).join('')}</div>
+        <div class="pfil">${PFILTROS.map(([k, e, l]) => `<button type="button" data-pfil="${k}" class="${(state.pfil || 'tenho') === k ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}</div>
         <label class="search">${ic('search', 18)}<input id="pq" type="search" placeholder="Buscar…" value="${esc(state.pq)}"></label>
         <select id="pm"><option value="">Todos os membros</option>${membros().map(m => `<option>${esc(m)}</option>`).join('')}</select>
         <label class="ck"><input type="checkbox" id="phide" ${state.hide ? 'checked' : ''}> Esconder os que já estão neste binder</label>
@@ -1509,7 +1514,7 @@ function panelCards(b) {
   const inB = new Set(Object.values(b.slots)), f = state.pfil || 'tenho';
   if (f === 'cam') return [...sorted(state.cards.filter(c => c.estado === 'caminho' && !c.tipo && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: 'cam' })), ...state.ceg_itens.filter(i => cegOf(i) && pend(i) <= 0 && tot(i) > 0 && i.etapa !== 'recebido' && matches(i, state.pq, state.pm, '') && !(state.hide && inB.has('i:' + i.id))).map(i => ({ id: 'i:' + i.id, membro: i.membro, album: i.album, versao: i.versao, pob: i.tipo, img: i.img, tipoBolso: 'cam' }))];
   const cams = f === 'cam' ? [] : null;
-  return sorted(state.cards.filter(c => !c.tipo && (f === 'falta' ? (c.estado === 'quero' || c.estado === 'naotenho') : ehMeu(c)) && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f }));
+  return sorted(state.cards.filter(c => !c.tipo && (f === 'quero' ? c.estado === 'quero' : f === 'falta' ? c.estado === 'naotenho' : ehMeu(c)) && matches(c, state.pq, state.pm, '') && !(state.hide && inB.has(c.id)))).map(c => ({ ...c, tipoBolso: f === 'quero' ? 'falta' : f }));
 }
 function capaHtml(b) {
   return `<div class="bcapa est-${b.estilo || 'lisa'}" style="--bc:${bCor(b)}"><div class="bcapa-lomb"><i></i><i></i><i></i></div><div class="bcapa-frente">${b.capa ? `<img src="${esc(b.capa)}" alt="Capa do binder" referrerpolicy="no-referrer">` : `<div class="bcapa-vazia"><b>${esc(b.nome)}</b><small>Sem foto de capa ainda</small><button class="btn sm" data-act="capa-foto">${ic('image', 15)} Escolher foto da capa</button></div>`}</div></div>
@@ -1544,7 +1549,7 @@ function fillPanel(b = curBinder()) {
   if (!$('#plist')) return;
   const inB = new Set(Object.values(b.slots));
   $('#plist').innerHTML = panelCards(b).map(c => `<button class="pcard ${inB.has(c.id) ? 'in' : ''} ${state.pick?.type === 'card' && state.pick.id === c.id ? 'pick' : ''}" data-card="${c.id}" draggable="true" title="${esc([c.membro, c.album, c.versao, c.pob].filter(Boolean).join(' · '))}">
-      ${phOf(c)}${badgeBolso(c)}<small>${esc(c.membro || '')}</small></button>`).join('') || `<p class="note">${(state.pfil || 'tenho') === 'cam' ? 'Nenhum item pago a caminho nas suas CEGs.' : (state.pfil || 'tenho') === 'falta' ? 'Sua wishlist está vazia.' : 'Nenhum PC aqui.'}</p>`;
+      ${phOf(c)}${badgeBolso(c)}<small>${esc(c.membro || '')}</small></button>`).join('') || `<p class="note">${(state.pfil || 'tenho') === 'cam' ? 'Nenhum item pago a caminho nas suas CEGs.' : (state.pfil || 'tenho') === 'quero' ? 'Sua wishlist está vazia.' : (state.pfil || 'tenho') === 'falta' ? 'Nenhum PC marcado como “Não tenho”.' : 'Nenhum PC aqui.'}</p>`;
 }
 const saveT = {};
 function saveBinderSoon(b) { clearTimeout(saveT[b.id]); saveT[b.id] = setTimeout(() => store.save('binders', b).catch(e => toast('Não consegui salvar o binder: ' + (e.message || e), 5000)), 400); }
