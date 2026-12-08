@@ -332,7 +332,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .cfmbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.cfmbtns button{font:inherit;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;border:2px solid #e5e0ee}
 .cfmnao{background:#fff;color:#2a1f3a}.cfmsim{background:#e11d48;border-color:#e11d48!important;color:#fff}
 @media(max-width:640px){.folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
+.sugresp{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--soft2);border-radius:8px;font-size:13px}.sugorig{margin:6px 0 12px;padding:10px 12px;border-left:3px solid var(--line);background:var(--soft2);border-radius:8px;white-space:pre-wrap;font-size:14px}.adm-list{padding:18px}.adm-list h3{margin:0 0 10px}
 .adm-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 110px 56px 56px 110px 168px;gap:10px;padding:9px 4px;border-top:1px solid var(--line,#e8e2f5);font-size:14px;align-items:center}
 .adm-h{font-size:12px;color:var(--muted);border-top:0;text-transform:uppercase;letter-spacing:.04em}
 .adm-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-row>:not(:first-child){text-align:center;justify-self:center}.adm-row>:last-child{display:flex;align-items:center;justify-content:flex-end;gap:4px;justify-self:end;text-align:right}.adm-mail em{color:var(--muted);font-style:normal;font-size:12px}
@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208215254';
+const BUILD = '20261208224718';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Buscar itens|templates';
+const NOVIDADE = 'Administração|responder sugestões';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -3249,7 +3249,34 @@ function viewAdmin() {
   return top('Administração', 'Quem se cadastrou no My Collection Kpop. Só você vê esta página.') +
     `<div id="adm"><div class="empty">Carregando…</div></div>`;
 }
-let admFiltra = null;
+let admFiltra = null, ADMSUGS = [];
+// Responder uma sugestão ou problema: a administradora escreve (ou pede um rascunho à IA, revisa) e a resposta chega no sininho da pessoa
+function abrirResposta(id) {
+  const x = ADMSUGS.find(s => s.id === id); if (!x) return;
+  const prob = /^\[Problema\]/.test(x.texto || ''), txt = (x.texto || '').replace(/^\[(Problema|Sugestão)\]\s*/, '');
+  showModal(`<h2 data-noi18n>💬 Responder ${prob ? 'problema' : 'sugestão'}</h2>
+    <div data-noi18n><p class="muted sm" style="margin:0 0 4px">${esc(x.email || '')} · ${new Date(x.created_at).toLocaleDateString(MOEDA.loc)}</p>
+    <blockquote class="sugorig">${esc(txt)}</blockquote>
+    <div class="fields"><label class="full">O que você quer dizer? <small class="muted">(opcional, a IA usa como guia)</small><input id="rs-inst" placeholder="ex.: já fizemos; vamos analisar; ainda não dá para fazer" autocomplete="off"></label>
+      <div class="full row" style="gap:6px"><button type="button" class="btn soft sm" id="rs-ia">✨ Gerar resposta com IA</button><button type="button" class="btn ghost sm" id="rs-ia-curta">✨ Versão curta</button><span class="muted sm" id="rs-st"></span></div>
+      <label class="full">Resposta (a pessoa recebe no sininho)<textarea id="rs-txt" rows="6" maxlength="600" placeholder="Escreva a resposta ou gere com a IA e ajuste.">${esc(x.resposta || '')}</textarea><small class="muted" id="rs-n"></small></label></div></div>
+    <div class="actions" data-noi18n><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="rs-ok">Enviar resposta</button></div>`);
+  const conta = () => { $('#rs-n').textContent = `${$('#rs-txt').value.length}/600`; }; $('#rs-txt').oninput = conta; conta();
+  const gera = async tom => {
+    const st = $('#rs-st'); $('#rs-ia').disabled = $('#rs-ia-curta').disabled = true; st.textContent = 'Escrevendo…';
+    try { const { data, error } = await Cloud.sb.functions.invoke('colecao-ia', { body: { tipo: 'resposta', texto: txt, problema: prob, instrucao: $('#rs-inst').value.trim(), tom } });
+      if (error || !data?.texto) throw new Error(data?.erro || error?.message || 'sem resposta'); $('#rs-txt').value = data.texto; conta(); st.textContent = 'Revise antes de enviar.';
+    } catch (e) { st.textContent = 'Não consegui gerar agora: ' + (e.message || e); }
+    $('#rs-ia').disabled = $('#rs-ia-curta').disabled = false;
+  };
+  $('#rs-ia').onclick = () => gera(''); $('#rs-ia-curta').onclick = () => gera('curta');
+  $('#rs-ok').onclick = async () => {
+    const t = $('#rs-txt').value.trim(); if (!t) return toast('Escreva a resposta primeiro'); const b = $('#rs-ok'); b.disabled = true; b.textContent = 'Enviando…';
+    const { error } = await Cloud.sb.rpc('admin_responder_sugestao', { p_id: id, p_texto: t });
+    if (error) { b.disabled = false; b.textContent = 'Enviar resposta'; return toast('Não consegui enviar: ' + error.message, 5000); }
+    closeModal(); toast('Resposta enviada! A pessoa vai ver no sininho 💜'); fillAdmin();
+  };
+}
 async function fillAdmin() {
   const box = $('#adm'); if (!box) return;
   const { data: al } = await Cloud.sb.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -3260,7 +3287,7 @@ async function fillAdmin() {
   ADMAV.err = 0; ADMAV.sug = (sg?.data || []).filter(x => !x.lida).length; atualizaSino();
   const apo = new Set((ap?.data || []).map(e => String(e).toLowerCase()));
   if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
-  const n = v => Number(v || 0).toLocaleString(MOEDA.loc), dt = v => v ? new Date(v).toLocaleDateString(MOEDA.loc) : '—', sugs = sg.data || [];
+  const n = v => Number(v || 0).toLocaleString(MOEDA.loc), dt = v => v ? new Date(v).toLocaleDateString(MOEDA.loc) : '—', sugs = sg.data || []; ADMSUGS = sugs;
   box.innerHTML = `<div class="stats">
       ${stat('user', '', 'Cadastros', n(d.total), `${n(d.confirmados)} com e-mail confirmado`)}
       ${stat('star', 'info', 'Novos em 7 dias', n(d.ult7), `${n(d.ult30)} nos últimos 30 dias`)}
@@ -3269,7 +3296,7 @@ async function fillAdmin() {
       ${stat('image', '', 'Fotos guardadas', n(d.fotos), `${Number(d.mb || 0).toLocaleString(MOEDA.loc)} MB no total`)}
     </div>
     <div class="card adm-list"><div class="sec" style="margin:0"><h3 style="margin:0">Sugestões e problemas ${d.sugestoes ? `<span class="chip bad">${n(d.sugestoes)} nova${d.sugestoes === 1 ? '' : 's'}</span>` : ''}</h3>${sugs.some(x => x.lida) ? `<button class="btn ghost sm" data-act="sug-limpar-lidas">${ic('trash', 15)} Limpar as lidas (${sugs.filter(x => x.lida).length})</button>` : ''}</div>
-      ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${(m => m ? `<span class="chip ${m[1] === 'Problema' ? 'bad' : 'ok'}">${m[1]}</span> ` + esc(x.texto.slice(m[0].length)) : esc(x.texto))(/^\[(Problema|Sugestão)\] /.exec(x.texto || ''))}</p></div><div class="row" style="gap:6px;flex:none">${x.atendida_em ? `<span class="chip ok">Atendida ${new Date(x.atendida_em).toLocaleDateString(MOEDA.loc)}</span>` : `<button class="btn pri sm" data-sugok="${x.id}" data-prob="${/^\[Problema\]/.test(x.texto || '') ? 1 : 0}">${ic('check', 15)} ${/^\[Problema\]/.test(x.texto || '') ? 'Resolvido' : 'Atendida'}</button>`}<button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button><button class="btn ghost sm" data-sugdel="${x.id}" title="Limpar: tira da lista">${ic('trash', 15)} Limpar</button></div></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
+      ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${(m => m ? `<span class="chip ${m[1] === 'Problema' ? 'bad' : 'ok'}">${m[1]}</span> ` + esc(x.texto.slice(m[0].length)) : esc(x.texto))(/^\[(Problema|Sugestão)\] /.exec(x.texto || ''))}</p>${x.resposta ? `<p class="sugresp"><b>💬 Sua resposta (${dt(x.respondida_em)}):</b> ${esc(x.resposta)}</p>` : ''}</div><div class="row" style="gap:6px;flex:none"><button class="btn soft sm" data-sugresp="${x.id}">💬 ${x.resposta ? 'Responder de novo' : 'Responder'}</button>${x.atendida_em ? `<span class="chip ok">Atendida ${new Date(x.atendida_em).toLocaleDateString(MOEDA.loc)}</span>` : `<button class="btn pri sm" data-sugok="${x.id}" data-prob="${/^\[Problema\]/.test(x.texto || '') ? 1 : 0}">${ic('check', 15)} ${/^\[Problema\]/.test(x.texto || '') ? 'Resolvido' : 'Atendida'}</button>`}<button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button><button class="btn ghost sm" data-sugdel="${x.id}" title="Limpar: tira da lista">${ic('trash', 15)} Limpar</button></div></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
     </div>
     <div class="card adm-list"><div class="sec" style="margin:0"><h3 style="margin:0">Erros no site ${erros.length ? `<span class="chip bad">${erros.length}</span>` : '<span class="chip ok">nenhum</span>'}</h3>${erros.length ? '<button class="btn ghost sm" data-act="admin-limpar-erros">Limpar lista</button>' : ''}</div>
       <p class="muted sm" style="margin:4px 0 8px">Quando algo dá errado na tela de alguém, aparece aqui (os 100 mais recentes). Ajuda a achar problemas antes das reclamações.</p>
@@ -4448,6 +4475,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-lang]'))) { const l = x.dataset.lang; try { localStorage.setItem('mc-lang', l); } catch { } if (store === Cloud && state.settings) { state.settings.idioma = l; try { await store.saveSettings(state.settings); } catch { } } if (l === LANG) { $('#langpop')?.remove(); return; } location.reload(); return; }
   if ((x = A('[data-cfgtab]'))) { state.cfgTab = x.dataset.cfgtab; $$('[data-cfgtab]').forEach(b => b.classList.toggle('on', b === x)); const st = $('.sets'); if (st) st.dataset.cfgsec = state.cfgTab; return; }
   if ((x = A('[data-admpg]'))) { state.admPg = (state.admPg || 0) + +x.dataset.admpg; admFiltra?.(); $('#adm-pag-t')?.scrollIntoView({ block: 'nearest' }); return; }
+  if ((x = A('[data-sugresp]'))) return abrirResposta(x.dataset.sugresp);
   if ((x = A('[data-sugdel]'))) { if (!armed(x, 'Toque de novo para limpar')) return; const { error } = await Cloud.sb.rpc('admin_apagar_sugestoes', { p_ids: [x.dataset.sugdel] }); if (error) return toast('Não consegui limpar: ' + error.message, 4000); x.closest('.sug')?.remove(); toast('Limpo'); return; }
   if ((x = A('[data-sugok]'))) { const prob = x.dataset.prob === '1'; if (!(await confirma(prob ? 'Marcar como resolvido?' : 'Marcar sugestão como atendida?', prob ? 'A pessoa recebe no sininho: "Problema resolvido ✅ — o problema que você nos contou foi resolvido. Obrigada por avisar!"' : 'A pessoa recebe no sininho: "Sua sugestão virou realidade! 💜 — a ideia que você enviou foi aceita e já está no site. Obrigada por contribuir!"'))) return; const { error } = await Cloud.sb.rpc('admin_sugestao_atendida', { p_id: x.dataset.sugok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast('Pronto! A pessoa vai receber o aviso 💜'); return fillAdmin(); }
   if ((x = A('[data-errok]'))) { if (!(await confirma('Marcar como corrigido?', 'Quem teve esse erro recebe um aviso no sininho dizendo que foi corrigido.'))) return; const { data: n, error } = await Cloud.sb.rpc('admin_erro_corrigido', { p_id: +x.dataset.errok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast(n ? `Pronto! ${n} ${n === 1 ? 'pessoa avisada' : 'pessoas avisadas'} 💜` : 'Marcado como corrigido'); return fillAdmin(); }

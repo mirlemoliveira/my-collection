@@ -602,3 +602,27 @@ begin
   ) into r;
   return r;
 end $f$;
+-- my-collection: responder sugestões e problemas (a resposta chega no sininho da pessoa)
+alter table colecao.sugestoes add column if not exists resposta text;
+alter table colecao.sugestoes add column if not exists respondida_em timestamptz;
+create or replace function colecao.admin_sugestoes() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'email', s.email, 'texto', s.texto, 'lida', s.lida, 'atendida_em', s.atendida_em, 'resposta', s.resposta, 'respondida_em', s.respondida_em, 'created_at', s.created_at) order by s.created_at desc) from colecao.sugestoes s), '[]'::jsonb);
+end $f$;
+create or replace function colecao.admin_responder_sugestao(p_id uuid, p_texto text) returns void
+language plpgsql security definer set search_path = '' as $f$
+declare s colecao.sugestoes; t text := btrim(coalesce(p_texto, ''));
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  if t = '' then raise exception 'resposta vazia'; end if;
+  if length(t) > 600 then t := left(t, 599) || '…'; end if;
+  select * into s from colecao.sugestoes where id = p_id;
+  if s.id is null then return; end if;
+  insert into colecao.avisos (user_id, titulo, texto) values (s.user_id,
+    case when s.texto like '[Problema]%' then 'Resposta sobre o problema que você enviou 💬' else 'Resposta à sua sugestão 💬' end, t);
+  update colecao.sugestoes set resposta = t, respondida_em = now(), lida = true where id = p_id;
+end $f$;
+revoke all on function colecao.admin_responder_sugestao(uuid, text) from public, anon;
+grant execute on function colecao.admin_responder_sugestao(uuid, text) to authenticated;
