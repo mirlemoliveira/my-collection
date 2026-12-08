@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208024850';
+const BUILD = '20261208025547';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1169,8 +1169,8 @@ function openCard(id, preset = {}, presetBlob = null) {
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${c.img ? imgTag(c) : `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`}</button>
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
-        <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scan</button><button type="button" class="btn soft sm" id="f-girar" title="Girar a foto">↻ Girar</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
-        <p class="note" id="fscan">Tem um scan melhor? Toque em "Trocar scan" para escolher da galeria, ou cole o link da foto ao lado.</p>
+        <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scam</button><button type="button" class="btn soft sm" id="f-girar" title="Girar a foto">↻ Girar</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
+        <p class="note" id="fscan">Tem um scam melhor? Toque em "Trocar scam" para escolher da galeria, ou cole o link da foto ao lado.</p>
         <p class="note" id="fnote">${isNew ? 'Pode escolher várias fotos: cada uma vira um PC com os mesmos dados.' : ''}</p></div>
       <div class="fields">
         <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
