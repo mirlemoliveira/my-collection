@@ -470,7 +470,7 @@ input[type=color]{padding:3px;height:42px}
 .vermais{margin-top:8px}
 .ftam{display:flex;align-items:center;gap:12px;font-size:13px}.ftam input{flex:1;max-width:320px}.ftam b{min-width:48px}
 .corestxt{display:flex;flex-direction:column;gap:10px}.cortxt{display:flex;flex-direction:column;gap:6px}.cortxt>span{font-size:13px;font-weight:600}
-.ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444}
+.ntwrap{overflow:auto;max-height:65vh;border-radius:10px}.ntzoom{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0 0 6px;text-align:left}.ntzoom input{flex:1;max-width:260px;margin:0}.ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444;cursor:move}.ntstage svg #nt-h{fill:#fff;stroke:#ef4444;stroke-width:6;cursor:nwse-resize}
 .termos{max-height:60vh;overflow:auto;font-size:14px;line-height:1.55}.termos h3{margin:14px 0 6px}.termos ul{padding-left:20px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
 .sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
@@ -534,7 +534,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208022023';
+const BUILD = '20261208024012';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2910,7 +2910,7 @@ async function preparaTemplate(bmp, cards, prog) {
   return { emb: b64e(new Uint8Array(vec.buffer)), col: b64e(col) };
 }
 function openNovoTemplate() {
-  let fila = [], cur = 0, sel = -1;
+  let fila = [], cur = 0, sel = -1, zoom = 1;
   showModal(`<h2>Adicionar templates</h2>
     <div class="fields"><div class="full row"><button type="button" class="btn soft" id="nt-esc">${ic('image', 16)} Escolher imagens</button><input type="file" id="nt-file" accept="image/*" multiple hidden>
         ${Cloud.admin ? '<label class="ntpub"><input type="checkbox" id="nt-pub"> Mostrar para todo mundo</label>' : ''}</div>
@@ -2920,9 +2920,11 @@ function openNovoTemplate() {
     const a = $('#nt-area'); if (!fila.length) return; const it = fila[cur], boxes = it.boxes;
     a.innerHTML = `${fila.length > 1 ? `<div class="nttabs">${fila.map((f, i) => `<button type="button" class="${i === cur ? 'on' : ''}" data-nt="${i}">${esc(f.nome || 'Template ' + (i + 1))} <small>${f.boxes.length}</small></button>`).join('')}</div>` : ''}
       <label class="ntnome">Nome do template<input id="nt-nome" value="${esc(it.nome)}"></label>
-      <p class="note" style="margin:6px 0">${boxes.length} cards encontrados. Toque numa caixa para selecionar; arraste num espaço vazio para criar uma caixa.</p>
-      <div class="row" style="margin-bottom:6px"><button type="button" class="btn sm" id="nt-del" ${sel < 0 ? 'disabled' : ''}>Apagar caixa</button><button type="button" class="btn sm" id="nt-redo">Encontrar de novo</button><button type="button" class="btn sm ghost" id="nt-clr">Limpar caixas</button>${fila.length > 1 ? '<button type="button" class="btn sm ghost" id="nt-tira">Tirar esta imagem</button>' : ''}</div>
-      <div class="stage ntstage"><img src="${it.url}" alt=""><svg id="nt-ov" viewBox="0 0 ${it.w} ${it.h}">${boxes.map((b, i) => `<rect data-i="${i}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" class="${i === sel ? 'sel' : ''}"/>`).join('')}</svg></div>`;
+      <p class="note" style="margin:6px 0">${boxes.length} cards encontrados. Se alguma caixa ficou torta, toque nela e arraste para mover; puxe a bolinha do canto para mudar o tamanho. Se algum PC ficou sem caixa, toque em “Adicionar caixa” ou arraste num espaço vazio.</p>
+      <div class="row" style="margin-bottom:6px"><button type="button" class="btn sm pri" id="nt-add">${ic('plus', 14)} Adicionar caixa</button><button type="button" class="btn sm" id="nt-del" ${sel < 0 ? 'disabled' : ''}>Apagar caixa</button><button type="button" class="btn sm" id="nt-redo">Encontrar de novo</button><button type="button" class="btn sm ghost" id="nt-clr">Limpar caixas</button>${fila.length > 1 ? '<button type="button" class="btn sm ghost" id="nt-tira">Tirar esta imagem</button>' : ''}</div>
+      <label class="ntzoom">${ic('search', 14)} Zoom <input type="range" id="nt-zoom" min="1" max="4" step=".25" value="${zoom}"></label>
+      <div class="ntwrap"><div class="stage ntstage" style="${zoom > 1 ? `width:${zoom * 100}%;max-width:none` : ''}"><img src="${it.url}" alt="" style="${zoom > 1 ? 'max-height:none;width:100%' : ''}"><svg id="nt-ov" viewBox="0 0 ${it.w} ${it.h}">${boxes.map((b, i) => `<rect data-i="${i}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" class="${i === sel ? 'sel' : ''}"/>`).join('')}${sel >= 0 && boxes[sel] ? `<circle id="nt-h" cx="${boxes[sel][0] + boxes[sel][2]}" cy="${boxes[sel][1] + boxes[sel][3]}" r="${Math.max(it.w, it.h) / 45 / zoom}"/>` : ''}</svg></div></div>`;
+    $('#nt-zoom').oninput = e => { const w = $('.ntwrap'), fx = (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth, fy = (w.scrollTop + w.clientHeight / 2) / w.scrollHeight; zoom = +e.target.value; draw(); const w2 = $('.ntwrap'); w2.scrollLeft = fx * w2.scrollWidth - w2.clientWidth / 2; w2.scrollTop = fy * w2.scrollHeight - w2.clientHeight / 2; $('#nt-zoom').focus(); };
     const tot = fila.filter(f => f.boxes.length).length; $('#nt-ok').disabled = !tot; $('#nt-ok').textContent = fila.length > 1 ? `Salvar ${tot} templates` : 'Salvar template';
     $('#nt-nome').oninput = e => { it.nome = e.target.value; };
     $$('[data-nt]').forEach(b => b.onclick = () => { cur = +b.dataset.nt; sel = -1; draw(); });
@@ -2931,9 +2933,23 @@ function openNovoTemplate() {
     $('#nt-clr').onclick = () => { it.boxes = []; sel = -1; draw(); };
     $('#nt-tira') && ($('#nt-tira').onclick = () => { fila.splice(cur, 1); cur = Math.max(0, cur - 1); sel = -1; draw(); });
     const ov = $('#nt-ov'), pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * it.w, (e.clientY - r.top) / r.height * it.h]; };
+    $('#nt-add').onclick = () => { const ws = boxes.map(b => b[2]).sort((a, b) => a - b), hs = boxes.map(b => b[3]).sort((a, b) => a - b), bw = ws.length ? ws[ws.length >> 1] : it.w / 6, bh = hs.length ? hs[hs.length >> 1] : bw * 1.5;
+      const wr = $('.ntwrap'), cx = (wr.scrollLeft + wr.clientWidth / 2) / wr.scrollWidth * it.w, cy = Math.min(it.h, (wr.scrollTop + wr.clientHeight / 2) / wr.scrollHeight * it.h); boxes.push([Math.round(Math.max(0, Math.min(it.w - bw, cx - bw / 2))), Math.round(Math.max(0, Math.min(it.h - bh, cy - bh / 2))), Math.round(bw), Math.round(bh)]); sel = boxes.length - 1; draw(); toast('Caixa nova no meio da tela: arraste até o PC e ajuste o tamanho.'); };
     let ini = null;
-    ov.onpointerdown = e => { const r = e.target.closest('rect'); if (r) { sel = +r.dataset.i; draw(); return; } ini = pt(e); ov.setPointerCapture(e.pointerId); };
-    ov.onpointerup = e => { if (!ini) return; const p = pt(e), x0 = Math.min(ini[0], p[0]), y0 = Math.min(ini[1], p[1]), w = Math.abs(p[0] - ini[0]), h = Math.abs(p[1] - ini[1]); ini = null; if (w > 10 && h > 10) { boxes.push([Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)]); sel = boxes.length - 1; } draw(); };
+    const ptv = e => { const o = $('#nt-ov'), r = o.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * it.w, (e.clientY - r.top) / r.height * it.h]; };
+    const viva = () => { const b = boxes[sel], o = $('#nt-ov'), r = o?.querySelector(`rect[data-i="${sel}"]`), h = $('#nt-h'); if (r) { r.setAttribute('x', b[0]); r.setAttribute('y', b[1]); r.setAttribute('width', b[2]); r.setAttribute('height', b[3]); } if (h) { h.setAttribute('cx', b[0] + b[2]); h.setAttribute('cy', b[1] + b[3]); } };
+    const arrasta = (m, e) => { const p0 = ptv(e), o = [...boxes[sel]];
+      const mvF = ev => { ev.preventDefault(); const p = ptv(ev), dx = p[0] - p0[0], dy = p[1] - p0[1], b = boxes[sel];
+        if (m === 'move') { b[0] = Math.round(Math.max(0, Math.min(it.w - o[2], o[0] + dx))); b[1] = Math.round(Math.max(0, Math.min(it.h - o[3], o[1] + dy))); }
+        else { b[2] = Math.round(Math.max(12, Math.min(it.w - o[0], o[2] + dx))); b[3] = Math.round(Math.max(12, Math.min(it.h - o[1], o[3] + dy))); }
+        viva(); };
+      const up = () => { removeEventListener('pointermove', mvF); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+      addEventListener('pointermove', mvF, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up); };
+    ov.onpointerdown = e => { e.preventDefault();
+      if (e.target.id === 'nt-h' && sel >= 0) { arrasta('size', e); return; }
+      const r = e.target.closest('rect'); if (r) { const i = +r.dataset.i; if (i !== sel) { sel = i; draw(); } arrasta('move', e); return; }
+      ini = pt(e); ov.setPointerCapture(e.pointerId); };
+    ov.onpointerup = e => { if (!ini) return; const p = pt(e), x0 = Math.min(ini[0], p[0]), y0 = Math.min(ini[1], p[1]), w = Math.abs(p[0] - ini[0]), h = Math.abs(p[1] - ini[1]); ini = null; if (w > 10 && h > 10) { boxes.push([Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)]); sel = boxes.length - 1; } else sel = -1; draw(); };
   };
   $('#nt-esc').onclick = () => $('#nt-file').click();
   $('#nt-file').onchange = async e => {
