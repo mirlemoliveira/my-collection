@@ -96,6 +96,12 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   .mtop{display:flex}
 }
 </style>
+<script>
+// aplica a personalização salva antes de tudo aparecer (carregamento, tela de entrar, início)
+try { const m = JSON.parse(localStorage.getItem('mc-tema') || 'null'); if (m) { const r = document.documentElement, set = (k, v) => v && r.style.setProperty(k, v);
+  set('--accent', m.accent); set('--ink', m.ink); set('--muted', m.muted); set('--titulo', m.titulo); set('--bg', m.bg); r.dataset.mode = m.mode || 'light';
+  if (m.font) { r.style.setProperty('--font', '"' + m.font + '"'); if (m.font !== 'Plus Jakarta Sans') { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(m.font).replace(/%20/g, '+') + (m.w ? ':wght@' + m.w : '') + '&display=swap'; document.head.append(l); } } } } catch (e) { }
+</script>
 <aside class="side" id="side">
   <div class="logo"><b id="logo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">My Collection Kpop</b><small id="logosub">seu cantinho de collector</small></div>
   <div class="me" id="me"></div>
@@ -536,7 +542,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208032009';
+const BUILD = '20261208032422';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -819,6 +825,8 @@ function applySettings() {
   r.dataset.mode = s.dark ? 'dark' : 'light';
   r.style.setProperty('--bg', s.dark ? '#15111d' : t.bg);
   r.style.setProperty('--veil', s.bg ? (s.veil ?? 0.6) : 0);
+  // guarda as cores e a fonte neste aparelho: na próxima vez o site já abre (e a tela de entrar aparece) com a personalização
+  try { localStorage.setItem('mc-tema', JSON.stringify({ accent: s.accent || t.accent, ink: s.corTexto || '', muted: s.corSuave || '', titulo: s.corTitulo || '', font: fam, w: fonteOf(s.fonte)[3] || '', bg: s.dark ? '#15111d' : t.bg, mode: s.dark ? 'dark' : 'light' })); } catch { }
   const bgEl = $('#bg'), modo = s.bgModo || 'preencher', bz = s.bgZoom || 1;
   bgEl.className = modo === 'dupla' ? 'dupla' : '';
   if (!s.bg) bgEl.innerHTML = '';
