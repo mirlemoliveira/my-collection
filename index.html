@@ -445,6 +445,8 @@ input[type=color]{padding:3px;height:42px}
 .iaq{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px}.iaq.fim{display:block;border-radius:14px;color:var(--ink);font-weight:500;line-height:1.5;padding:10px 14px;margin-top:6px;background:var(--warnb,#fff7ed)}.iaq.fim b{display:block}.apoio{margin-top:6px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);font-weight:800}#iaquota{flex-basis:100%}
 .ntpub{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;font-weight:600;cursor:pointer}.ntpub input{margin:0;width:18px;height:18px}
 .somacol{color:var(--accent)}.pcval{color:var(--accent)!important;font-weight:700}
+.vquero{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}.vqth{border:2px solid var(--accent);border-radius:8px;padding:0;width:40px;height:60px;overflow:hidden;background:var(--soft);cursor:pointer}.vqth img{width:100%;height:100%;object-fit:cover}.vqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;max-height:50vh;overflow:auto;margin:12px 0}.vqit{border:2px solid transparent;border-radius:12px;background:var(--card);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}.vqit:hover{border-color:var(--accent)}
+.vpbox{display:grid;gap:10px;background:var(--soft2);border-radius:14px;padding:12px}.vpbox .row label{flex:1;min-width:120px}
 .passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
@@ -528,7 +530,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208012852';
+const BUILD = '20261208013111';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -1381,6 +1383,7 @@ function estampa(ctx, est, x, y, w, h, cor) {
   ctx.restore();
 }
 const BIMG_TEMAS = [['fofo', 'Fofo'], ['clean', 'Clean'], ['escuro', 'Escuro']];
+const VTEMAS = [...BIMG_TEMAS, ['perso', '🎨 Personalizar']];
 function desenhaFundo(x, f, W, H) {
   const im = f.img, z = f.zoom || 1, ox = (f.px || 0) * W, oy = (f.py || 0) * H;
   x.save(); if (f.blur) x.filter = `blur(${f.blur}px)`;
@@ -2025,6 +2028,7 @@ function viewPerfil() {
   const tile = c => { const on = sel.has(c.id);
     return `<div class="pc vpc ${on ? 'picked' : ''}"><button class="vchk" data-vpick="${c.id}" aria-label="Marcar">${on ? ic('check', 15) : ''}</button>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div>
       ${aba === 'wts' ? `<label class="vpreco">R$<input type="text" inputmode="numeric" class="money" data-vpreco="${c.id}" value="${moneyFmt(c.venda)}" placeholder="0,00"></label>` : ''}
+      ${aba === 'wtt' ? (() => { const q = trocaQuero(c.id); return `<div class="vquero"><small class="muted">Eu quero:</small>${q ? `<button type="button" class="vqth" data-vquero="${c.id}" title="Trocar"><img src="${esc(q.img)}" alt="" referrerpolicy="no-referrer"></button><button type="button" class="iconbtn" data-vquerotira="${c.id}" aria-label="Tirar">${ic('x', 13)}</button>` : `<button type="button" class="btn soft sm" data-vquero="${c.id}">${ic('plus', 14)} Eu quero</button>`}</div>`; })() : ''}
       ${aba === 'rep' ? `<label class="vpreco">R$<input type="text" inputmode="numeric" class="money" data-vrep="${c.id}" value="${moneyFmt(c.repasse)}" placeholder="0,00"></label>${c.itemId ? `<small class="muted vceg">CEG: ${esc(c.repCeg)}</small>` : `<label class="vceg2">CEG<input data-vrepceg="${c.id}" value="${esc(c.repasse_ceg || '')}" placeholder="nome da CEG"></label>`}` : ''}
       <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'rep' ? `<button class="btn ok sm" data-vrepok="${c.id}">${ic('check', 15)} Repassado</button><button class="iconbtn" data-vreptira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
   return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba === 'rep' ? `<button class="btn soft" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + vitrineLinkHtml() + tabs +
@@ -2056,16 +2060,25 @@ function openVitrineAdd() {
   };
 }
 // imagem da vitrine
-async function vitrineCanvas(aba, itens, fmt, tema, titulo, rod = null) {
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', font = getComputedStyle(document.body).fontFamily, s = state.settings;
+async function vitrineCanvas(aba, itens, fmt, tema, titulo, rod = null, est = null) {
+  if (est?.fonte) { carregaFonte(fonteOf(est.fonte)[1]); try { await document.fonts.load(`700 30px "${fonteOf(est.fonte)[1]}"`); } catch { } }
+  const accent0 = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6', font = est?.fonte ? `"${fonteOf(est.fonte)[1]}", sans-serif` : getComputedStyle(document.body).fontFamily, s = state.settings;
+  const accent = est ? (est.corTit || (claro(est.cor) ? accent0 : '#ffffff')) : accent0;
   const W = fmt === 'x' ? 1600 : 1080, H = fmt === 'story' ? 1920 : fmt === 'x' ? 900 : 1080;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), dark = tema === 'escuro';
+  if (est) {
+    x.fillStyle = est.cor; x.fillRect(0, 0, W, H); estampa(x, est.estilo || 'lisa', 0, 0, W, H, est.cor);
+    if (est.fundo?.url) { const im = await loadImgCORS(est.fundo.url); if (im) { desenhaFundo(x, { img: im, modo: 'preencher' }, W, H); x.fillStyle = `rgba(255,255,255,${est.fundo.veil ?? .3})`; x.fillRect(0, 0, W, H); } }
+    const enf = (est.enfeites || []).map(enfIcone).filter(k => P[k]), ecor = claro(est.cor) ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)';
+    if (enf.length) { const ims = await Promise.all(enf.map(k => enfImg(k, ecor))); enfPosicoes(40, W, H).forEach((p, k2) => { const im = ims[k2 % ims.length]; if (!im) return; const sz = p.s * 1.4; x.save(); x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180); x.drawImage(im, -sz / 2, -sz / 2, sz, sz); x.restore(); }); }
+  } else {
   if (tema === 'fofo') { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, mixHex(accent, '#ffffff', .82)); g.addColorStop(1, mixHex(accent, '#ffffff', .62)); x.fillStyle = g; }
   else x.fillStyle = dark ? '#15111d' : '#ffffff';
   x.fillRect(0, 0, W, H);
   if (tema !== 'clean') { x.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.7)'; let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; for (let k = 0; k < 34; k++) { const px = rnd() * W, py = rnd() * H, sz = 10 + rnd() * 18; if (k % 3) heart(x, px, py, sz); else star(x, px, py, sz * .5); } }
   else { x.fillStyle = accent; x.fillRect(0, 0, W, 10); }
-  const ink = dark ? '#ffffff' : '#241d33', sub = dark ? '#b9b0cc' : '#6f6585';
+  }
+  const ink = est ? (est.corTxt || (claro(est.cor) ? '#3b2a4d' : '#ffffff')) : dark ? '#ffffff' : '#241d33', sub = est ? ink : dark ? '#b9b0cc' : '#6f6585';
   // título
   x.textAlign = 'center'; x.fillStyle = accent; x.font = `800 ${fmt === 'x' ? 78 : 96}px ${font}`;
   const sigla = VABAS.find(v => v[0] === aba)[2]; x.fillText(sigla, W / 2, fmt === 'story' ? 170 : 120);
@@ -2073,14 +2086,14 @@ async function vitrineCanvas(aba, itens, fmt, tema, titulo, rod = null) {
   x.fillStyle = ink; x.font = `700 ${fmt === 'x' ? 30 : 36}px ${font}`; x.fillText(titulo || ({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro', rep: 'Repasse' })[aba], W / 2, fmt === 'story' ? 228 : fmt === 'x' ? 166 : 176);
   // grade
   const top = fmt === 'story' ? 290 : fmt === 'x' ? 200 : 214, bottom = H - (fmt === 'story' ? 170 : 110), area = { x: 60, y: top, w: W - 120, h: bottom - top };
-  const n = itens.length, capH = aba === 'rep' ? 92 : aba === 'wts' ? 64 : 40, gap = 18;
+  const pares = aba === 'wtt' && itens.some(it => trocaQuero(it.id)), n = itens.length, capH = aba === 'rep' ? 92 : aba === 'wts' ? 64 : pares ? 70 : 40, gap = 18, UW = pares ? 2.24 : 1; // UW: largura do bloco em cartas (troco + quero)
   let best = null;
-  for (let cols = 1; cols <= Math.min(n, 8); cols++) { const rows = Math.ceil(n / cols), cw = Math.min((area.w - gap * (cols - 1)) / cols, ((area.h - gap * (rows - 1)) / rows - capH) * 55 / 85); if (!best || cw > best.cw) best = { cols, rows, cw }; }
-  const { cols, rows, cw } = best, chh = cw * 85 / 55, gw = cols * cw + (cols - 1) * gap, gh = rows * (chh + capH) + (rows - 1) * gap;
+  for (let cols = 1; cols <= Math.min(n, 8); cols++) { const rows = Math.ceil(n / cols), cw = Math.min((area.w - gap * (cols - 1)) / cols / UW, ((area.h - gap * (rows - 1)) / rows - capH) * 55 / 85); if (!best || cw > best.cw) best = { cols, rows, cw }; }
+  const { cols, rows, cw } = best, chh = cw * 85 / 55, bw = cw * UW, gw = cols * bw + (cols - 1) * gap, gh = rows * (chh + capH) + (rows - 1) * gap;
   const ox = area.x + (area.w - gw) / 2, oy = area.y + (area.h - gh) / 2, falhou = [];
   for (let i = 0; i < n; i++) {
     const it = itens[i], col = i % cols, row = Math.floor(i / cols), lastRow = row === rows - 1, inRow = lastRow ? n - row * cols : cols;
-    const px = ox + (gw - (inRow * cw + (inRow - 1) * gap)) / 2 + col * (cw + gap), py = oy + row * (chh + capH + gap);
+    const px = ox + (gw - (inRow * bw + (inRow - 1) * gap)) / 2 + col * (bw + gap), py = oy + row * (chh + capH + gap);
     x.save(); x.shadowColor = 'rgba(30,20,50,.18)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = '#eef0f6'; rr(x, px, py, cw, chh, 14); x.fill(); x.restore();
     const im = await loadImgCORS(it.img);
     if (im) { x.save(); rr(x, px, py, cw, chh, 14); x.clip(); const r = Math.max(cw / im.width, chh / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + (cw - iw) / 2, py + (chh - ih) / 2, iw, ih); x.restore(); }
@@ -2088,6 +2101,12 @@ async function vitrineCanvas(aba, itens, fmt, tema, titulo, rod = null) {
     x.textAlign = 'center'; const fs = Math.max(16, Math.min(28, cw / 7));
     x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; let nome = it.membro || ''; while (nome && x.measureText(nome).width > cw) nome = nome.slice(0, -1); x.fillText(nome, px + cw / 2, py + chh + fs + 6);
     if (aba === 'rep') { x.fillStyle = accent; x.font = `800 ${fs}px ${font}`; x.fillText(it.repasse ? fm(it.repasse) : 'a combinar', px + cw / 2, py + chh + fs * 2 + 12); x.fillStyle = sub; x.font = `600 ${Math.max(13, fs * .7)}px ${font}`; let cg = it.repCeg || ''; while (cg && x.measureText(cg).width > cw) cg = cg.slice(0, -1); x.fillText(cg, px + cw / 2, py + chh + fs * 3 + 14); }
+    if (pares) { const q = trocaQuero(it.id), qx = px + cw * 1.24; x.fillStyle = accent; x.font = `800 ${Math.max(22, cw * .2)}px ${font}`; x.textAlign = 'center'; x.fillText('⇄', px + cw * 1.12, py + chh / 2 + cw * .06);
+      x.save(); x.shadowColor = 'rgba(30,20,50,.18)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = '#eef0f6'; rr(x, qx, py, cw, chh, 14); x.fill(); x.restore();
+      if (q) { const qi = await loadImgCORS(q.img); if (qi) { x.save(); rr(x, qx, py, cw, chh, 14); x.clip(); const r = Math.max(cw / qi.width, chh / qi.height), iw = qi.width * r, ih = qi.height * r; x.drawImage(qi, qx + (cw - iw) / 2, py + (chh - ih) / 2, iw, ih); x.restore(); } }
+      else { x.fillStyle = '#8a83a0'; x.font = `700 ${Math.max(14, cw / 9)}px ${font}`; x.fillText('a combinar', qx + cw / 2, py + chh / 2); }
+      const fs2 = Math.max(14, Math.min(24, cw / 7)); x.font = `800 ${fs2}px ${font}`; x.fillStyle = accent; x.fillText('TROCO', px + cw / 2, py + chh + fs2 * 2 + 14); x.fillText('QUERO', qx + cw / 2, py + chh + fs2 * 2 + 14);
+      if (q?.membro) { x.fillStyle = ink; x.font = `700 ${fs2}px ${font}`; let nm = q.membro; while (nm && x.measureText(nm).width > cw) nm = nm.slice(0, -1); x.fillText(nm, qx + cw / 2, py + chh + fs2 + 6); } }
     if (aba === 'wts') { x.fillStyle = accent; x.font = `800 ${fs}px ${font}`; x.fillText(it.venda ? fm(it.venda) : 'a combinar', px + cw / 2, py + chh + fs * 2 + 12); }
   }
   // rodapé
@@ -2102,26 +2121,59 @@ function legendaVitrine(aba, itens) {
   const linhas = itens.map(c => `• ${pcDesc(c) || 'PC'}${aba === 'wts' ? ' — ' + (c.venda ? fm(c.venda) : 'a combinar') : aba === 'rep' ? ' — ' + (c.repasse ? fm(c.repasse) : 'a combinar') + (c.repCeg ? ` (CEG ${c.repCeg})` : '') : ''}`);
   return `${sig} 💜\n\n${linhas.join('\n')}\n\n${aba === 'rep' ? 'Repasse! Me chama na DM ✨' : aba === 'wtb' ? 'Procuro! Me chama na DM ✨' : aba === 'wtt' ? 'Aceito propostas de troca, me chama na DM ✨' : 'DM aberta ✨'}${s.arroba ? '\n@' + s.arroba.replace(/^@/, '') : ''}`;
 }
+// Troca: para cada PC que a pessoa troca, o PC que ela quer (da wishlist ou foto enviada)
+const trocaQuero = id => { const q = state.settings.trocaQuero?.[id]; if (!q) return null; if (q.card) { const c = cardById(q.card); return c ? { img: c.img, membro: c.membro || '' } : null; } return q.img ? { img: q.img, membro: q.membro || '' } : null; };
+function openTrocaQuero(id) {
+  const wl = state.cards.filter(c => c.estado === 'quero');
+  showModal(`<h2>Eu quero</h2><p class="muted sm">Escolha da sua wishlist o PC que você quer em troca, ou envie uma foto.</p>
+    <div class="vqgrid">${wl.map(c => `<button type="button" class="vqit" data-vqpick="${c.id}">${phOf(c)}<small>${esc(c.membro || '')}</small></button>`).join('') || '<p class="muted">Sua wishlist está vazia.</p>'}</div>
+    <div class="actions"><button class="btn soft" id="vq-foto">${ic('image', 16)} Enviar foto</button><span class="sp"></span><button class="btn" data-act="close">Fechar</button></div>`);
+  const salva = async q => { state.settings.trocaQuero = { ...(state.settings.trocaQuero || {}), [id]: q }; try { await store.saveSettings(state.settings); } catch { } closeModal(); render(); };
+  $$('[data-vqpick]').forEach(b => b.onclick = () => salva({ card: b.dataset.vqpick }));
+  $('#vq-foto').onclick = () => { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const r = await store.putFile(await shrink(f, 1000, .86), 'jpg'); await salva({ img: r.url, path: r.path }); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; inp.click(); };
+}
 function openVitrineImg() {
   const aba = state.vaba || 'wts', sel = vSel(aba), itens = vItens(aba).filter(c => sel.has(c.id)).reverse(); if (!itens.length) return;
-  let fmt = 'quadrado', tema = 'fofo';
+  let fmt = 'quadrado', tema = state.settings.vTema?.[aba] || 'fofo';
+  const VE = () => { state.settings.vEstilo ||= {}; return state.settings.vEstilo[aba] ||= { cor: '#f9a8d4', estilo: 'coracoes', enfeites: ['coracoes', 'estrelas'], fonte: '', corTit: '', corTxt: '', fundo: null }; };
   showModal(`<h2>Imagem da vitrine</h2>
     <div class="fields"><label class="full">Frase do título<input id="v-tit" value="${esc(({ wts: 'Vendo', wtt: 'Troco', wtb: 'Procuro', rep: 'Repasse' })[aba])}"></label>
       <label>@ na imagem<input id="v-arroba" value="${esc(state.settings.vArroba ?? (state.settings.arroba ? '@' + state.settings.arroba.replace(/^@/, '') : ''))}" placeholder="@seuuser"></label>
       <label>Mensagem no rodapé<input id="v-msg" value="${esc(state.settings.vMsg ?? 'DM aberta')}" placeholder="DM aberta"></label>
       <div class="full"><p class="note" style="margin:0 0 8px">Formato</p><div class="seg" id="vfmt"><button type="button" data-f="quadrado" class="on">Quadrado (post)</button><button type="button" data-f="x">Horizontal (X)</button><button type="button" data-f="story">Vertical (story)</button></div></div>
-      <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="vtema">${BIMG_TEMAS.map(([k, l], i) => `<button type="button" data-t="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Visual</p><div class="seg" id="vtema">${VTEMAS.map(([k, l]) => `<button type="button" data-t="${k}" class="${(state.settings.vTema?.[aba] || 'fofo') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="full" id="vperso"></div>
       <div class="full bprev" id="vprev"><p class="muted">Montando a prévia…</p></div>
       <label class="full">Legenda pronta<textarea id="v-leg" rows="6">${esc(legendaVitrine(aba, itens))}</textarea></label>
       <div class="full"><button type="button" class="btn soft sm" id="v-copiar">${ic('copy', 15)} Copiar legenda</button></div></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fechar</button>${navigator.canShare ? `<button class="btn soft" id="vshare">${ic('right', 16)} Compartilhar</button>` : ''}<button class="btn pri" id="vdown">${ic('down', 16)} Baixar</button></div>`);
   let gen = 0, ultimo = null;
-  const prev = async () => { const my = ++gen; const r = await vitrineCanvas(aba, itens, fmt, tema, $('#v-tit').value.trim(), { arroba: $('#v-arroba').value, msg: $('#v-msg').value.trim() }); if (my !== gen || !$('#vprev')) return; ultimo = r.canvas; $('#vprev').innerHTML = ''; r.canvas.className = 'bprevimg'; $('#vprev').append(r.canvas);
+  const prev = async () => { const my = ++gen; const r = await vitrineCanvas(aba, itens, fmt, tema, $('#v-tit').value.trim(), { arroba: $('#v-arroba').value, msg: $('#v-msg').value.trim() }, tema === 'perso' ? VE() : null); if (my !== gen || !$('#vprev')) return; ultimo = r.canvas; $('#vprev').innerHTML = ''; r.canvas.className = 'bprevimg'; $('#vprev').append(r.canvas);
     if (r.falhou.length) $('#vprev').insertAdjacentHTML('beforeend', `<p class="note">Não consegui colocar a foto de: ${esc([...new Set(r.falhou)].join(', '))}. Essas fotos vêm de link de outro site. Trocar o scan por uma foto da galeria resolve.</p>`); };
   let tT; $('#v-tit').oninput = () => { clearTimeout(tT); tT = setTimeout(prev, 300); };
   for (const [id, k] of [['v-arroba', 'vArroba'], ['v-msg', 'vMsg']]) $('#' + id).oninput = e => { state.settings[k] = e.target.value; clearTimeout(tT); tT = setTimeout(() => { prev(); store.saveSettings(state.settings).catch(() => { }); }, 400); };
   $('#vfmt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; fmt = b.dataset.f; $$('#vfmt button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
-  $('#vtema').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#vtema button').forEach(y => y.classList.toggle('on', y === b)); prev(); };
+  const salvaV = () => { clearTimeout(tT); tT = setTimeout(() => store.saveSettings(state.settings).catch(() => { }), 600); };
+  const perso = () => {
+    const el = $('#vperso'); if (!el) return; if (tema !== 'perso') { el.innerHTML = ''; return; } const v = VE();
+    el.innerHTML = `<div class="vpbox"><div><small class="muted">Cor do fundo</small><div class="bcores">${BCORES.map(c => `<button type="button" data-vcor="${c}" class="${c === v.cor ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" id="vp-cor" value="${v.cor}"></label></div></div>
+      <div><small class="muted">Estampa</small><div class="seg">${BESTILOS.map(([k, l]) => `<button type="button" data-vest="${k}" class="${v.estilo === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div><small class="muted">Enfeites (escolha quantos quiser)</small><div class="seg">${ENFEITES().map(([k, l, i]) => `<button type="button" data-venf="${k}" class="${(v.enfeites || []).map(enfIcone).includes(k) ? 'on' : ''}">${ic(i, 13)} ${l}</button>`).join('')}</div></div>
+      <div class="row"><label>Fonte<select id="vp-fonte"><option value="">A mesma do site</option>${FONTES.map(f => `<option value="${f[0]}" ${v.fonte === f[0] ? 'selected' : ''}>${f[1]} (${f[2]})</option>`).join('')}</select></label>
+        <label>Cor do título<input type="color" id="vp-ctit" value="${v.corTit || '#ffffff'}"></label><label>Cor dos textos<input type="color" id="vp-ctxt" value="${v.corTxt || '#3b2a4d'}"></label></div>
+      <div class="row"><button type="button" class="btn soft sm" id="vp-foto">${ic('image', 15)} ${v.fundo?.url ? 'Trocar foto de fundo' : 'Foto de fundo'}</button>${v.fundo?.url ? '<button type="button" class="btn ghost sm" id="vp-semfoto">Tirar foto</button>' : ''}</div></div>`;
+    el.onclick = e => { const b = e.target.closest('[data-vcor],[data-vest],[data-venf]'); if (!b) return; const v2 = VE();
+      if (b.dataset.vcor) v2.cor = b.dataset.vcor; else if (b.dataset.vest) v2.estilo = b.dataset.vest; else { const k = b.dataset.venf, cur = (v2.enfeites || []).map(enfIcone); v2.enfeites = cur.includes(k) ? cur.filter(y => y !== k) : [...cur, k]; }
+      salvaV(); perso(); prev(); };
+    $('#vp-cor').oninput = e => { VE().cor = e.target.value; salvaV(); prev(); };
+    $('#vp-fonte').onchange = e => { VE().fonte = e.target.value; salvaV(); prev(); };
+    $('#vp-ctit').oninput = e => { VE().corTit = e.target.value; salvaV(); prev(); };
+    $('#vp-ctxt').oninput = e => { VE().corTxt = e.target.value; salvaV(); prev(); };
+    $('#vp-foto').onclick = () => { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const r = await store.putFile(await shrink(f, 1800, .86), 'jpg'), v2 = VE(); if (v2.fundo?.path) store.dropFile(v2.fundo.path); v2.fundo = { url: r.url, path: r.path, modo: 'preencher', veil: .3 }; salvaV(); perso(); prev(); } catch (er) { toast('Não consegui usar essa foto: ' + (er.message || er)); } }; inp.click(); };
+    $('#vp-semfoto') && ($('#vp-semfoto').onclick = () => { const v2 = VE(); if (v2.fundo?.path) store.dropFile(v2.fundo.path); v2.fundo = null; salvaV(); perso(); prev(); });
+  };
+  $('#vtema').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; state.settings.vTema = { ...(state.settings.vTema || {}), [aba]: tema }; salvaV(); $$('#vtema button').forEach(y => y.classList.toggle('on', y === b)); perso(); prev(); };
+  perso();
   $('#v-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#v-leg').value); toast('Legenda copiada'); } catch { $('#v-leg').select(); toast('Selecionei a legenda: é só copiar'); } };
   const arquivo = async () => { if (!ultimo) await prev(); const blob = await new Promise(r => ultimo.toBlob(r, 'image/jpeg', .93)); return new File([blob], `vitrine ${VABAS.find(v => v[0] === aba)[2]}.jpg`, { type: 'image/jpeg' }); };
   $('#vdown').onclick = async () => { const f = await arquivo(); await salvarArquivo(f, f.name); if (!ehIOS) toast('Imagem baixada'); };
@@ -3625,6 +3677,8 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-wlcard]'))) { const id = x.dataset.wlcard, b = wlBoard(); if (state.wlPick?.slot != null) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === id) delete b.slots[k]; b.slots[state.wlPick.slot] = id; if (b.textos) delete b.textos[state.wlPick.slot]; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.card === id ? null : { card: id }; return render(); }
   if ((x = A('[data-wlslot]'))) { const i = +x.dataset.wlslot, b = wlBoard(); if (state.wlPick?.card) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === state.wlPick.card) delete b.slots[k]; b.slots[i] = state.wlPick.card; if (b.textos) delete b.textos[i]; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.slot === i ? null : { slot: i }; return render(); }
   if ((x = A('[data-vaba]'))) { state.vaba = x.dataset.vaba; return render(); }
+  if ((x = A('[data-vquero]'))) return openTrocaQuero(x.dataset.vquero);
+  if ((x = A('[data-vquerotira]'))) { const id = x.dataset.vquerotira, q = state.settings.trocaQuero?.[id]; if (q?.path) store.dropFile(q.path); const m = { ...(state.settings.trocaQuero || {}) }; delete m[id]; state.settings.trocaQuero = m; try { await store.saveSettings(state.settings); } catch { } return render(); }
   if ((x = A('[data-vpick]'))) { const sel = vSel(state.vaba || 'wts'), id = x.dataset.vpick; sel.has(id) ? sel.delete(id) : sel.add(id); return render(); }
   if ((x = A('[data-vtodos]'))) { const aba = state.vaba || 'wts', sel = vSel(aba), its = vItens(aba); const todos = its.every(c => sel.has(c.id)); its.forEach(c => todos ? sel.delete(c.id) : sel.add(c.id)); return render(); }
   if ((x = A('[data-vreptira]')) || (x = A('[data-vrepok]'))) {
