@@ -576,9 +576,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208192332';
+const BUILD = '20261208192617';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minhas CEGs → Minha coleção';
+const NOVIDADE = 'Minhas CEGs';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2071,6 +2071,7 @@ function viewCeg() {
         <button class="btn soft sm" data-bulk="rastreio">${ic('truck', 16)} Colocar rastreio</button>
         <button class="btn info sm" data-bulk="cam">${ic('truck', 16)} Marcar como a caminho</button>
         <button class="btn soft sm" data-bulk="rec">${ic('check', 16)} Marcar como recebido</button>
+        <button class="btn pri sm" data-bulk="copiar">${ic('album', 16)} Copiar para Minha coleção</button>
         <button class="btn bad sm" data-bulk="del">${ic('trash', 16)} Excluir selecionados</button></div>` : ''}
     </div>
     <aside class="rail" id="crail"></aside></div>`;
@@ -4452,6 +4453,19 @@ document.addEventListener('click', async e => {
     if (!ids.length) return toast('Selecione os itens primeiro');
     const kind = x.dataset.bulk;
     if (kind === 'rastreio') return openRastreio(ids);
+    if (kind === 'copiar') {
+      const pastaDoMembro = async m => { const nome = (m || '').trim(); if (!nome) return null; const ja = pastaAuto(nome); if (ja) return ja; const f = { id: uid(), nome, pai: null, cor: LCORES[state.pastas.length % LCORES.length], created_at: new Date().toISOString() }; await save('pastas', f); return f.id; };
+      let novos = 0, jaTinha = 0;
+      for (const id of ids) {
+        const i = state.ceg_itens.find(y => y.id === id); let c = i.card_id && cardById(i.card_id);
+        if (c) { jaTinha++; if (!c.pasta_id) { c.pasta_id = await pastaDoMembro(c.membro); await save('cards', c); } continue; }
+        const rec = i.etapa === 'recebido';
+        c = { id: uid(), membro: i.membro || '', album: i.album || '', versao: i.versao || '', pob: i.tipo || '', nome: i.obs || '', tags: rec ? [] : ['ceg'], estado: rec ? 'tenho' : 'caminho', img: i.img || '', img_path: null, cat: i.cat || null, pasta_id: await pastaDoMembro(i.membro), created_at: new Date().toISOString() };
+        await save('cards', c); i.card_id = c.id; await save('ceg_itens', i); novos++;
+      }
+      state.sel.clear(); render();
+      return toast(novos ? `${novos} ${novos === 1 ? 'item copiado' : 'itens copiados'} para Minha coleção, na pasta de cada membro${jaTinha ? ` (${jaTinha} já estava${jaTinha === 1 ? '' : 'm'} lá)` : ''}` : 'Esses itens já estão na sua coleção', 5000);
+    }
     if (kind === 'del') { if (!armed(x, `Clique de novo para excluir ${ids.length}`)) return; for (const id of ids) { await dropCegCard(state.ceg_itens.find(y => y.id === id)); await removeRow('ceg_itens', id); } state.sel.clear(); render(); return toast(`${ids.length} itens excluídos`); }
     for (const id of ids) await setEtapa(state.ceg_itens.find(i => i.id === id), kind === 'pago' ? 'pago' : kind === 'cam' ? 'a_caminho' : kind === 'rec' ? 'recebido' : kind);
     state.sel.clear(); render();
