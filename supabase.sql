@@ -304,3 +304,19 @@ grant execute on function colecao.vitrine_publica(text) to anon, authenticated;
 commit;
 select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'colecao') as funcoes,
        (select count(*) from pg_policies where schemaname = 'colecao') as regras;
+
+-- my-collection: uso da identificação automática (IA) por pessoa por dia
+create table if not exists colecao.ia_uso (
+  user_id uuid not null references auth.users on delete cascade,
+  dia date not null,
+  fotos int not null default 0,
+  conferir int not null default 0,
+  primary key (user_id, dia)
+);
+alter table colecao.ia_uso enable row level security;
+drop policy if exists ver on colecao.ia_uso;
+create policy ver on colecao.ia_uso for select to authenticated using ((select auth.uid()) = user_id);
+grant select on colecao.ia_uso to authenticated;
+grant select, insert, update on colecao.ia_uso to service_role;
+grant usage on schema colecao to service_role;
+grant select on colecao.admins to service_role;
