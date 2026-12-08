@@ -108,7 +108,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   .side.open{transform:none;box-shadow:0 0 40px #0003}
   .side.open~#scrim{display:block;position:fixed;inset:0;background:#0003;z-index:25}
   .mtop{display:flex}
+  .side{height:100dvh;padding:14px 12px 12px;gap:8px}.nav{padding:clamp(4px,1vh,10px) 12px}.nav small{display:none}.nav svg{grid-row:auto}
 }
+.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}.side>.theme{margin-top:auto}
 </style>
 <script>
 // aplica a personalização salva antes de tudo aparecer (carregamento, tela de entrar, início)
@@ -576,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208195133';
+const BUILD = '20261208195216';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Início|seletor de idioma';
+const NOVIDADE = 'Menu|menu lateral';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
