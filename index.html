@@ -572,7 +572,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208141329';
+const BUILD = '20261208152541';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -671,14 +671,15 @@ const ic = (n, s = 20, w = 1.8) => `<svg class="ic" width="${s}" height="${s}" v
 
 let toastT;
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
-function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+const erroImagem = () => Object.assign(new Error('Não consegui abrir essa imagem. Tente outra foto ou salve como JPG/PNG.'), { amigavel: true });
+function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(erroImagem()); i.src = src; }); }
 async function shrink(file, max = 800, q = .86) {
   const url = URL.createObjectURL(file);
   try {
-    const img = await loadImage(url);
+    let img; try { img = await loadImage(url); } catch (e) { try { const bm = await createImageBitmap(file); img = { naturalWidth: bm.width, naturalHeight: bm.height, bm }; } catch { throw e; } }
     const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.getContext('2d').drawImage(img.bm || img, 0, 0, c.width, c.height);
     return await new Promise(r => c.toBlob(r, 'image/jpeg', q));
   } finally { URL.revokeObjectURL(url); }
 }
@@ -811,7 +812,11 @@ function registraErro(msg, stack) {
   } catch { }
 }
 addEventListener('error', e => registraErro(e.message || e.error?.message, e.error?.stack || (e.filename ? e.filename + ':' + e.lineno : '')));
-addEventListener('unhandledrejection', e => registraErro(e.reason?.message || String(e.reason), e.reason?.stack));
+addEventListener('unhandledrejection', e => {
+  const r = e.reason; if (r?.amigavel) { toast(r.message, 4500); return; }
+  if (r instanceof Event) { const alvo = r.target, tag = alvo?.tagName || alvo?.constructor?.name || ''; if (r.type === 'error' && /IMG|Image|FileReader/i.test(tag)) { toast(erroImagem().message, 4500); return; } return registraErro(`Evento ${r.type || ''} sem tratamento (${tag || 'desconhecido'})`, String(alvo?.src || alvo?.currentSrc || '').slice(0, 200)); }
+  registraErro(r?.message || String(r), r?.stack);
+});
 setTimeout(checaVersao, 8000); setInterval(checaVersao, 10 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checaVersao(); });
 async function boot() {
