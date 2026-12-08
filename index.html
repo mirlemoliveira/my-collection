@@ -521,7 +521,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208002506';
+const BUILD = '20261208002540';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -3166,9 +3166,8 @@ function fsFill() {
   const hasAI = FS.sample;
   w.innerHTML = `<div class="fstools">
       <button class="btn sm" data-fs="new">${ic('image', 16)} Nova foto</button>
-      ${hasAI ? `<button class="btn sm soft" data-fs="auto">${ic('spark', 16)} Detectar cards com IA</button>` : ''}
+      ${hasAI ? `<button class="btn sm soft" data-fs="auto">${ic('spark', 16)} Detectar cards com IA</button>` : `<button class="btn sm soft" data-fs="autolocal">${ic('search', 16)} Encontrar os cards de novo</button>`}
       <button class="btn sm" data-fs="one">A foto é um card só</button>
-      <span class="gradebtns"><span class="muted sm">Vários cards em grade:</span>${[[2, 1], [2, 2], [3, 2], [3, 3], [4, 3], [4, 4]].map(([c, r]) => `<button class="btn sm soft" data-fs="grade" data-c="${c}" data-r="${r}">${c}×${r}</button>`).join('')}</span>
       <button class="btn sm" data-fs="del" disabled>Apagar caixa</button>
       <button class="btn sm" data-fs="clr">Limpar caixas</button>
       <button class="btn sm" data-fs="rotl" title="Girar para a esquerda">↺ Girar</button><button class="btn sm" data-fs="rotr" title="Girar para a direita">↻ Girar</button>
@@ -3236,6 +3235,7 @@ async function fsClick(e) {
     const a = x.dataset.fs;
     if (a === 'new') $('#fsfile').click();
     else if (a === 'auto') fsAuto();
+    else if (a === 'autolocal') fsAutoLocal();
     else if (a === 'grade') { const c = +x.dataset.c, r = +x.dataset.r, W = FS.photo.W, H = FS.photo.H; const vert = H > W; const cols = vert ? Math.min(c, r) : Math.max(c, r), rows = vert ? Math.max(c, r) : Math.min(c, r); const cw = W / cols, ch = H / rows, m = .03;
       FS.boxes = []; for (let yy = 0; yy < rows; yy++) for (let xx = 0; xx < cols; xx++) FS.boxes.push({ x: xx * cw + cw * m, y: yy * ch + ch * m, w: cw * (1 - 2 * m), h: ch * (1 - 2 * m) });
       FS.sel = -1; FS.results = []; fsDraw(); fsIdentify(); }
