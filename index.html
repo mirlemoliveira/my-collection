@@ -530,7 +530,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208015452';
+const BUILD = '20261208020548';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -934,7 +934,7 @@ function render() {
   if (state.view === 'admin') fillAdmin();
   if (state.view === 'config') cfgBar();
   if (state.focusPend) { state.focusPend = false; setTimeout(() => { const r = $('#pendbox'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.add('flash'); } }, 60); }
-  if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') fsTplFill(); else fsFill(); loadCatalog(); } }
+  if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') { fsTplFill(); ensureTplMeta().then(() => fsTplFill()); } else { fsFill(); loadCatalog(); } } }
 }
 function go(v) { if (state.selOn) { state.selOn = null; state.msel = new Set(); document.querySelector('.selbar')?.remove(); } if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } if (state.view === 'config' && v !== 'config' && state.cfgDirty) { state.view = v; cfgSalvar(true).then(() => toast('Alterações das configurações salvas')); } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
 
@@ -1517,7 +1517,7 @@ async function ensureTplMeta() {
     if (!FS.T.length) { const list = await fetch('templates/index.json').then(r => r.json()); FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); juntaTplUsuario(); applyTplPrefs(); }
     const meta = await fetch('templates/meta.json').then(r => r.json());
     for (const t of FS.T) if (!t.labels) Object.assign(t, meta[t.id] || {});
-    FS.metaOk = true; fillBusca();
+    applyTplPrefs(); FS.metaOk = true; fillBusca();
   })().catch(() => { FS.metaP = null; });
   return FS.metaP;
 }
@@ -2833,7 +2833,7 @@ function loadCatalog() {
       const list = await fetch('templates/index.json').then(r => r.json());
       if (!FS.T.length) { FS.T = list.sort((a, b) => (a.order || 0) - (b.order || 0)); FS.T.forEach(t => FS.tById[t.id] = t); } juntaTplUsuario(); applyTplPrefs();
       let i = 0;
-      for (const t of FS.T) { fsSt(`Carregando templates… ${++i} de ${FS.T.length}`, .42 + .58 * i / FS.T.length); try { await loadTemplate(t); } catch { try { await loadTemplate(t); } catch { } } }
+      const fila = [...FS.T]; await Promise.all(Array.from({ length: 5 }, async () => { while (fila.length) { const t = fila.shift(); try { await loadTemplate(t); } catch { try { await loadTemplate(t); } catch { } } fsSt(`Carregando templates… ${++i} de ${FS.T.length}`, .42 + .58 * i / FS.T.length); } }));
       FS.ready = true;
       fsSt(catMsg(), 0);
       getSample().then(() => fsFill());
@@ -3469,7 +3469,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tz]'
   document.addEventListener('wheel', e => { const box = e.target.closest('#vzoom'); if (!box || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); setTZoom((FS.tzoom || 100) * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false }); }
 function fsTplFill() {
   const el = $('#fstpl'); if (!el) return;
-  if (!FS.ready) { el.innerHTML = `<div class="card fsbox"><div class="fsst"><span id="fsst">${esc(FS.msg)}</span><div class="bar"><i id="fsbar" style="width:${Math.round(FS.p * 100)}%"></i></div></div></div>`; return; }
+  if (!FS.ready && !FS.metaOk) { el.innerHTML = `<div class="card fsbox"><div class="fsst"><span id="fsst">${esc(FS.msg === 'Preparando a busca por foto…' ? 'Carregando os templates…' : FS.msg)}</span><div class="bar"><i id="fsbar" style="width:${Math.round(FS.p * 100)}%"></i></div></div></div>`; return; }
   const cnt = t => { let n = 0; for (let j = 0; j < t.cards.length; j++) if (colCard(tkey(t.id, j))) n++; return n; };
   const t = FS.curT && FS.tById[FS.curT];
   if (!t) {
