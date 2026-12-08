@@ -574,9 +574,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208175601';
+const BUILD = '20261208175720';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minha coleção → Álbuns, Lightsticks e Merchs|cada aba tem o seu formulário: nome do álbum, grupo, versão, loja e onde está (em mãos, a caminho, quero ou em CEG).';
+const NOVIDADE = 'Sininho|agora avisa das atualizações em até 1 minuto e sempre que você volta para o app.';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -802,11 +802,16 @@ function abreSino(btn) {
   document.body.insertAdjacentHTML('beforeend', `<div id="sinopop" class="card" style="top:${Math.round(r.bottom + 8)}px;left:${Math.round(Math.max(8, Math.min(r.right - Math.min(320, innerWidth - 16), innerWidth - 8 - Math.min(320, innerWidth - 16))))}px"><h4>Avisos</h4>${itens || '<p class="muted sm" style="margin:4px 0 2px">Nenhuma novidade por aqui. ✨</p>'}</div>`);
   setTimeout(() => document.addEventListener('click', function fecha(e) { if (!e.target.closest('#sinopop')) { $('#sinopop')?.remove(); document.removeEventListener('click', fecha, true); } }, true));
 }
-async function checaVersao() {
-  checaAdmin(); carregaAvisos();
+// Versão nova: lê o version.json (arquivo pequeno) a cada minuto e sempre que o app volta para a tela
+let ultChecagem = 0;
+async function checaVersao(tudo = true) {
+  if (tudo) { checaAdmin(); carregaAvisos(); }
+  ultChecagem = Date.now();
   try {
-    const h = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
-    const m = h.match(/const BUILD = '([^']+)'/), nv = h.match(/const NOVIDADE = '([^']*)'/); if (nv && m && m[1] !== BUILD) NOVTXT = nv[1];
+    let m, nv;
+    try { const v = await fetch('version.json?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null); if (v?.build) { m = [, v.build]; nv = [, v.novidade || '']; } } catch { }
+    if (!m) { const h = await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()); m = h.match(/const BUILD = '([^']+)'/); nv = h.match(/const NOVIDADE = '([^']*)'/); }
+    if (nv && m && m[1] !== BUILD) NOVTXT = nv[1];
     if (m && m[1] !== BUILD && !NOVAVER) { NOVAVER = true; $$('.bell').forEach(b => { b.classList.add('nova'); if (!b.querySelector('i')) b.insertAdjacentHTML('beforeend', '<i class="pt"></i>'); }); }
   } catch { }
 }
@@ -827,7 +832,8 @@ addEventListener('unhandledrejection', e => {
   if (r instanceof Event) { const alvo = r.target, tag = alvo?.tagName || alvo?.constructor?.name || ''; if (r.type === 'error' && /IMG|Image|FileReader/i.test(tag)) { toast(erroImagem().message, 4500); return; } return registraErro(`Evento ${r.type || ''} sem tratamento (${tag || 'desconhecido'})`, String(alvo?.src || alvo?.currentSrc || '').slice(0, 200)); }
   registraErro(r?.message || String(r), r?.stack);
 });
-setTimeout(checaVersao, 8000); setInterval(checaVersao, 10 * 60 * 1000);
+setTimeout(checaVersao, 5000); setInterval(() => checaVersao(false), 60 * 1000); setInterval(() => checaVersao(true), 3 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - ultChecagem > 15000) checaVersao(true); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checaVersao(); });
 async function boot() {
   try {
