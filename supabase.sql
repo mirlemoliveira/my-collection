@@ -420,3 +420,21 @@ begin
 end $f$;
 revoke all on function colecao.admin_apagar_usuario(text) from public, anon;
 grant execute on function colecao.admin_apagar_usuario(text) to authenticated;
+
+-- my-collection: quem tem código do app (MFA) só acessa os dados depois de confirmar o código (aal2)
+create or replace function colecao.mfa_ok() returns boolean
+language sql stable security definer set search_path = '' as $f$
+  select coalesce(auth.jwt()->>'aal','aal1') = 'aal2'
+      or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified')
+$f$;
+revoke all on function colecao.mfa_ok() from public, anon;
+grant execute on function colecao.mfa_ok() to authenticated;
+do $$ declare t text; begin
+  foreach t in array array['apoiadoras','binders','cards','ceg_itens','cegs','comunidades','erros','ia_uso','listas','pastas','perfis','sugestoes','tpl_usuario'] loop
+    execute format('drop policy if exists mfa on colecao.%I', t);
+    execute format('create policy mfa on colecao.%I as restrictive for all to authenticated using ((select colecao.mfa_ok())) with check ((select colecao.mfa_ok()))', t);
+  end loop;
+end $$;
+drop policy if exists "colecao pcs mfa" on storage.objects;
+create policy "colecao pcs mfa" on storage.objects as restrictive for all to authenticated
+  using (bucket_id <> 'colecao-pcs' or (select colecao.mfa_ok())) with check (bucket_id <> 'colecao-pcs' or (select colecao.mfa_ok()));
