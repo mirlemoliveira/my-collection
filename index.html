@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208051500';
+const BUILD = '20261208053123';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2961,7 +2961,7 @@ async function getSample() {
   return FS.sample;
 }
 // Identificação automática pelo servidor (Claude), com limite por dia; passou do limite, a pessoa marca à mão.
-const LOGIN_GOOGLE = false; // liga o botão "Entrar com Google" (precisa do provedor Google ativo no Supabase)
+const LOGIN_GOOGLE = true; // liga o botão "Entrar com Google" (precisa do provedor Google ativo no Supabase)
 const IA_SERVIDOR = true; // função colecao-ia no Supabase (sem chave, o site segue sem IA)
 const APOIO_LINK = 'https://livepix.gg/mycollection'; // link de apoio ao site (aparece quando acaba a identificação automática)
 // a IA só confere os cards quando as caixas foram marcadas pela própria IA (marcação manual não gasta saldo)
