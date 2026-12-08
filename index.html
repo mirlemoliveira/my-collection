@@ -570,7 +570,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208061158';
+const BUILD = '20261208061220';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -985,7 +985,7 @@ const NAV = [
   ['wishlist', 'heart', 'Wishlist', 'Lista de desejos'],
   ['cegs', 'bag', 'Minhas CEGs', 'Compras e pagamentos'],
   ['caminho', 'truck', 'A caminho', 'Itens em trânsito'],
-  ['stats', 'chart', 'Meus números', 'Gastos e valor da coleção'],
+  ['stats', 'chart', 'Raio-X da coleção', 'Gastos e valor da coleção'],
   ['perfil', 'tag', 'Minha vitrine', 'Vendo, troco e procuro'],
   ['config', 'gear', 'Configurações', 'Personalize seu espaço'],
 ];
@@ -2110,7 +2110,7 @@ function viewStats() {
   const cm = {}; state.cards.filter(c => ehMeu(c)).forEach(c => { const k = c.membro || 'Sem membro'; cm[k] = (cm[k] || 0) + 1; });
   const colMembro = Object.entries(cm).sort((a, b) => b[1] - a[1]);
   const media = its.length ? s.total / its.length : 0;
-  return top('Meus números', 'Quanto você investiu e como está sua coleção.') +
+  return top('Raio-X da coleção', 'Quanto você investiu e como está sua coleção.') +
     `<div class="stats">
       ${stat('wallet', 'ok', 'Total já pago', fm(s.pago), `em ${state.cegs.length} CEG${state.cegs.length === 1 ? '' : 's'}`)}
       ${stat('alert', 'warn', 'Ainda falta pagar', fm(s.pend), `${s.nPend} ite${s.nPend === 1 ? 'm' : 'ns'}`)}
