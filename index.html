@@ -439,6 +439,9 @@ input[type=color]{padding:3px;height:42px}
 .bprev{background:var(--soft2);border-radius:14px;padding:12px;text-align:center;max-height:60vh;overflow:auto}.bprev .bprevimg{margin:4px}.bprevimg{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:var(--sh)}
 .mrefresh{margin-left:auto}@media(max-width:900px){.deskrefresh{display:none!important}}
 .armbolha{position:fixed;z-index:1001;background:#e11d48;color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:900;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;box-shadow:0 10px 40px rgba(30,20,50,.25);width:min(560px,calc(100vw - 24px))}
+.selbar button{white-space:nowrap;flex:none}.selbar b{white-space:nowrap}@media(max-width:520px){.selbar{gap:6px;padding:8px 10px;bottom:calc(10px + env(safe-area-inset-bottom))}.selbar b{font-size:13px}.selbar .btn{padding-left:9px;padding-right:9px}}
+.selpc{position:relative}.selpc.picked{outline:3px solid var(--accent);outline-offset:-3px}.selck{position:absolute;top:10px;left:10px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--accent);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;z-index:2}.selpc.picked .selck{background:var(--accent)}
 .passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:16px}.fonte small{color:var(--muted);font-size:12px}.fonte.on{border-color:var(--accent)}
@@ -461,7 +464,7 @@ input[type=color]{padding:3px;height:42px}
 .ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444}
 .termos{max-height:60vh;overflow:auto;font-size:14px;line-height:1.55}.termos h3{margin:14px 0 6px}.termos ul{padding-left:20px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
-.sugbtn{margin-bottom:10px}
+.sugbtn{margin-bottom:10px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 6px rgba(30,20,50,.08);font-weight:700}.sugbtn:hover{border-color:#facc15!important}.sugstar{color:#facc15;font-size:17px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .pc{position:relative}.pc .qtd{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;box-shadow:var(--sh)}
 .imtab{display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:30vh;overflow:auto;background:var(--soft2);border-radius:10px;padding:8px 10px}
 .bv{text-align:center;padding:10px 6px}.bv h2{margin:12px 0 8px}.bv p{color:var(--muted);max-width:420px;margin:0 auto}.bvic{width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft2);color:var(--accent)}
@@ -522,7 +525,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208004539';
+const BUILD = '20261208010532';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -635,7 +638,7 @@ const KEYS = {
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
-  ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'transportadora', 'rastreio', 'repasse', 'created_at'],
+  ceg_itens: ['id', 'ceg_id', 'membro', 'tipo', 'album', 'versao', 'obs', 'img', 'img_path', 'fav', 'valores', 'pagos', 'etapa', 'enviado_em', 'recebido_em', 'card_id', 'cat', 'transportadora', 'rastreio', 'repasse', 'prazo', 'created_at'],
 };
 const TABLES = Object.keys(KEYS);
 
@@ -849,12 +852,16 @@ function sumOf(list) {
   const nPend = list.filter(i => pend(i) > 0).length;
   return { total, pago: pg, pend: r2(total - pg), n: list.length, nPagos: list.length - nPend, nPend };
 }
-const pendItems = () => state.ceg_itens.filter(i => pend(i) > 0 && cegOf(i)).sort((a, b) => (cegOf(a).prazo || '9999').localeCompare(cegOf(b).prazo || '9999'));
+// etapas entre o pagamento e o envio nacional
+const ETAPAS_MEIO = [['warehouse', 'Na warehouse', 'Chegou na warehouse', 'check'], ['enviado_br', 'Enviado ao Brasil', 'Enviado ao Brasil', 'truck'], ['gom', 'Chegou na GOM', 'Chegou na GOM', 'okc'], ['envio_sol', 'Envio solicitado', 'Envio nacional solicitado', 'truck']];
+const prazoOf = i => i?.prazo || cegOf(i)?.prazo || null;
+const pendItems = () => state.ceg_itens.filter(i => pend(i) > 0 && cegOf(i)).sort((a, b) => (prazoOf(a) || '9999').localeCompare(prazoOf(b) || '9999'));
 function statusOf(i) {
   if (tot(i) <= 0 && (!i.etapa || i.etapa === 'aguardando')) return { k: 'novo', cls: 'gray', ico: 'pen', label: 'Sem valor', l1: 'Coloque o valor do item', l2: null };
-  if (pend(i) > 0) return { k: 'pend', cls: 'warn', ico: 'star', label: 'Pendente', l1: 'Aguardando pagamento', l2: cegOf(i)?.prazo ? [ 'cal', 'Prazo: ' + fd(cegOf(i).prazo) ] : null };
+  if (pend(i) > 0) return { k: 'pend', cls: 'warn', ico: 'star', label: 'Pendente', l1: 'Aguardando pagamento', l2: prazoOf(i) ? [ 'cal', 'Prazo: ' + fd(prazoOf(i)) ] : null };
   if (i.etapa === 'recebido') return { k: 'rec', cls: 'ok', ico: 'okc', label: 'Recebido', l1: 'Item recebido', l2: ['okc', 'Recebido em: ' + fd(i.recebido_em)] };
   if (i.etapa === 'a_caminho') return { k: 'cam', cls: 'info', ico: 'truck', label: 'A caminho', l1: 'Aguardando recebimento', l2: ['truck', 'Enviado em: ' + fd(i.enviado_em)] };
+  const ET = ETAPAS_MEIO.find(e => e[0] === i.etapa); if (ET) return { k: 'pago', cls: 'info', ico: ET[3], label: ET[1], l1: ET[2], l2: i.etapa_em ? ['cal', 'Desde: ' + fd(i.etapa_em)] : null };
   return { k: 'pago', cls: 'ok', ico: 'check', label: 'Pago', l1: 'Aguardando envio da GOM', l2: null };
 }
 function dueText(prazo) {
@@ -887,7 +894,7 @@ function renderSide() {
     ${s.arroba ? `<span class="at">@${esc(s.arroba.replace(/^@/, ''))}</span>` : store === Cloud ? (s.mostrarEmail ? `<span class="at">${esc(Cloud.user.email)}</span>` : '') : '<span class="at">neste navegador</span>'}`;
   $('#nav').innerHTML = navList().map(([v, i, t, s2]) => `<button class="nav ${active === v ? 'on' : ''}" data-go="${v}">${ic(i, 22)}<b>${t}</b><small>${s2}</small></button>`).join('');
   const t = theme();
-  $('#themebox').innerHTML = `<button class="btn ghost sm full sugbtn" data-act="sugestao">${ic('star', 15)} Sugestões e problemas</button>` + `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
+  $('#themebox').innerHTML = `<button class="btn sm full sugbtn" data-act="sugestao"><span class="sugstar">★</span> Sugestões e problemas</button>` + `<div class="row1"><div><small>Tema atual</small><b>${esc(t.nome)}${s.dark ? ' · escuro' : ''}</b></div><button class="iconbtn" data-act="dark" aria-label="Modo escuro">${ic(s.dark ? 'sun' : 'moon', 18)}</button><button class="iconbtn" data-go="config" aria-label="Personalizar">${ic('pen', 16)}</button></div>
     <div class="dots">${THEMES.filter((x, i) => i < 11 || x.id === t.id).slice(0, 12).map(x => `<button class="dot ${x.id === t.id ? 'on' : ''}" style="background:${x.accent}" data-tema="${x.id}" title="${esc(x.nome)}"></button>`).join('')}</div>`;
 }
 function top(title, sub = '', actions = '') {
@@ -911,6 +918,7 @@ function render() {
   const mesma = render.ult === state.view + '|' + (state.sub || '') + '|' + (state.wlTab || ''), sy = scrollY, mainSy = $('#main').scrollTop;
   $('#main').innerHTML = (V[state.view] || viewInicio)();
   render.ult = state.view + '|' + (state.sub || '') + '|' + (state.wlTab || '');
+  if (state.selOn && !((state.selOn === 'colecao' && state.view === 'colecao' && state.sub !== 'binders') || (state.selOn === 'wishlist' && state.view === 'wishlist' && state.wlTab !== 'montar'))) { state.selOn = null; state.msel = new Set(); } selBar();
   if (mesma) { if (Math.abs(scrollY - sy) > 2) scrollTo({ top: sy, behavior: 'instant' }); if (mainSy) $('#main').scrollTop = mainSy; requestAnimationFrame(() => { if (Math.abs(scrollY - sy) > 2) scrollTo({ top: sy, behavior: 'instant' }); }); }
   if (state.view === 'colecao') state.sub === 'binders' ? fillBinder() : fillGrid();
   if (state.view === 'ceg') fillCeg();
@@ -919,7 +927,7 @@ function render() {
   if (state.focusPend) { state.focusPend = false; setTimeout(() => { const r = $('#pendbox'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.add('flash'); } }, 60); }
   if (state.view === 'buscar') { if (state.bmode === 'texto') fillBusca(); else { if (state.bmode === 'tpl') fsTplFill(); else fsFill(); loadCatalog(); } }
 }
-function go(v) { if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } if (state.view === 'config' && v !== 'config' && state.cfgDirty) { state.view = v; cfgSalvar(true).then(() => toast('Alterações das configurações salvas')); } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
+function go(v) { if (state.selOn) { state.selOn = null; state.msel = new Set(); document.querySelector('.selbar')?.remove(); } if (v === 'pendentes') { v = 'cegs'; state.focusPend = true; } if (state.view === 'config' && v !== 'config' && state.cfgDirty) { state.view = v; cfgSalvar(true).then(() => toast('Alterações das configurações salvas')); } state.view = v; state.pick = null; state.sel.clear(); $('#side').classList.remove('open'); render(); scrollTo(0, 0); }
 
 // ===== Início =====
 function viewInicio() {
@@ -948,7 +956,7 @@ function viewInicio() {
     ${recent.length ? `<div class="grid">${recent.map(pcTile).join('')}</div>` : `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Comece adicionando seus photocards. Dá para escolher várias fotos de uma vez.</p><button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button></div>`}`;
 }
 function remHtml(i) {
-  const c = cegOf(i), [cls, txt] = dueText(c.prazo);
+  const c = cegOf(i), [cls, txt] = dueText(prazoOf(i));
   const unpaid = LINES.filter(([k]) => !i.pagos?.[k] && +i.valores?.[k]);
   return `<div class="rem ${cls}"><div class="h">${phOf(i)}<div><b>${esc(i.membro || 'Item')}${i.tipo ? ' – ' + esc(i.tipo) : ''}</b><div class="sm muted">${esc(cegLabel(c))}</div></div></div>
     ${unpaid.map(([k, l]) => `<div class="kv"><span>${l}</span><b>${fm(i.valores[k])}</b></div>`).join('')}
@@ -976,7 +984,13 @@ function sorted(list) {
   return [...list].reverse();
 }
 function placedSet() { const s = new Set(); state.binders.forEach(b => Object.values(b.slots).forEach(id => s.add(id))); return s; }
+// seleção de vários PCs para excluir (Minha coleção e Wishlist)
+function selBar() {
+  document.querySelector('.selbar')?.remove(); if (!state.selOn) return; const n = state.msel?.size || 0;
+  document.body.insertAdjacentHTML('beforeend', `<div class="selbar card"><b>${n} selecionado${n === 1 ? '' : 's'}</b><button class="btn ghost sm" data-selall="1">${n && n === (state.selVis || []).length ? 'Nenhum' : 'Todos'}</button><span style="flex:1"></span><button class="btn ghost sm" data-selmodo="${state.selOn}">Cancelar</button><button class="btn bad sm" data-seldel="1" ${n ? '' : 'disabled'}>${ic('trash', 15)} Excluir</button></div>`);
+}
 function pcTile(c, placed) {
+  if (state.selOn === 'colecao') return `<button class="pc selpc ${state.msel?.has(c.id) ? 'picked' : ''}" data-selpc="${c.id}"><span class="selck">${state.msel?.has(c.id) ? '✓' : ''}</span>${phOf(c, 'sem foto')}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div></button>`;
   return `<button class="pc" data-open="${c.id}">${phOf(c, 'sem foto')}
     <div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small></div>
     ${c.estado !== 'vitrine' ? `<i class="embadge" title="${esc((ESTADOS.find(e => e[0] === estOf(c)) || [])[2] || '')}">${estEmoji(c)}</i>` : ''}${placed?.has?.(c.id) ? '<i class="badge r">no binder</i>' : ''}${(c.qtd || 1) > 1 ? `<i class="qtd">×${c.qtd}</i>` : ''}</button>`;
@@ -988,6 +1002,7 @@ function viewColecao() {
   if (!state.cards.length) return head + `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Adicione o primeiro PC. Dá para escolher várias fotos de uma vez.</p><button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar PC</button></div>`;
   return head + `<div class="tabs card">
       <label class="search big">${ic('search', 18)}<input id="q" type="search" placeholder="Buscar por membro, álbum, set, POB…" value="${esc(state.q)}"></label>
+      <button type="button" class="btn soft sm" data-selmodo="colecao">${state.selOn === 'colecao' ? 'Cancelar seleção' : '☑ Selecionar'}</button>
       <select id="ordem"><option value="recentes">Mais recentes</option><option value="membro">Por membro</option><option value="album">Por álbum</option></select>
     </div>
     <div class="estchips" id="estchips"></div>
@@ -1063,6 +1078,7 @@ function fillGrid() {
   const placed = placedSet(), nm = membros().length;
   $('#stats').textContent = `${list.length} de ${state.cards.filter(c => c.estado !== 'vitrine').length} PCs · ${nm} ${nm === 1 ? 'membro' : 'membros'}`;
   $('#grid').innerHTML = list.length ? list.map(c => pcTile(c, placed)).join('') : '<p class="muted">Nada encontrado com essa busca.</p>';
+  state.selVis = list.map(c => c.id); selBar();
 }
 
 // ===== Modal =====
@@ -1551,8 +1567,8 @@ function viewWishlist() {
   const titulo = atual ? atual.nome : cur === 'sem' ? 'Sem pasta' : 'Todas as pastas';
   const acoes = atual ? `<button class="btn soft sm" data-act="editar-lista">${ic('pen', 16)} Renomear</button><button class="btn ghost sm" data-act="del-lista">${ic('trash', 16)} Excluir pasta</button>` : '';
   return top('Wishlist', 'Os PCs que você procura, organizados nas suas pastas.', `<button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button>`) + wtabs + folders +
-    `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${acoes}</div></div>` +
-    (list.length ? `<div class="grid">${list.map(c => { const l = !atual && listaOf(c); return `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
+    `<div class="sec"><h2>${esc(titulo)} <span class="chip">${list.length}</span></h2><div class="row">${list.length ? `<button class="btn soft sm" data-selmodo="wishlist">${state.selOn === 'wishlist' ? 'Cancelar seleção' : '☑ Selecionar'}</button>` : ''}${acoes}</div></div>` +
+    (list.length ? `<div class="grid">${(state.selVis = list.map(c => c.id), '')}${list.map(c => { const l = !atual && listaOf(c); if (state.selOn === 'wishlist') return `<button class="pc selpc ${state.msel?.has(c.id) ? 'picked' : ''}" data-selpc="${c.id}"><span class="selck">${state.msel?.has(c.id) ? '✓' : ''}</span>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div></button>`; return `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || c.nome || ' ')}</small>${l ? `<span class="fchip" style="--fc:${l.cor || 'var(--accent)'}">${esc(l.nome)}</span>` : ''}</div>
       <div class="row"><button class="btn ok sm" data-tenho="${c.id}" title="Vai para a coleção como ⭐ Tenho">⭐ Consegui</button><button class="iconbtn" data-open="${c.id}" aria-label="Editar">${ic('pen', 16)}</button></div></div>`; }).join('')}</div>`
       : `<div class="empty card"><h2>${all.length ? 'Esta pasta está vazia' : 'Sua wishlist está vazia'}</h2><p>${all.length ? 'Adicione PCs aqui ou mova outros para esta pasta pelo lápis de editar.' : 'Crie pastas do jeito que quiser (por grupo, álbum, era…) e guarde nelas os PCs que você procura. Quando conseguir, toque em "Consegui" e ele vai para a coleção.'}</p><button class="btn pri" data-act="novo-quero">${ic('plus', 18)} Adicionar à wishlist</button></div>`);
 }
@@ -1728,9 +1744,10 @@ function viewCeg() {
       <div id="irows"></div></div>
       ${its.length ? `<div class="bulk card" id="bulk"><label><input type="checkbox" id="selall"> Selecionar todos</label>
         <button class="btn ok sm" data-bulk="pago">${ic('wallet', 16)} Marcar como pago</button>
+        ${ETAPAS_MEIO.map(e => `<button class="btn soft sm" data-bulk="${e[0]}">${ic(e[3], 16)} ${e[2]}</button>`).join('')}
+        <button class="btn soft sm" data-bulk="rastreio">${ic('truck', 16)} Colocar rastreio</button>
         <button class="btn info sm" data-bulk="cam">${ic('truck', 16)} Marcar como a caminho</button>
         <button class="btn soft sm" data-bulk="rec">${ic('check', 16)} Marcar como recebido</button>
-        <button class="btn soft sm" data-bulk="rastreio">${ic('truck', 16)} Colocar rastreio</button>
         <button class="btn bad sm" data-bulk="del">${ic('trash', 16)} Excluir selecionados</button></div>` : ''}
     </div>
     <aside class="rail" id="crail"></aside></div>`;
@@ -1754,12 +1771,7 @@ function fillCeg() {
       <div class="hl"><span>Falta pagar</span><span>${fm(s.pend)}</span></div></section>
     <section class="box card"><h3>Lembretes <span class="chip bad">${pi.length} pendência${pi.length === 1 ? '' : 's'}</span></h3>${pi.length ? pi.slice(0, 3).map(remHtml).join('') : '<p class="muted sm">Tudo pago nesta CEG.</p>'}</section>
     <section class="box card"><h3>Notas da CEG</h3>${notas.length ? `<ul class="notes">${notas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted sm">Sem notas. Anote combinados com a GOM, previsão de chegada, regras de frete…</p>'}
-      <button class="btn soft sm full" data-act="notas">${ic('pen', 16)} Editar notas</button></section>
-    <section class="box card"><h3>Arquivos e comprovantes <span class="sm muted" style="white-space:nowrap">${c.arquivos.length} arquivo${c.arquivos.length === 1 ? '' : 's'}</span></h3>
-      ${c.arquivos.map(f => `<div class="file"><span class="fi">${ic('file', 18)}</span><b title="${esc(f.nome)}">${esc(f.nome)}</b>
-        <div class="acts"><a href="${esc(f.url)}" target="_blank" rel="noopener" download="${esc(f.nome)}" aria-label="Abrir">${ic('down', 18)}</a><button data-delfile="${f.id}" aria-label="Excluir arquivo">${ic('trash', 16)}</button></div>
-        <small>${fd(f.data)} · ${kb(f.tamanho || 0)}</small></div>`).join('')}
-      <button class="btn soft sm full" data-act="add-arquivo">${ic('clip', 16)} Adicionar arquivo</button></section>`;
+      <button class="btn soft sm full" data-act="notas">${ic('pen', 16)} Editar notas</button></section>`;
 }
 function itemRow(i) {
   const st = statusOf(i), p = pend(i);
@@ -1821,6 +1833,7 @@ async function trocaBolsoItem(i) {
 async function setEtapa(i, etapa) {
   if (etapa === 'pago') { LINES.forEach(([k]) => { if (!i.pagos[k]) i.pagos[k] = today(); }); }
   else if (etapa === 'a_caminho') { i.etapa = 'a_caminho'; i.enviado_em ||= today(); }
+  else if (ETAPAS_MEIO.some(e => e[0] === etapa)) { i.etapa = etapa; }
   else if (etapa === 'recebido') { i.etapa = 'recebido'; i.recebido_em ||= today(); await toColecao(i); await trocaBolsoItem(i); }
   await save('ceg_itens', i);
 }
@@ -1849,26 +1862,28 @@ function openItem(id, preset = {}, presetBlob = null) {
           ${LINES.map(([k, l]) => `<div style="display:flex;flex-direction:column;gap:6px"><label>${k === 'item' ? 'Valor do item' : l}<input type="number" inputmode="decimal" step="0.01" min="0" id="v-${k}" value="${i.valores[k] ?? ''}" placeholder="0,00"></label>
             <label class="pg"><input type="checkbox" id="p-${k}" ${i.pagos[k] ? 'checked' : ''}> Pago</label></div>`).join('')}
         </fieldset>
-        <label>Etapa<select id="i-etapa"><option value="aguardando">Aguardando envio</option><option value="a_caminho">A caminho</option><option value="recebido">Recebido (vai para a coleção)</option></select></label>
+        <label>Prazo de pagamento (opcional)<input type="date" id="i-prazo" value="${esc(i.prazo || (!src ? c.prazo || '' : ''))}"></label>
+        <label>Etapa<select id="i-etapa"><option value="aguardando">Aguardando envio</option>${ETAPAS_MEIO.map(e => `<option value="${e[0]}">${e[2]}</option>`).join('')}<option value="a_caminho">A caminho</option><option value="recebido">Recebido (vai para a coleção)</option></select></label>
         <fieldset><legend>Entrega</legend>
-          <label>Transportadora<select id="i-transp">${TRANSP.map(([k, l]) => `<option value="${k}" ${k === (i.transportadora || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label>Logística<select id="i-transp">${TRANSP.map(([k, l]) => `<option value="${k}" ${k === (i.transportadora || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
           <label>Código de rastreio<input id="i-rastreio" value="${esc(i.rastreio || '')}" autocomplete="off"></label>
         </fieldset>
       </div>
     </div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="isave">Salvar</button></div>`);
   $('#i-etapa').value = i.etapa;
-  $('#i-rastreio').oninput = e => { const v = e.target.value.trim(); if (ehCorreios(v)) $('#i-transp').value = 'correios'; if (v && $('#i-etapa').value === 'aguardando') $('#i-etapa').value = 'a_caminho'; };
+  $('#i-rastreio').oninput = e => { const v = e.target.value.trim(); if (ehCorreios(v)) $('#i-transp').value = 'correios'; if (v && ($('#i-etapa').value === 'aguardando' || ETAPAS_MEIO.some(e => e[0] === $('#i-etapa').value))) $('#i-etapa').value = 'a_caminho'; };
   photoPicker($('#drop'), $('#file'), { multiple: !src, onFiles: b => { blobs = b; } });
   if (presetBlob) $('#drop').innerHTML = `<img src="${URL.createObjectURL(presetBlob)}" alt="">`;
   $('#isave').onclick = async () => {
     const btn = $('#isave'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
       for (const k of ['membro', 'tipo', 'album', 'versao', 'obs']) i[k] = $('#i-' + k).value.trim();
+      i.prazo = $('#i-prazo').value || null;
       i.rastreio = $('#i-rastreio').value.replace(/\s/g, '').toUpperCase() || null; i.transportadora = $('#i-transp').value || (ehCorreios(i.rastreio) ? 'correios' : null);
       LINES.forEach(([k]) => { const v = parseFloat(String($('#v-' + k).value).replace(',', '.')); i.valores[k] = isNaN(v) ? 0 : r2(v); const ck = $('#p-' + k).checked; i.pagos[k] = ck ? (i.pagos[k] || today()) : null; });
       const et = $('#i-etapa').value;
-      const finish = async x => { if (et === 'aguardando') x.etapa = 'aguardando'; else await setEtapa(x, et === 'a_caminho' ? 'a_caminho' : 'recebido'); await save('ceg_itens', x); };
+      const finish = async x => { if (et === 'aguardando') x.etapa = 'aguardando'; else await setEtapa(x, et); await save('ceg_itens', x); };
       if (blobs.length <= 1) { if (blobs[0]) await setImg(i, blobs[0]); await finish(i); }
       else { let n = 0; for (const b of blobs) { const x = { ...structuredClone(i), id: n ? uid() : i.id, img_path: null, created_at: new Date(Date.now() + n).toISOString() }; btn.textContent = `Salvando ${++n} de ${blobs.length}…`; await setImg(x, b); await finish(x); } }
       closeModal(); render(); toast(et === 'recebido' ? 'Salvo e adicionado à coleção' : 'Item salvo');
@@ -1880,7 +1895,6 @@ function openCeg(edit) {
   const ms = state.comunidades;
   showModal(`<h2>${edit ? 'Editar CEG' : 'Adicionar CEG'}</h2>
     <div class="fields"><label class="full">Nome da caixa<input id="c-nome" value="${esc(c.nome)}"></label>
-      <label class="full">Prazo de pagamento (opcional)<input type="date" id="c-prazo" value="${esc(c.prazo || '')}"></label>
       ${edit || !c.comunidade_id ? `<label class="full">Comunidade<select id="c-com"><option value="">Sem comunidade</option>${ms.map(m => `<option value="${m.id}" ${m.id === c.comunidade_id ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select></label>` : `<p class="full note" style="margin:0">Comunidade ${esc(comOf(c)?.nome || '')}</p>`}</div>
     <div class="actions">${edit ? `<button class="btn bad" id="c-del">${ic('trash', 16)} Excluir CEG</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="c-save">${edit ? 'Salvar' : 'Criar CEG'}</button></div>`);
   $('#c-nome').focus();
@@ -1894,7 +1908,7 @@ function openCeg(edit) {
     const nome = $('#c-nome').value.trim(); if (!nome) return $('#c-nome').focus();
     const btn = $('#c-save'); btn.disabled = true;
     try {
-      c.nome = nome; c.prazo = $('#c-prazo').value || null; if ($('#c-com')) c.comunidade_id = $('#c-com').value || null;
+      c.nome = nome; if ($('#c-com')) c.comunidade_id = $('#c-com').value || null;
       await save('cegs', c); closeModal(); state.cegId = c.id; state.comId = c.comunidade_id || state.comId; state.ctab = 'todos'; go('ceg');
     } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; }
   };
@@ -1942,14 +1956,14 @@ function openRastreio(ids) {
   const its = ids.map(id => state.ceg_itens.find(i => i.id === id)).filter(Boolean); if (!its.length) return;
   const um = its[0];
   showModal(`<h2>Rastreio de ${its.length} ite${its.length === 1 ? 'm' : 'ns'}</h2>
-    <div class="fields"><label>Transportadora<select id="r-transp">${TRANSP.map(([k, l]) => `<option value="${k}" ${k === (um.transportadora || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="fields"><label>Logística<select id="r-transp">${TRANSP.map(([k, l]) => `<option value="${k}" ${k === (um.transportadora || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Código de rastreio<input id="r-cod" value="${esc(um.rastreio || '')}" autocomplete="off"></label>
       <label class="full pg"><input type="checkbox" id="r-cam" checked> Marcar como a caminho</label></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="r-ok">Salvar</button></div>`);
   $('#r-cod').focus(); $('#r-cod').oninput = e => { if (ehCorreios(e.target.value.trim())) $('#r-transp').value = 'correios'; };
   $('#r-ok').onclick = async () => {
     const cod = $('#r-cod').value.replace(/\s/g, '').toUpperCase() || null, tr = $('#r-transp').value || (ehCorreios(cod) ? 'correios' : null), cam = $('#r-cam').checked;
-    for (const i of its) { i.rastreio = cod; i.transportadora = tr; if (cam && pend(i) <= 0 && i.etapa === 'aguardando') await setEtapa(i, 'a_caminho'); else await save('ceg_itens', i); }
+    for (const i of its) { i.rastreio = cod; i.transportadora = tr; if (cam && pend(i) <= 0 && (i.etapa === 'aguardando' || ETAPAS_MEIO.some(e => e[0] === i.etapa))) await setEtapa(i, 'a_caminho'); else await save('ceg_itens', i); }
     closeModal(); state.sel.clear(); render(); toast('Rastreio salvo');
   };
 }
@@ -2798,7 +2812,7 @@ async function preparaTemplate(bmp, cards, prog) {
       for (let i = 0; i < FD; i++) vec[(j * NV + k) * FD + i] = Math.max(-127, Math.min(127, Math.round(v[i] * 127)));
     }
     const cs = colorSig(bmp, x, y, w, h); for (let i = 0; i < 108; i++) { col[j * 324 + i] = Math.round(cs.top[i] * 255); col[j * 324 + 108 + i] = Math.round(cs.bot[i] * 255); col[j * 324 + 216 + i] = Math.round(cs.bg[i] * 255); }
-    prog?.(j + 1, n);
+    prog?.(j + 1, n); await new Promise(r => setTimeout(r, 0)); // deixa a tela respirar entre um card e outro
   }
   return { emb: b64e(new Uint8Array(vec.buffer)), col: b64e(col) };
 }
@@ -2815,15 +2829,15 @@ function openNovoTemplate() {
       <label class="ntnome">Nome do template<input id="nt-nome" value="${esc(it.nome)}"></label>
       <p class="note" style="margin:6px 0">${boxes.length} cards encontrados. Toque numa caixa para selecionar; arraste num espaço vazio para criar uma caixa.</p>
       <div class="row" style="margin-bottom:6px"><button type="button" class="btn sm" id="nt-del" ${sel < 0 ? 'disabled' : ''}>Apagar caixa</button><button type="button" class="btn sm" id="nt-redo">Encontrar de novo</button><button type="button" class="btn sm ghost" id="nt-clr">Limpar caixas</button>${fila.length > 1 ? '<button type="button" class="btn sm ghost" id="nt-tira">Tirar esta imagem</button>' : ''}</div>
-      <div class="stage ntstage"><img src="${it.url}" alt=""><svg id="nt-ov" viewBox="0 0 ${it.bmp.width} ${it.bmp.height}">${boxes.map((b, i) => `<rect data-i="${i}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" class="${i === sel ? 'sel' : ''}"/>`).join('')}</svg></div>`;
+      <div class="stage ntstage"><img src="${it.url}" alt=""><svg id="nt-ov" viewBox="0 0 ${it.w} ${it.h}">${boxes.map((b, i) => `<rect data-i="${i}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" class="${i === sel ? 'sel' : ''}"/>`).join('')}</svg></div>`;
     const tot = fila.filter(f => f.boxes.length).length; $('#nt-ok').disabled = !tot; $('#nt-ok').textContent = fila.length > 1 ? `Salvar ${tot} templates` : 'Salvar template';
     $('#nt-nome').oninput = e => { it.nome = e.target.value; };
     $$('[data-nt]').forEach(b => b.onclick = () => { cur = +b.dataset.nt; sel = -1; draw(); });
     $('#nt-del').onclick = () => { if (sel >= 0) { boxes.splice(sel, 1); sel = -1; draw(); } };
-    $('#nt-redo').onclick = () => { it.boxes = detectaCards(it.bmp); sel = -1; draw(); };
+    $('#nt-redo').onclick = async () => { const bmp = await createImageBitmap(it.blob); it.boxes = detectaCards(bmp); bmp.close?.(); sel = -1; draw(); };
     $('#nt-clr').onclick = () => { it.boxes = []; sel = -1; draw(); };
     $('#nt-tira') && ($('#nt-tira').onclick = () => { fila.splice(cur, 1); cur = Math.max(0, cur - 1); sel = -1; draw(); });
-    const ov = $('#nt-ov'), pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * it.bmp.width, (e.clientY - r.top) / r.height * it.bmp.height]; };
+    const ov = $('#nt-ov'), pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * it.w, (e.clientY - r.top) / r.height * it.h]; };
     let ini = null;
     ov.onpointerdown = e => { const r = e.target.closest('rect'); if (r) { sel = +r.dataset.i; draw(); return; } ini = pt(e); ov.setPointerCapture(e.pointerId); };
     ov.onpointerup = e => { if (!ini) return; const p = pt(e), x0 = Math.min(ini[0], p[0]), y0 = Math.min(ini[1], p[1]), w = Math.abs(p[0] - ini[0]), h = Math.abs(p[1] - ini[1]); ini = null; if (w > 10 && h > 10) { boxes.push([Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)]); sel = boxes.length - 1; } draw(); };
@@ -2831,7 +2845,9 @@ function openNovoTemplate() {
   $('#nt-esc').onclick = () => $('#nt-file').click();
   $('#nt-file').onchange = async e => {
     const fs = [...e.target.files]; if (!fs.length) return; $('#nt-area').innerHTML = '<p class="muted">Procurando os cards…</p>';
-    for (const f of fs) { try { const blob = await shrink(f, 2600, .9), bmp = await createImageBitmap(blob); fila.push({ blob, bmp, url: URL.createObjectURL(blob), nome: f.name.replace(/\.[^.]+$/, ''), boxes: detectaCards(bmp) }); } catch { toast('Não consegui abrir ' + f.name); } }
+    // uma imagem por vez, sem guardar todas abertas na memória (no celular, 16 de uma vez travava)
+    let k = 0; for (const f of fs) { k++; $('#nt-area').innerHTML = `<p class="muted">Procurando os cards… ${k} de ${fs.length}</p>`; await new Promise(r => setTimeout(r, 30));
+      try { const blob = await shrink(f, 2600, .9), bmp = await createImageBitmap(blob); fila.push({ blob, w: bmp.width, h: bmp.height, url: URL.createObjectURL(blob), nome: f.name.replace(/\.[^.]+$/, ''), boxes: detectaCards(bmp) }); bmp.close?.(); } catch { toast('Não consegui abrir ' + f.name); } }
     cur = Math.max(0, fila.length - fs.length); sel = -1; draw();
   };
   $('#nt-ok').onclick = async () => {
@@ -2840,9 +2856,9 @@ function openNovoTemplate() {
       btn.textContent = 'Preparando a busca…'; await loadCatalog(); if (!FS.sess) throw new Error('a busca por foto não carregou');
       for (let k = 0; k < lista.length; k++) {
         const it = lista[k], nome = (it.nome || '').trim() || 'Template ' + (state.tpl_usuario.length + 1), pre = lista.length > 1 ? `${k + 1}/${lista.length} · ` : '';
-        const { emb, col } = await preparaTemplate(it.bmp, it.boxes, (i, n) => { btn.textContent = `${pre}Preparando ${i} de ${n}…`; });
+        const bmp = await createImageBitmap(it.blob); let emb, col; try { ({ emb, col } = await preparaTemplate(bmp, it.boxes, (i, n) => { btn.textContent = `${pre}Preparando ${i} de ${n}…`; })); } finally { bmp.close?.(); }
         btn.textContent = `${pre}Salvando…`;
-        const r = { id: uid(), nome, meta: { w: it.bmp.width, h: it.bmp.height, cards: it.boxes, labels: [] }, emb, col, publico: pub, ordem: state.tpl_usuario.length, created_at: new Date().toISOString() };
+        const r = { id: uid(), nome, meta: { w: it.w, h: it.h, cards: it.boxes, labels: [] }, emb, col, publico: pub, ordem: state.tpl_usuario.length, created_at: new Date().toISOString() };
         await setImg(r, it.blob); await save('tpl_usuario', r); ult = r;
       }
       juntaTplUsuario(); applyTplPrefs(); closeModal(); FS.curT = lista.length === 1 ? 'u_' + ult.id : null; fsTplFill(); scrollTo(0, 0); toast(lista.length > 1 ? `${lista.length} templates adicionados!` : 'Template adicionado!');
@@ -3606,6 +3622,10 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-wlem]'))) { state.wlEm = x.dataset.wlem; return render(); }
   if ((x = A('[data-wlcam]'))) { const c = state.cards.find(y => y.id === x.dataset.wlcam); if (!c) return; c.tags = (c.tags || []).includes('caminho') ? c.tags.filter(t => t !== 'caminho') : [...(c.tags || []), 'caminho']; await save('cards', c); render(); return toast(c.tags.includes('caminho') ? '✈️ Marcado como a caminho' : '😢 Voltou para não tenho'); }
   if ((x = A('[data-membro]'))) { state.membro = x.dataset.membro; return fillGrid(); }
+  if ((x = A('[data-selmodo]'))) { const m = x.dataset.selmodo; state.selOn = state.selOn === m ? null : m; state.msel = new Set(); render(); selBar(); return; }
+  if ((x = A('[data-selpc]'))) { const id = x.dataset.selpc; state.msel.has(id) ? state.msel.delete(id) : state.msel.add(id); x.classList.toggle('picked', state.msel.has(id)); x.querySelector('.selck').textContent = state.msel.has(id) ? '✓' : ''; selBar(); return; }
+  if ((x = A('[data-selall]'))) { const vis = state.selVis || []; state.msel = state.msel.size === vis.length ? new Set() : new Set(vis); render(); selBar(); return; }
+  if ((x = A('[data-seldel]'))) { const ids = [...state.msel]; if (!ids.length) return; if (!await confirma(`Excluir ${ids.length} PC${ids.length === 1 ? '' : 's'}?`, 'Eles saem da coleção, da wishlist e dos binders. Não dá para desfazer.')) return; for (const id of ids) { try { await deleteCard(id); } catch { } } state.msel = new Set(); state.selOn = null; render(); selBar(); return toast(`${ids.length} PC${ids.length === 1 ? '' : 's'} excluído${ids.length === 1 ? '' : 's'}`); }
   if ((x = A('[data-open]'))) return openCard(x.dataset.open);
   if ((x = A('[data-tenho]'))) { const c = state.cards.find(y => y.id === x.dataset.tenho); c.estado = 'tenho'; c.tags = (c.tags || []).filter(t => t !== 'caminho'); await save('cards', c); render(); return toast('⭐ Foi para a coleção!'); }
   if ((x = A('[data-binder]'))) { state.binderId = x.dataset.binder; state.page = 0; state.pick = null; return render(); }
@@ -3652,9 +3672,9 @@ document.addEventListener('click', async e => {
     const kind = x.dataset.bulk;
     if (kind === 'rastreio') return openRastreio(ids);
     if (kind === 'del') { if (!armed(x, `Clique de novo para excluir ${ids.length}`)) return; for (const id of ids) await removeRow('ceg_itens', id); state.sel.clear(); render(); return toast(`${ids.length} itens excluídos`); }
-    for (const id of ids) await setEtapa(state.ceg_itens.find(i => i.id === id), kind === 'pago' ? 'pago' : kind === 'cam' ? 'a_caminho' : 'recebido');
+    for (const id of ids) await setEtapa(state.ceg_itens.find(i => i.id === id), kind === 'pago' ? 'pago' : kind === 'cam' ? 'a_caminho' : kind === 'rec' ? 'recebido' : kind);
     state.sel.clear(); render();
-    return toast(kind === 'rec' ? `${ids.length} itens recebidos e adicionados à coleção` : 'Pronto');
+    return toast(kind === 'rec' ? `${ids.length} itens recebidos e adicionados à coleção` : (ETAPAS_MEIO.find(e => e[0] === kind)?.[2] || 'Pronto') + (ETAPAS_MEIO.some(e => e[0] === kind) ? ` · ${ids.length} ite${ids.length === 1 ? 'm' : 'ns'}` : ''));
   }
   if ((x = A('[data-delfile]'))) {
     if (!armed(x)) return;

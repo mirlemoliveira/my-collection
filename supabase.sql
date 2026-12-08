@@ -320,3 +320,6 @@ grant select on colecao.ia_uso to authenticated;
 grant select, insert, update on colecao.ia_uso to service_role;
 grant usage on schema colecao to service_role;
 grant select on colecao.admins to service_role;
+
+-- my-collection: prazo de pagamento por item da CEG
+alter table colecao.ceg_itens add column if not exists prazo date;
