@@ -388,3 +388,8 @@ revoke all on function colecao.admin_erros() from public, anon;
 revoke all on function colecao.admin_limpar_erros() from public, anon;
 grant execute on function colecao.admin_erros() to authenticated;
 grant execute on function colecao.admin_limpar_erros() to authenticated;
+
+-- my-collection: colunas de repasse (já existiam no banco antigo)
+alter table colecao.cards add column if not exists repasse numeric;
+alter table colecao.cards add column if not exists repasse_ceg text;
+alter table colecao.ceg_itens add column if not exists repasse numeric;
