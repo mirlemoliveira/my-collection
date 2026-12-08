@@ -481,7 +481,7 @@ input[type=color]{padding:3px;height:42px}
 .vquero{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}.vqth{border:2px solid var(--accent);border-radius:8px;padding:0;width:40px;height:60px;overflow:hidden;background:var(--soft);cursor:pointer}.vqth img{width:100%;height:100%;object-fit:cover}.vqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;max-height:50vh;overflow:auto;margin:12px 0}.vqit{border:2px solid transparent;border-radius:12px;background:var(--card);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}.vqit:hover{border-color:var(--accent)}
 .vpbox{display:grid;gap:10px;background:var(--soft2);border-radius:14px;padding:12px}.vpbox .row label{flex:1;min-width:120px}
 #tplprep{position:fixed;left:16px;bottom:16px;z-index:950;width:min(380px,calc(100vw - 32px));padding:12px 14px;display:grid;gap:6px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(30,20,50,.2)}#tplprep .bar{height:6px}
-.passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
+.instbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.instbox h3{margin:0 0 4px;font-size:15px}.vqpar{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px}.vqpar>div{width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.vqpar small{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}.vqpar b{font-size:12px}.vqpar .ph,.vqvazio{width:96px;aspect-ratio:5/8;border-radius:10px;overflow:hidden}.vqpar .ph img{width:100%;height:100%;object-fit:cover}.vqvazio{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:26px;font-weight:800}.vqseta{font-size:24px;color:var(--accent);font-weight:800}.passos{margin:8px 0;padding-left:20px;display:grid;gap:8px}.passos li{line-height:1.45}.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}.kbdlink{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:13px}
 #novaver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 10px 40px rgba(30,20,50,.25);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600}#novaver .btn{flex:none;white-space:nowrap}#novaver span{min-width:0}@media(max-width:700px){#novaver{left:12px;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:18px;justify-content:space-between;font-size:14px}}
 .fontes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.fonte{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:7px 9px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.fonte b{font-size:13px;line-height:1.2}.fonte small{color:var(--muted);font-size:10.5px}.fonte.on{border-color:var(--accent)}
 .emailrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.blur{filter:blur(5px);user-select:none}
@@ -503,7 +503,7 @@ input[type=color]{padding:3px;height:42px}
 .tadjbtn,.tadjbtn:hover{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}.tadjbtn:hover{background:#b91c1c!important}.tadjbtn svg{stroke:#fff}.tnav{display:flex;align-items:center;gap:6px}.tnav .iconbtn{width:38px;height:38px}.wlfaixa{position:absolute!important;left:0;right:0;top:0;height:calc(var(--wlw) * 240 / 1240);background:var(--fx);display:flex;align-items:center;justify-content:center}.wlfaixa span{color:#fff;font-weight:800;text-transform:uppercase;font-size:calc(var(--wlw) * .085);letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.18);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wlfaixa img{position:absolute;right:calc(var(--wlw) * .045);top:calc(var(--wlw) * .03);width:calc(var(--wlw) * .17);height:calc(var(--wlw) * .17);border-radius:50%;object-fit:cover;border:calc(var(--wlw) * .009) solid #fff;box-shadow:0 0 0 calc(var(--wlw) * .011) var(--fx),0 6px 18px rgba(0,0,0,.18)}
 .wlsub{position:absolute!important;left:0;right:0;top:calc(var(--wlw) * 255 / 1240);text-align:center;font-weight:800;font-size:calc(var(--wlw) * .026);color:color-mix(in srgb,var(--fx) 70%,#000)}
-.wlboard.fx .wlera{background:var(--wetq,#d9d9de)!important;color:var(--wetqt,#3a3a44)!important;border-radius:3px!important;text-transform:uppercase;font-weight:800}.wlboard.fx .wlslot{border-radius:calc(var(--wfs,12px) * .3);box-shadow:none}.wlboard.fx .wlpob{text-transform:uppercase}
+.wlboard.fx .wlera{background:var(--wetq,#d9d9de)!important;color:var(--wera,var(--wetqt,#3a3a44))!important;border-radius:3px!important;text-transform:uppercase;font-weight:800}.wlboard.fx .wlslot{border-radius:calc(var(--wfs,12px) * .3);box-shadow:none}.wlboard.fx .wlpob{text-transform:uppercase}
 .ntwrap{overflow:auto;max-height:65vh;border-radius:10px}.ntzoom{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0 0 6px;text-align:left}.ntzoom input{flex:1;max-width:260px;margin:0}.ntstage{overflow:hidden}.ntstage img{max-height:60vh}.ntstage svg{bottom:auto;height:100%}.ntstage svg rect{fill:rgba(139,92,246,.12);stroke:var(--accent);stroke-width:6;cursor:pointer}.ntstage svg rect.sel{fill:rgba(239,68,68,.2);stroke:#ef4444;cursor:move}.ntstage svg #nt-h{fill:#fff;stroke:#ef4444;stroke-width:6;cursor:nwse-resize}
 .termos{max-height:60vh;overflow:auto;font-size:14px;line-height:1.55}.termos h3{margin:14px 0 6px}.termos ul{padding-left:20px}
 .aceite{font-size:13px;display:flex;gap:6px;align-items:flex-start;text-align:left}.aceite .link{font-size:13px}
@@ -534,7 +534,8 @@ input[type=color]{padding:3px;height:42px}
 .wlbar{margin-bottom:14px}.fontlist{height:auto;padding:4px;font-size:15px}.fontlist option{padding:6px 8px;border-radius:6px}
 .wlboard>.wlenf{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.wlenf span{position:absolute;display:block;line-height:0}.wlslot.over{outline:3px dashed var(--accent);outline-offset:2px}
 .wlboard{position:relative;overflow:hidden}.wlboard>*:not(.wlbg){position:relative;z-index:1}.wlbg{position:absolute;inset:0;z-index:0}.wlbg .bgi{position:absolute;inset:0}.wlbg.dupla .bgi{inset:0 50% 0 0}.wlbg.dupla .bgi+.bgi{inset:0 0 0 50%}.wlveil{position:absolute;inset:0;background:#fff}
-.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:0;}.wlboard .wlera{margin-bottom:calc(var(--wlw) * .0048)}.wlboard .wlpob{margin-top:calc(var(--wlw) * .0048)}.wlboard .wlera,.wlboard .wlpob{padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .82 * var(--wtl,1));font-weight:700;border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
+.wlcell{display:flex;flex-direction:column;gap:3px;min-width:0}.wlboard .wlslot{border-radius:calc(var(--wfs,12px) * .5);font-size:calc(var(--wfs,12px) * .8)}.wlboard{position:relative}.wlboard .wlcell{gap:0}.wlboard .wlera,.wlboard .wlpob{box-sizing:border-box;height:calc(var(--wfs,12px) * .95 + var(--wlw) * .0065);margin:0;}.wlboard .wlera{margin-bottom:calc(var(--wlw) * .0048)}.wlboard .wlpob{margin-top:calc(var(--wlw) * .0048)}.wlboard .wlera,.wlboard .wlpob{padding:0 3px;line-height:1;font-size:calc(var(--wfs,12px) * .82 * var(--wtl,1));font-weight:700;border-radius:calc(var(--wfs,12px) * .4)}.wlera,.wlpob{border:0;background:rgba(255,255,255,.55);border-radius:8px;text-align:center;font:inherit;font-weight:700;font-size:calc(var(--wfs,12px) * .8);padding:2px 3px;color:var(--wcx,#3b2a4d);font-family:inherit;width:100%;min-width:0}
+.wlboard .wlera{color:var(--wera,var(--wcx,#3b2a4d))}.wlera::placeholder,.wlpob::placeholder{color:#3b2a4d80;font-weight:500}
 .wlslot .wln small{display:block;font-weight:500;font-size:10px;opacity:.9;overflow:hidden;text-overflow:ellipsis}
 .tcw{position:relative}.tghost{opacity:.35}
 .fcard{align-items:center;justify-content:center;text-align:center;min-height:100%;color:var(--accent)}.fcard b{color:var(--text,inherit)}.fcard>svg{margin-top:30px}
@@ -570,7 +571,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208122551';
+const BUILD = '20261208135225';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1297,7 +1298,7 @@ function openCard(id, preset = {}, presetBlob = null) {
   const others = (c.tags || []).filter(t => !QUICK_TAGS.includes(t)).join(', ');
   const f = (k, label) => `<label>${label}<input id="f-${k}" list="dl-${k}" value="${esc(c[k])}">${dl(k, distinct(state.cards, k))}</label>`;
   const isLink = c.img && !c.img.startsWith('data:') && !c.img_path;
-  showModal(`<h2>${isNew ? (c.estado === 'quero' ? 'Adicionar à wishlist' : c.estado === 'ceg' ? 'Adicionar a uma CEG' : c.estado === 'vitrine' ? 'Item avulso na vitrine' : 'Adicionar PC') : 'Editar PC'}</h2>
+  showModal(`<h2>${isNew ? (c.estado === 'quero' ? 'Adicionar à wishlist' : c.estado === 'ceg' ? 'Adicionar a uma CEG' : c.estado === 'vitrine' ? (c.troca ? 'Troco: o PC que você tem' : 'Item avulso na vitrine') : 'Adicionar PC') : 'Editar PC'}</h2>
     <div class="edit">
       <div><button type="button" class="drop" id="drop">${c.img ? imgTag(c) : `${ic('image', 28)}<span>Clique, arraste ou cole (Ctrl+V) a foto</span>`}</button>
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
@@ -1374,7 +1375,7 @@ function openCard(id, preset = {}, presetBlob = null) {
           await setImg(cc, b); await save('cards', cc);
         }
       }
-      closeModal(); render(); toast(blobs.length > 1 ? `${blobs.length} PCs adicionados` : c.estado === 'quero' ? 'Adicionado à wishlist' : 'Salvo');
+      closeModal(); render(); if (isNew && c.estado === 'vitrine' && c.troca && blobs.length <= 1) return openTrocaQuero(c.id); toast(blobs.length > 1 ? `${blobs.length} PCs adicionados` : c.estado === 'quero' ? 'Adicionado à wishlist' : 'Salvo');
     } catch (e) { console.error(e); toast('Não consegui salvar: ' + (e.message || e), 5000); btn.disabled = false; btn.textContent = 'Salvar'; }
   };
 }
@@ -2278,9 +2279,10 @@ function legendaVitrine(aba, itens) {
 const trocaQuero = id => { const q = state.settings.trocaQuero?.[id]; if (!q) return null; if (q.card) { const c = cardById(q.card); return c ? { img: c.img, membro: c.membro || '' } : null; } return q.img ? { img: q.img, membro: q.membro || '' } : null; };
 function openTrocaQuero(id) {
   const wl = state.cards.filter(c => c.estado === 'quero');
-  showModal(`<h2>Eu quero</h2><p class="muted sm">Escolha da sua wishlist o PC que você quer em troca, ou envie uma foto.</p>
+  const tem = cardById(id), qq = trocaQuero(id);
+  showModal(`<h2>Troca</h2><div class="vqpar"><div><small>Eu tenho</small>${tem ? phOf(tem) : ''}<b>${esc(tem?.membro || '')}</b></div><span class="vqseta">⇄</span><div><small>Eu quero</small>${qq ? `<div class="ph"><img src="${esc(qq.img)}" alt="" referrerpolicy="no-referrer"></div>` : '<div class="vqvazio">?</div>'}<b>${esc(qq?.membro || '') || '&nbsp;'}</b></div></div><p class="muted sm">Agora escolha da sua wishlist o PC que você quer em troca, ou envie uma foto. Se ainda não sabe, toque em Depois: na imagem aparece “a combinar”.</p>
     <div class="vqgrid">${wl.map(c => `<button type="button" class="vqit" data-vqpick="${c.id}">${phOf(c)}<small>${esc(c.membro || '')}</small></button>`).join('') || '<p class="muted">Sua wishlist está vazia.</p>'}</div>
-    <div class="actions"><button class="btn soft" id="vq-foto">${ic('image', 16)} Enviar foto</button><span class="sp"></span><button class="btn" data-act="close">Fechar</button></div>`);
+    <div class="actions"><button class="btn soft" id="vq-foto">${ic('image', 16)} Enviar foto</button><span class="sp"></span><button class="btn" data-act="close">Depois</button></div>`);
   const salva = async q => { state.settings.trocaQuero = { ...(state.settings.trocaQuero || {}), [id]: q }; try { await store.saveSettings(state.settings); } catch { } closeModal(); render(); };
   $$('[data-vqpick]').forEach(b => b.onclick = () => salva({ card: b.dataset.vqpick }));
   $('#vq-foto').onclick = () => { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const r = await store.putFile(await shrink(f, 1000, .86), 'jpg'); await salva({ img: r.url, path: r.path }); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; inp.click(); };
@@ -2383,7 +2385,7 @@ function viewConfig() {
       ${store === Cloud ? `<p class="emailrow">Conta: <b id="s-email" class="${s.emailVisivel ? '' : 'blur'}">${esc(Cloud.user.email)}</b><button class="iconbtn" data-act="olho" aria-label="Mostrar ou esconder o e-mail">${ic(s.emailVisivel ? 'eye' : 'eyeoff', 16)}</button></p>
         <label class="switch"><input type="checkbox" id="s-mostraremail" ${s.mostrarEmail ? 'checked' : ''}> Mostrar meu e-mail no menu</label>
         <div class="row"><button class="btn soft" data-act="trocar-senha">${ic('pen', 15)} Alterar senha</button><button class="btn soft" data-act="trocar-email">${ic('pen', 15)} Alterar e-mail</button><button class="btn" data-act="sair">Sair</button></div>
-        <div class="row" style="margin-top:8px"><button class="btn soft sm" data-act="instalar">${ic('down', 15)} Instalar no celular</button><button class="btn ghost sm" data-act="termos">Termos de uso e privacidade</button><button class="btn bad sm" data-act="excluir-conta">${ic('trash', 15)} Excluir minha conta</button></div>`
+        <div class="row" style="margin-top:8px"><button class="btn soft sm" data-act="instalar">${ic('down', 15)} Baixar o app</button><button class="btn ghost sm" data-act="termos">Termos de uso e privacidade</button><button class="btn bad sm" data-act="excluir-conta">${ic('trash', 15)} Excluir minha conta</button></div>`
       : '<p class="muted sm">Por enquanto tudo fica salvo só neste navegador. Quando o site estiver no ar com contas, exporte aqui e importe lá para levar tudo.</p>'}
     </section></div><div id="cfgbar" class="card"></div>`;
 }
@@ -2547,7 +2549,7 @@ function wlFundoHtml(f) {
 const WLW = 1240, WLH = 1754, WLTOP = 150, WLBOT = 60;
 // modelo "faixa" (igual aos templates): faixa colorida com o nome, foto redonda e uma linha de texto embaixo
 const wlFx = b => b.modelo === 'faixa', wlTop = b => wlFx(b) ? 350 : WLTOP, WLFX_H = 240;
-const wlSubTxt = b => b.sub ?? (state.settings.arroba ? 'IG | TWT: @' + state.settings.arroba.replace(/^@/, '') : '');
+const wlSubTxt = b => b.sub ?? '';
 // vagas = vagas por página (até 50); pags = quantas páginas
 // tamanhos que preenchem a folha A4 certinho (colunas × linhas)
 const WL_EMOS = ['💗', '💖', '💜', '🩷', '🤍', '⭐', '🌟', '✨', '🌸', '🌷', '🎀', '🦋', '🐰', '🐻', '🐱', '🐥', '🍓', '🍒', '🌙', '☁️', '🫧', '🌈', '✈️', '😢', '🥺', '😍', '🔥', '👑', '💿', '📸'];
@@ -2586,7 +2588,7 @@ function viewMontarWl() {
       <div class="full"><small class="muted">Modelo</small><div class="seg"><button type="button" data-wlmod="fofo" class="${!wlFx(b) ? 'on' : ''}">Fofo (enfeites)</button><button type="button" data-wlmod="faixa" class="${wlFx(b) ? 'on' : ''}">Faixa (igual aos templates)</button></div></div>
       ${wlFx(b) ? `<div class="full"><small class="muted">Cor da faixa (o círculo da foto acompanha)</small><div class="bcores">${['#fdba74', '#f9a8d4', '#f472b6', '#c4b5fd', '#8b5cf6', '#93c5fd', '#3b82f6', '#86efac', '#22c55e', '#fde047', '#ef4444', '#231d33'].map(c => `<button type="button" data-wlct="faixa" data-c="${c}" class="${b.faixa === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="faixa" value="${b.faixa || '#fdba74'}"></label></div></div>
       <div class="full"><small class="muted">Cor das caixinhas da era</small><div class="bcores">${['#d9d9de', '#ffffff', '#231d33', '#f9a8d4', '#f472b6', '#c4b5fd', '#8b5cf6', '#93c5fd', '#86efac', '#fde047', '#fdba74', '#ef4444'].map(c => `<button type="button" data-wlct="corEtq" data-c="${c}" class="${(b.corEtq || '#d9d9de') === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corEtq" value="${b.corEtq || '#d9d9de'}"></label></div></div>
-      <label>Texto embaixo da faixa<input id="wl-sub" value="${esc(wlSubTxt(b))}" placeholder="IG | TWT: @seuuser"></label>
+      <label>Texto embaixo da faixa (opcional)<input id="wl-sub" value="${esc(wlSubTxt(b))}" placeholder="Ex.: IG | TWT: @seuuser"></label>${state.settings.arroba && !wlSubTxt(b) ? `<button type="button" class="btn ghost sm" data-act="wl-sub-arroba">Colocar meu @ em cima</button>` : ''}
       <div class="full"><small class="muted">Foto do círculo</small><div class="row"><button type="button" class="btn soft sm" data-act="wl-foto">${ic('image', 15)} ${b.foto?.url ? 'Trocar foto' : 'Escolher foto'}</button>${b.foto?.url ? `<button type="button" class="btn ghost sm" data-act="wl-semfoto">Tirar foto</button>` : ''}</div></div>` : ''}
       <div class="fonteb"><small class="muted">Vagas por página <span class="muted">(toque nas setinhas)</span></small>${(() => { const i = Math.max(0, WL_GRADES.findIndex(([n]) => n === wlPP(b))), [n, g] = WL_GRADES[i];
         return `<div class="fstep"><button type="button" class="iconbtn" data-vstep="-1" aria-label="Menos vagas" ${i === 0 ? 'disabled' : ''}>${ic('chevup', 18)}</button><div class="fsname"><b>${n} vagas</b><small>${g}</small></div><span class="fscount">${i + 1} de ${WL_GRADES.length}</span><button type="button" class="iconbtn" data-vstep="1" aria-label="Mais vagas" ${i === WL_GRADES.length - 1 ? 'disabled' : ''}>${ic('chevdown', 18)}</button></div><select id="wl-vagas" hidden>${WL_GRADES.map(([n]) => `<option value="${n}" ${wlPP(b) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`; })()}</div>
@@ -2596,7 +2598,8 @@ function viewMontarWl() {
       <div class="fonteb"><small class="muted">Fonte <span class="muted">(toque nas setinhas para ver uma por uma)</span></small>${(() => { const lst = [['', 'A mesma do site', ''], ...FONTES.map(([id, fam, desc]) => [id, fam, desc])], i = Math.max(0, lst.findIndex(f => f[0] === (b.fonte || ''))), f = lst[i]; if (f[0]) carregaFonte(f[1]);
         return `<div class="fstep"><button type="button" class="iconbtn" data-fstep="-1" aria-label="Fonte anterior" ${i === 0 ? 'disabled' : ''}>${ic('chevup', 18)}</button><div class="fsname" style="${f[0] ? `font-family:'${f[1]}'` : ''}"><b>${esc(f[1])}</b>${f[2] ? `<small>${esc(f[2])}</small>` : ''}</div><span class="fscount">${i + 1} de ${lst.length}</span><button type="button" class="iconbtn" data-fstep="1" aria-label="Próxima fonte" ${i === lst.length - 1 ? 'disabled' : ''}>${ic('chevdown', 18)}</button></div>`; })()}</div>
       <div class="full"><small class="muted">Cor do título</small><div class="bcores">${['#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a', '#7f1d1d'].map(c => `<button type="button" data-wlct="corTit" data-c="${c}" class="${b.corTit === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corTit" value="${b.corTit || '#ffffff'}"></label></div></div>
-      <div class="full"><small class="muted">Cor dos textos (era, photocard e nomes)</small><div class="bcores">${['#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a', '#7f1d1d'].map(c => `<button type="button" data-wlct="corTxt" data-c="${c}" class="${b.corTxt === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corTxt" value="${b.corTxt || '#3b2a4d'}"></label></div></div>
+      <div class="full"><small class="muted">Cor dos textos (photocard e nomes)</small><div class="bcores">${['#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a', '#7f1d1d'].map(c => `<button type="button" data-wlct="corTxt" data-c="${c}" class="${b.corTxt === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corTxt" value="${b.corTxt || '#3b2a4d'}"></label></div></div>
+      <div class="full"><small class="muted">Cor do texto da era</small><div class="bcores">${['#3a3a44', '#ffffff', '#231d33', '#000000', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#1e3a8a'].map(c => `<button type="button" data-wlct="corEra" data-c="${c}" class="${b.corEra === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<label class="bcor-livre">${ic('plus', 15)}<input type="color" data-wlctl="corEra" value="${b.corEra || '#3a3a44'}"></label></div></div>
       <label>Tamanho dos textos<input type="range" id="wl-txt" min="0.6" max="1.5" step="0.05" value="${b.txt || 1}"></label>
       <label>Tamanho das vagas<input type="range" id="wl-gap" min="0" max="1" step="0.05" value="${b.gap ?? .5}"></label>
       <div class="full"><small class="muted">Foto de fundo</small><div class="row"><button type="button" class="btn soft sm" data-act="wl-fundo">${ic('image', 15)} ${b.fundo?.url ? 'Trocar foto' : 'Escolher foto'}</button>${b.fundo?.url ? `<button type="button" class="btn ghost sm" data-act="wl-semfundo">Tirar foto</button>` : ''}</div>
@@ -2608,7 +2611,7 @@ function viewMontarWl() {
       <div class="full row"><button class="btn pri" data-act="wl-baixar">${ic('down', 16)} Baixar / compartilhar</button><button class="btn soft sm" data-act="wl-auto">Preencher com a wishlist</button><button class="btn ghost sm" data-act="wl-limpar">Esvaziar vagas</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="wl-excluir">${ic('trash', 15)} Excluir esta</button><button class="btn pri sm" data-act="wl-pronto">${ic('check', 15)} Concluir</button></div>
     </div>`}
     <div class="bwrap">
-      <div class="wlpags">${Array.from({ length: wlPags(b) }, (_, pg) => { const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b); return `<div class="wlboard spread ${wlFx(b) ? 'fx' : ''} est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}${b.corEtq ? `--wetq:${b.corEtq};--wetqt:${claro(b.corEtq) ? '#3a3a44' : '#ffffff'};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
+      <div class="wlpags">${Array.from({ length: wlPags(b) }, (_, pg) => { const i0 = pg * wlPP(b), i1 = i0 + wlPP(b), np = wlPags(b); return `<div class="wlboard spread ${wlFx(b) ? 'fx' : ''} est-${b.estilo || 'lisa'}" style="--bc:${b.cor};--wt:${b.txt || 1};${b.fonte ? `font-family:'${fonteOf(b.fonte)[1]}';` : ''}${b.corTit ? `--wct:${b.corTit};` : ''}${b.corTxt ? `--wcx:${b.corTxt};` : ''}${b.corEra ? `--wera:${b.corEra};` : ''}${b.corEtq ? `--wetq:${b.corEtq};--wetqt:${claro(b.corEtq) ? '#3a3a44' : '#ffffff'};` : ''}">${b.fundo?.url ? wlFundoHtml(b.fundo) : ''}
         ${wlFx(b) ? `<div class="wlfaixa" style="--fx:${b.faixa || '#fdba74'}"><span>${esc(b.nome || 'my wishlist')}</span>${b.foto?.url ? `<img src="${esc(b.foto.url)}" alt="">` : ''}</div><div class="wlsub" style="--fx:${b.faixa || '#fdba74'}">${esc(wlSubTxt(b))}</div>` : ''}${wlFx(b) ? '' : wlEnfHtml(b)}<div class="wltit" ${wlFx(b) ? 'hidden' : ''}>${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).map(k => ic(k, 22)).join('')}<span>${esc(b.nome || 'my wishlist')}</span>${false ? '' : (b.enfeites || []).map(enfIcone).filter(k => P[k]).slice(0, 4).reverse().map(k => ic(k, 22)).join('')}</div>
         <div class="wlgrid" style="${(() => { const L = wlLayout(b); const r = v => `calc(var(--wlw) * ${(v / WLW).toFixed(5)})`; return `display:flex;flex-wrap:wrap;justify-content:center;margin:0 auto;width:${r(L.cols * L.cw + (L.cols - 1) * L.cgap + 1)};gap:${r(L.rgap)} ${r(L.cgap)};--cw:${r(L.cw)};--wfs:${r(L.fs)};top:${r(L.y0)}`; })()}">${Array.from({ length: i1 - i0 }, (_, ii) => { const i = i0 + ii; const c = cardById(b.slots?.[i]); const pk = state.wlPick?.slot === i, tx = wlTxt(b, i, c);
           return `<div class="wlcell">${b.mEra !== false ? `<input class="wlera" data-wltxt="era:${i}" value="${esc(tx.era)}" placeholder="era" aria-label="Era da vaga ${i + 1}">` : ''}<div class="wlslot ${c ? 'cheio' : ''} ${pk ? 'pick' : ''} ${c && b.tenho?.[i] ? 'got' : ''}" data-wlslot="${i}" ${c ? 'draggable="true"' : ''}>${c ? `${imgTag(c) || `<span class="t">${esc(c.membro || 'PC')}</span>`}<button class="x" data-wltira="${i}" aria-label="Tirar">${ic('x', 13)}</button><button class="wlgot" data-wlgot="${i}" title="${b.tenho?.[i] ? 'Desmarcar' : 'Marcar como tenho'}">${b.tenho?.[i] ? `${ic('check', 12)} TENHO` : 'Tenho?'}</button>` : `<span class="vz">${ic('heart', 20)}<small>${i + 1}</small></span>`}${b.nomes && c ? `<b class="wln">${esc(c.membro || '')}</b>` : ''}</div>${b.mPob !== false ? `<input class="wlpob" data-wltxt="pob:${i}" value="${esc(tx.pob)}" placeholder="photocard" aria-label="Photocard da vaga ${i + 1}">` : ''}</div>`; }).join('')}</div>${np > 1 ? `<span class="wlpgn">${pg + 1}/${np}</span>` : ''}</div>`; }).join('')}
@@ -2654,8 +2657,8 @@ async function wlCanvas(b, pg = 0) {
   for (let i = i0; i < i1; i++) {
     const col = (i - i0) % cols, row = Math.floor((i - i0) / cols), naLinha = Math.min(cols, (i1 - i0) - row * cols), px = pad + (cols - naLinha) * (cw + L.cgap) / 2 + col * (cw + L.cgap), py0 = L.y0 + row * (eraH + ch + capH + L.rgap), py = py0 + eraH, card = cardById(b.slots?.[i]), tx = wlTxt(b, i, card);
     const fit = t => { while (t && x.measureText(t).width > cw) t = t.slice(0, -1); return t; };
-    if (eraH && tx.era && fx) { x.fillStyle = b.corEtq || '#d9d9de'; rr(x, px, py0, cw, eraH - 6, 3); x.fill(); x.textAlign = 'center'; x.fillStyle = !b.corEtq || claro(b.corEtq) ? '#3a3a44' : '#ffffff'; x.font = `800 ${fs * .72}px ${font}`; x.fillText(fit(tx.era.toUpperCase()), px + cw / 2, py0 + (eraH - 6) / 2 + fs * .26); }
-    else if (eraH && tx.era) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, py0, cw, eraH - 6, (eraH - 6) / 2); x.fill(); } x.textAlign = 'center'; x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + (eraH - 6) / 2 + fs * .28); }
+    if (eraH && tx.era && fx) { x.fillStyle = b.corEtq || '#d9d9de'; rr(x, px, py0, cw, eraH - 6, 3); x.fill(); x.textAlign = 'center'; x.fillStyle = b.corEra || (!b.corEtq || claro(b.corEtq) ? '#3a3a44' : '#ffffff'); x.font = `800 ${fs * .72}px ${font}`; x.fillText(fit(tx.era.toUpperCase()), px + cw / 2, py0 + (eraH - 6) / 2 + fs * .26); }
+    else if (eraH && tx.era) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, py0, cw, eraH - 6, (eraH - 6) / 2); x.fill(); } x.textAlign = 'center'; x.fillStyle = b.corEra || (b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink); x.font = `700 ${fs * .8}px ${font}`; x.fillText(fit(tx.era), px + cw / 2, py0 + (eraH - 6) / 2 + fs * .28); }
     if (fx) { x.fillStyle = '#f1f1f4'; rr(x, px, py, cw, ch, 8); x.fill(); }
     else { x.save(); x.shadowColor = 'rgba(30,20,50,.2)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, px, py, cw, ch, 16); x.fill(); x.restore(); }
     if (card) { const im = await loadImgCORS(card.img); if (im) { const m = fx ? 0 : 6; x.save(); rr(x, px + m, py + m, cw - 2 * m, ch - 2 * m, fx ? 8 : 12); x.clip(); const r = Math.max((cw - 2 * m) / im.width, (ch - 2 * m) / im.height), iw = im.width * r, ih = im.height * r; x.drawImage(im, px + m + (cw - 2 * m - iw) / 2, py + m + (ch - 2 * m - ih) / 2, iw, ih); if (b.tenho?.[i]) { x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(px, py, cw, ch); } x.restore(); }
@@ -2665,7 +2668,7 @@ async function wlCanvas(b, pg = 0) {
       if (b.nomes && card) { x.fillStyle = ink; x.font = `700 ${fs}px ${font}`; x.fillText(fit(card.membro || ''), px + cw / 2, yy); yy += fs + 10; }
       if (b.mPob !== false && tx.pob) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, yy - fs * .8 - 4, cw, fs * .8 + 10, (fs * .8 + 10) / 2); x.fill(); } x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.globalAlpha = .9; x.font = `${fx ? 800 : 600} ${fs * (fx ? .7 : .8)}px ${font}`; x.fillText(fit(fx ? tx.pob.toUpperCase() : tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
   }
-  x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText([s.arroba ? '@' + s.arroba.replace(/^@/, '') : s.nome || '', 'WTB ♡'].filter(Boolean).join('  ·  '), 45, H - 22);
+  x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText('WTB ♡', 45, H - 22);
   x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('My Collection Kpop', W - 76, H - 22); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 52, H - 48, 24);
   if (np > 1) { x.textAlign = 'center'; x.fillStyle = ink; x.font = `800 28px ${font}`; x.fillText(`${pg + 1}/${np}`, W / 2, H - 22); }
   return { canvas: c, falhou };
@@ -2722,22 +2725,22 @@ let pedidoInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 async function instalarApp() {
-  if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; return; }
-  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
   const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const dentroDeApp = /Instagram|FBAN|FBAV|WhatsApp|Line\/|GSA\/|TikTok|Claude/i.test(ua), chromeIos = /CriOS/i.test(ua);
-  const passosIos = `<ol class="passos">
-      <li>Toque no botão <b>Compartilhar</b> <span class="kbd">⬆︎</span> (o quadrado com a setinha). No iPhone mais novo, ele fica na barra de baixo; se não aparecer, toque em <b>•••</b> e depois em <b>Compartilhar</b>.</li>
-      <li>Na lista que abre, <b>role para baixo</b> (passe das bolinhas dos apps e dos contatos).</li>
-      <li>Toque em <b>"Adicionar à Tela de Início"</b> e depois em <b>Adicionar</b>.</li></ol>
-    <p class="note">Não achou? No fim da lista, toque em <b>"Editar Ações"</b> e ative <b>"Adicionar à Tela de Início"</b>.</p>`;
-  let corpo;
-  if (instalado) corpo = '<p>O My Collection Kpop já está instalado neste aparelho. 💜</p>';
-  else if (ios && dentroDeApp) corpo = `<p><b>Você abriu o site por dentro de outro app</b> (Instagram, WhatsApp ou outro). Por aí não dá para instalar.</p><ol class="passos"><li>Toque em <b>•••</b> ou no ícone de bússola e escolha <b>"Abrir no Safari"</b>. Ou copie o endereço abaixo e cole no Safari.</li><li>No Safari, siga os passos de instalar.</li></ol><p class="kbdlink">${esc(location.origin + location.pathname)}</p>`;
-  else if (ios) corpo = (chromeIos ? '<p>Funciona também no Chrome do iPhone. Se não aparecer, abra o site no <b>Safari</b>.</p>' : '') + passosIos;
-  else corpo = '<ol class="passos"><li>Abra o site no <b>Chrome</b>.</li><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Escolha <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</li></ol>';
-  showModal(`<h2>Instalar no celular</h2><div class="termos">${corpo}<p>O ícone do My Collection Kpop aparece junto com os seus apps e abre em tela cheia.</p></div><div class="actions"><span class="sp"></span>${ios && dentroDeApp ? '<button class="btn soft" id="inst-copiar">Copiar endereço</button>' : ''}<button class="btn pri" data-act="close">Entendi</button></div>`);
+  const dentroDeApp = /Instagram|FBAN|FBAV|WhatsApp|Line\/|GSA\/|TikTok|Claude/i.test(ua);
+  const iphone = `<div class="instbox"><h3>📱 iPhone</h3><ol class="passos">
+      <li>Abra o site pelo <b>Safari</b>.${dentroDeApp && ios ? ' Você está dentro de outro app: toque em <b>•••</b> e escolha <b>"Abrir no Safari"</b>, ou copie o endereço abaixo e cole no Safari.' : ''}</li>
+      <li>Toque em <b>Compartilhar</b> <span class="kbd">⬆︎</span> (o quadrado com a setinha).</li>
+      <li>Role a lista e toque em <b>"ADICIONAR À TELA DE INÍCIO"</b>. Depois toque em <b>Adicionar</b>.</li></ol>
+      <p class="note">Não achou? No fim da lista, toque em <b>"Editar Ações"</b> e ative "Adicionar à Tela de Início".</p></div>`;
+  const andr = `<div class="instbox"><h3>🤖 Android</h3>${pedidoInstalar ? '<p><button class="btn pri sm" id="inst-agora">Instalar agora</button></p><p class="note">Ou faça pelo menu:</p>' : ''}<ol class="passos">
+      <li>Abra o site pelo <b>Chrome</b>.</li>
+      <li>Toque nos <b>três pontinhos</b> ⋮ no canto de cima.</li>
+      <li>Toque em <b>"INSTALAR APP"</b> ou em <b>"CRIAR ATALHO"</b> (em alguns celulares aparece "Adicionar à tela inicial").</li></ol></div>`;
+  const corpo = instalado ? '<p>O My Collection Kpop já está instalado neste aparelho. 💜</p>' : (android ? andr + iphone : iphone + andr) + (ios && dentroDeApp ? `<p class="kbdlink">${esc(location.origin + location.pathname)}</p>` : '');
+  showModal(`<h2>Baixar o app</h2><div class="termos">${corpo}<p>O ícone do My Collection Kpop aparece junto com os seus apps e abre em tela cheia.</p></div><div class="actions"><span class="sp"></span>${ios && dentroDeApp ? '<button class="btn soft" id="inst-copiar">Copiar endereço</button>' : ''}<button class="btn pri" data-act="close">Entendi</button></div>`);
   $('#inst-copiar') && ($('#inst-copiar').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('Endereço copiado'); } catch { } });
+  $('#inst-agora') && ($('#inst-agora').onclick = async () => { const p = pedidoInstalar; if (!p) return; p.prompt(); await p.userChoice; pedidoInstalar = null; closeModal(); });
 }
 // ===== Vitrine pública (link para a bio) =====
 async function renderVitrinePublica(slug) {
@@ -2795,7 +2798,7 @@ function renderLogin() {
       <h1>${SITE_NOME} ${ic('heart', 30)}</h1><p class="landsub">O cantinho para organizar a sua coleção de K-pop: o que você tem, o que procura e o que está comprando.</p>
       <button type="button" class="btn pri landcta" id="l-cta">Começar agora, é grátis</button>
       <div class="landfeats">${feats.map(([i, t, d]) => `<div class="landfeat"><span>${ic(i, 20)}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
-      <p class="muted sm">Grátis. Funciona no celular e no computador, e dá para instalar como app.</p></section>
+      <p class="muted sm">Grátis. Funciona no celular e no computador, e dá para instalar como app.</p><button type="button" class="btn soft sm" data-act="instalar">${ic('down', 15)} Baixar o app</button></section>
     <div class="login card" id="login"></div></div>`;
   $('#l-cta').onclick = () => { loginModo('criar'); $('#login').scrollIntoView({ behavior: 'smooth' }); };
   loginModo('entrar');
@@ -4007,7 +4010,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'wl-fonte') { const b = wlBoard(); b.fonte = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.fontFamily = t.value ? `'${fonteOf(t.value)[1]}'` : ''; }
   else if (t.dataset?.wlctl === 'faixa') { wlBoard().faixa = t.value; wlSalva(); $$('.wlfaixa,.wlsub').forEach(e => e.style.setProperty('--fx', t.value)); }
   else if (t.dataset?.wlctl === 'corEtq') { wlBoard().corEtq = t.value; wlSalva(); $$('.wlboard').forEach(e => { e.style.setProperty('--wetq', t.value); e.style.setProperty('--wetqt', claro(t.value) ? '#3a3a44' : '#ffffff'); }); }
-  else if (t.dataset?.wlctl) { wlBoard()[t.dataset.wlctl] = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.setProperty(t.dataset.wlctl === 'corTit' ? '--wct' : '--wcx', t.value); }
+  else if (t.dataset?.wlctl) { wlBoard()[t.dataset.wlctl] = t.value; wlSalva(); const bd = $('.wlboard'); if (bd) bd.style.setProperty(t.dataset.wlctl === 'corTit' ? '--wct' : t.dataset.wlctl === 'corEra' ? '--wera' : '--wcx', t.value); }
   else if (t.dataset?.wltxt) { const [k, i] = t.dataset.wltxt.split(':'), b = wlBoard(); b.textos ||= {}; b.textos[i] = { ...(b.textos[i] || {}), [k]: t.value }; wlSalva(); }
   else if (t.id === 'wl-txt') { const b0 = wlBoard(); $$('.wlboard').forEach(bd => bd.style.setProperty('--wtl', (+t.value / (b0.txt || 1)).toFixed(3))); }
   else if (t.id === 'wl-gap') { wlBoard().gap = +t.value; const g = $('.wlgrid'); if (g) g.style.gap = (6 + t.value * 24) + 'px'; wlSalva(); }
@@ -4047,6 +4050,7 @@ document.addEventListener('click', async e => {
     case 'vaddceg': return openVitrineAddCeg();
     case 'wl-novo': novoWlBoard(); state.wlTab = 'montar'; state.wlEdit = true; return render();
     case 'wl-editar': state.wlEdit = true; return render();
+    case 'wl-sub-arroba': { wlBoard().sub = 'IG | TWT: @' + state.settings.arroba.replace(/^@/, ''); wlSalva(); const y = scrollY; render(); scrollTo(0, y); return; }
     case 'wl-pronto': state.wlEdit = false; render(); return toast('Wishlist salva');
     case 'wl-baixar': return wlBaixar();
     case 'wl-fundo': { const inp = $('#hidfile'); inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { const b = wlBoard(), r = await store.putFile(await shrink(f, 1800, .86), 'jpg'); if (b.fundo?.path) store.dropFile(b.fundo.path); b.fundo = { ...(b.fundo || {}), url: r.url, path: r.path }; wlSalva(); render(); } catch (e) { toast('Não consegui usar essa foto: ' + (e.message || e)); } }; return inp.click(); }
