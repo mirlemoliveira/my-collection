@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208232455';
+const BUILD = '20261208235645';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Amigos|nova aba Amigos';
+const NOVIDADE = 'Amigos|seu @';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2760,7 +2760,7 @@ function openTrocarEmail() {
 }
 let setT;
 function cfgBar() { const b = $('#cfgbar'); if (!b) return; b.classList.toggle('dirty', !!state.cfgDirty); b.innerHTML = state.cfgDirty ? `<span>Você tem alterações não salvas</span><button class="btn ghost sm" data-act="cfg-desfazer">Desfazer</button><button class="btn pri" data-act="cfg-salvar">${ic('check', 16)} Salvar alterações</button>` : `<span class="muted">${ic('check', 15)} Tudo salvo</span>`; }
-async function cfgSalvar(silencioso) { if (!state.cfgDirty) return; try { await store.saveSettings(state.settings); state.cfgDirty = false; state.cfgSnap = structuredClone(state.settings); cfgBar(); if (!silencioso) toast('Alterações salvas!'); } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); } }
+async function cfgSalvar(silencioso) { if (!state.cfgDirty) return; try { await store.saveSettings(state.settings); if (store === Cloud && Cloud.amigos) amSync().then(er => er && toast(er, 6000)).catch(() => { }); state.cfgDirty = false; state.cfgSnap = structuredClone(state.settings); cfgBar(); if (!silencioso) toast('Alterações salvas!'); } catch (e) { toast('Não consegui salvar: ' + (e.message || e), 5000); } }
 function saveSettingsSoon(rerenderSide = true) { applySettings(); if (rerenderSide) renderSide(); if (state.view === 'config') { state.cfgDirty = true; cfgBar(); return; } clearTimeout(setT); setT = setTimeout(() => store.saveSettings(state.settings).catch(e => toast('Não consegui salvar: ' + (e.message || e))), 500); }
 async function pickImageInto(field, max) {
   const inp = $('#hidfile'); inp.accept = 'image/*';
@@ -3256,7 +3256,13 @@ function viewAdmin() {
 // ===== Amigos (por enquanto só para quem está liberado: administradora e contas de teste) =====
 // Seguir é sempre por pedido pelo @. Cada pessoa escolhe em Configurações → Privacidade o que os seguidores veem. CEGs e valores nunca aparecem.
 const AM = { lista: null, perfis: {}, meu: null };
-const amErr = e => ({ sem_handle: 'Crie o seu @ em Configurações → Privacidade antes.', nao_encontrado: 'Não achamos esse @. Confira se está certo e se o perfil da pessoa é público.', voce_mesmo: 'Esse @ é o seu 😄', handle_em_uso: 'Esse @ já está em uso. Escolha outro.', handle_invalido: 'Use de 3 a 20 letras minúsculas, números, ponto ou _.', indisponivel: 'Amigos ainda não está liberado para a sua conta.' })[(e?.message || '').trim()] || (e?.message || String(e));
+const amErr = e => ({ sem_handle: 'Coloque o seu @ em Configurações → Perfil antes.', nao_encontrado: 'Não achamos esse @. Confira se está certo e se o perfil da pessoa é público.', voce_mesmo: 'Esse @ é o seu 😄', handle_em_uso: 'O @ do seu perfil já está sendo usado por outra conta no My Collection Kpop. Se ele é seu, fale com a gente em Sugestões e problemas.', handle_invalido: 'O @ do seu perfil tem caracteres que não dá para usar aqui. Use só letras, números, ponto ou _.', indisponivel: 'Amigos ainda não está liberado para a sua conta.' })[(e?.message || '').trim()] || (e?.message || String(e));
+// O @ de Amigos é o mesmo @ do Perfil (Configurações → Perfil); aqui só mantemos os dois iguais
+const amHandle = () => (state.settings.arroba || '').trim().replace(/^@+/, '').toLowerCase();
+async function amSync() {
+  const m = AM.meu || (AM.meu = await amRpc('amigos_meu')), h = amHandle() || null; if ((m.handle || null) === h) return null;
+  try { AM.meu = await amRpc('amigos_salvar_perfil', { p_handle: h, p_publico: m.publico, p_wl: m.ver_wishlist, p_troco: m.ver_troco, p_col: m.ver_colecao, p_bind: m.ver_binders }); return null; } catch (e) { return amErr(e); }
+}
 const amRpc = async (fn, args = {}) => { const { data, error } = await Cloud.sb.rpc(fn, args); if (error) throw error; return data; };
 const amKey = c => { if (c.cat) return 'c:' + c.cat; const k = [c.membro, c.album, c.versao].map(v => norm(String(v || '')).trim()); return k[0] ? k.join('|') : ''; };
 function amMeus() { const tenho = new Set(), quero = new Set(); for (const c of state.cards) { if (c.estado === 'vitrine') continue; const k = amKey(c); if (!k) continue; if (c.estado === 'quero') quero.add(k); else if (['tenho', 'caminho'].includes(c.estado)) tenho.add(k); } return { tenho, quero }; }
@@ -3270,7 +3276,7 @@ async function fillAmigos() {
   const box = $('#amg'); if (!box) return;
   try {
     if (state.amigoH) return await fillAmigoPerfil(box);
-    [AM.meu, AM.lista] = await Promise.all([amRpc('amigos_meu'), amRpc('amigos_lista')]);
+    AM.meu = await amRpc('amigos_meu'); const syncErr = await amSync(); AM.lista = await amRpc('amigos_lista');
     if (!$('#amg') || state.amigoH) return;
     const L = AM.lista, tab = state.amigoTab || (L.pedidos.length ? 'pedidos' : 'seguindo');
     const linha = (p, acoes, extra = '') => `<div class="amrow">${amAv(p)}<button class="amn" data-amver="${esc(p.handle || '')}"><b>${esc(p.nome || p.handle)}</b><small>@${esc(p.handle || '')}</small>${extra}</button><div class="row" style="gap:6px;flex:none">${acoes}</div></div>`;
@@ -3278,7 +3284,7 @@ async function fillAmigos() {
       : tab === 'seguidores' ? L.seguidores.map(p => linha(p, `${p.sigo ? '' : `<button class="btn soft sm" data-ampedir="${esc(p.handle)}">Seguir de volta</button>`}<button class="btn ghost sm" data-amrem="${p.id}" data-modo="remover">Remover</button>`))
       : L.seguindo.map(p => linha(p, p.status === 'pendente' ? `<span class="chip gray">Pedido enviado</span><button class="btn ghost sm" data-amrem="${p.id}" data-modo="deixar">Cancelar</button>` : `<button class="btn ghost sm" data-amver="${esc(p.handle)}">Ver</button>`, p.status === 'aceito' ? `<span class="amchips" data-ammatch="${esc(p.handle)}"></span>` : ''));
     const vazio = { seguindo: 'Você ainda não segue ninguém. Busque pelo @ da pessoa aí em cima.', seguidores: 'Ninguém te segue ainda. Compartilhe o seu @!', pedidos: 'Nenhum pedido novo.' }[tab];
-    box.innerHTML = `${AM.meu.handle ? '' : `<div class="card amaviso"><b>Crie o seu @ para usar Amigos</b><p class="muted sm" style="margin:2px 0 8px">É por ele que as pessoas te acham. Você escolhe o que elas podem ver.</p><button class="btn pri sm" data-go-priv="1">Criar meu @</button></div>`}
+    box.innerHTML = `${syncErr ? `<div class="card amaviso"><p class="sm" style="margin:0">${esc(syncErr)}</p></div>` : AM.meu.handle ? '' : `<div class="card amaviso"><b>Coloque o seu @ no Perfil para usar Amigos</b><p class="muted sm" style="margin:2px 0 8px">É o mesmo @ do seu perfil. É por ele que as pessoas te acham.</p><button class="btn pri sm" data-go-priv="perfil">Ir para o Perfil</button></div>`}
       <form class="ambusca card" id="am-f"><span>@</span><input id="am-q" placeholder="Seguir alguém pelo @" autocomplete="off" autocapitalize="off"><button class="btn pri sm">Enviar pedido</button></form>
       <div class="tabs amtabs">${[['seguindo', 'Seguindo', L.seguindo.length], ['seguidores', 'Seguidores', L.seguidores.length], ['pedidos', 'Pedidos', L.pedidos.length]].map(([k, l, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-amtab="${k}">${l} <small>${n}</small></button>`).join('')}</div>
       <div class="card amlist">${lst.join('') || `<p class="muted" style="margin:6px 4px">${vazio}</p>`}</div>
@@ -3314,10 +3320,10 @@ async function fillAmigoPerfil(box) {
 }
 async function fillPriv() {
   const box = $('#priv'); if (!box) return;
-  try { const m = AM.meu = await amRpc('amigos_meu'); if (!$('#priv')) return;
+  try { AM.meu = await amRpc('amigos_meu'); const syncErr = await amSync(); const m = AM.meu; if (!$('#priv')) return;
     const sw = (id, on, l, sub = '') => `<label class="amsw"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
     box.innerHTML = `<h3>Amigos e privacidade</h3>
-      <label>Seu @ no My Collection Kpop<input id="pv-h" value="${esc(m.handle || '')}" placeholder="ex.: ${esc(slugify(state.settings.arroba || state.settings.nome || 'meuuser').replace(/-/g, '_').slice(0, 20) || 'meuuser')}" autocomplete="off" autocapitalize="off"><small class="muted">3 a 20 letras minúsculas, números, ponto ou _. É por ele que as pessoas te acham.</small></label>
+      <p style="margin:0 0 6px">${m.handle ? `As pessoas te acham pelo <b>@${esc(m.handle)}</b>, o mesmo @ do seu Perfil.` : 'Coloque o seu @ na aba <b>Perfil</b> para as pessoas te acharem.'} <button type="button" class="btn ghost sm" data-go-priv="perfil">Mudar o @</button></p>${syncErr ? `<p class="sm" style="color:var(--bad,#dc2626);margin:0 0 6px">${esc(syncErr)}</p>` : ''}
       ${sw('pv-pub', m.publico, 'Perfil público', 'Outras pessoas podem te achar pelo @ e pedir para seguir. Você aceita cada pedido.')}
       <p class="note" style="margin:10px 0 2px"><b>O que seus seguidores podem ver</b></p>
       ${sw('pv-wl', m.ver_wishlist, '💗 Wishlist')}${sw('pv-tr', m.ver_troco, '🔁 Troco / Vendo')}${sw('pv-col', m.ver_colecao, '⭐ Coleção (fotos dos PCs)')}${sw('pv-bi', m.ver_binders, '📕 Binders')}
@@ -3325,7 +3331,7 @@ async function fillPriv() {
       <p class="muted sm">Tudo começa desligado. Só aparece o que você ligar aqui, e dá para desligar quando quiser.</p>
       <div class="row"><button class="btn pri" id="pv-ok">Salvar privacidade</button></div>`;
     $('#pv-ok').onclick = async () => { const b = $('#pv-ok'); b.disabled = true;
-      try { AM.meu = await amRpc('amigos_salvar_perfil', { p_handle: $('#pv-h').value, p_publico: $('#pv-pub').checked, p_wl: $('#pv-wl').checked, p_troco: $('#pv-tr').checked, p_col: $('#pv-col').checked, p_bind: $('#pv-bi').checked }); $('#pv-h').value = AM.meu.handle || ''; $('#pv-pub').checked = AM.meu.publico; toast(AM.meu.publico ? 'Privacidade salva 💜' : 'Privacidade salva. Perfil fechado: ninguém consegue te seguir.'); }
+      try { AM.meu = await amRpc('amigos_salvar_perfil', { p_handle: amHandle() || null, p_publico: $('#pv-pub').checked, p_wl: $('#pv-wl').checked, p_troco: $('#pv-tr').checked, p_col: $('#pv-col').checked, p_bind: $('#pv-bi').checked }); $('#pv-pub').checked = AM.meu.publico; toast(AM.meu.publico ? 'Privacidade salva 💜' : 'Privacidade salva. Perfil fechado: ninguém consegue te seguir.'); }
       catch (e) { toast(amErr(e), 5000); } b.disabled = false; };
   } catch (e) { box.innerHTML = `<h3>Amigos e privacidade</h3><p class="muted">${esc(amErr(e))}</p>`; }
 }
@@ -4561,7 +4567,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-amver]'))) { if (!x.dataset.amver) return; state.amigoH = x.dataset.amver; state.amigoSec = null; render(); return scrollTo(0, 0); }
   if ((x = A('[data-amback]'))) { state.amigoH = null; return render(); }
   if ((x = A('[data-amsec]'))) { state.amigoSec = x.dataset.amsec; return fillAmigos(); }
-  if ((x = A('[data-go-priv]'))) { state.cfgTab = 'privacidade'; return go('config'); }
+  if ((x = A('[data-go-priv]'))) { state.cfgTab = x.dataset.goPriv === 'perfil' ? 'perfil' : 'privacidade'; if (state.view === 'config') { render(); return setTimeout(() => $('#s-arroba')?.focus(), 50); } return go('config'); }
   if ((x = A('[data-ampedir]'))) { try { await amRpc('amigos_pedir', { p_handle: x.dataset.ampedir }); toast('Pedido enviado 💜'); } catch (e) { toast(amErr(e), 5000); } return fillAmigos(); }
   if ((x = A('[data-amok]')) || (x = A('[data-amno]'))) { try { await amRpc('amigos_responder', { p_seguidor: x.dataset.amok || x.dataset.amno, p_aceitar: !!x.dataset.amok }); toast(x.dataset.amok ? 'Pedido aceito 💜' : 'Pedido recusado'); } catch (e) { toast(amErr(e), 5000); } return fillAmigos(); }
   if ((x = A('[data-amrem]'))) { const modo = x.dataset.modo; if (!(await confirma(modo === 'remover' ? 'Remover este seguidor?' : x.dataset.conf ? 'Deixar de seguir?' : 'Cancelar o pedido?', modo === 'remover' ? 'A pessoa para de ver o que você liberou. Ela não recebe aviso.' : 'Você deixa de ver o que a pessoa liberou.'))) return; try { await amRpc('amigos_remover', { p_outro: x.dataset.amrem, p_modo: modo }); } catch (e) { toast(amErr(e), 5000); } return fillAmigos(); }

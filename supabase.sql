@@ -812,3 +812,7 @@ language sql stable security definer set search_path = '' as $f$
       or exists (select 1 from colecao.flags where nome = 'amigos' and ligado)
       or exists (select 1 from colecao.beta_amigos b where lower(b.email) = lower(coalesce(auth.jwt()->>'email', '')));
 $f$;
+-- Amigos: o @ é o mesmo do Perfil (Instagram/X): 2 a 30 letras minúsculas, números, ponto ou _
+alter table colecao.perfil_social drop constraint if exists perfil_social_handle_check;
+alter table colecao.perfil_social add constraint perfil_social_handle_check check (handle ~ '^[a-z0-9._]{2,30}$');
+-- (amigos_salvar_perfil passou a validar com '^[a-z0-9._]{2,30}$')
