@@ -370,6 +370,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .mini i{aspect-ratio:55/85;background:#d9dbe6;border-radius:2px}
 @media(max-width:640px){.edit{grid-template-columns:minmax(0,1fr)}.edit>div:first-child{width:min(170px,100%);margin:0 auto}.fields{grid-template-columns:minmax(0,1fr)}.fields fieldset{grid-template-columns:minmax(0,1fr)}.mbox{padding:18px}}
 /* ajustes */
+.cfgtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.cfgtabs::-webkit-scrollbar{display:none}.cfgtabs button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}.cfgtabs button.on{border-color:var(--accent);background:var(--accent);color:#fff}.sets[data-cfgsec=perfil]>[data-cs]:not([data-cs=perfil]){display:none}.sets[data-cfgsec=visual]>[data-cs]:not([data-cs=visual]){display:none}.sets[data-cfgsec=fonte]>[data-cs]:not([data-cs=fonte]){display:none}.sets[data-cfgsec=conta]>[data-cs]:not([data-cs=conta]){display:none}.sets{gap:12px!important}.sets>.box{padding:14px 16px!important}.sets>.box h3{font-size:16px;margin:0 0 8px}.sets .box .note{font-size:12px}
 .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
 .sets .box label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -572,7 +573,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208173117';
+const BUILD = '20261208173404';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1077,7 +1078,7 @@ addEventListener('popstate', e => {
   const y = st.y || 0; setTimeout(() => scrollTo(0, y), 60);
 });
 function render() {
-  const navFull = { view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, ctab: state.ctab, vaba: state.vaba, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem };
+  const navFull = { view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, cfgTab: state.cfgTab, ctab: state.ctab, vaba: state.vaba, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem };
   navSync(navFull);
   try { sessionStorage.setItem('mc-view', JSON.stringify({ view: state.view, sub: state.sub, cegId: state.cegId, comId: state.comId, bmode: state.bmode, wl: state.wl, binderId: state.binderId, page: state.page, wlTab: state.wlTab, wlBoard: state.wlBoard, wlEdit: state.wlEdit, wlSec: state.wlSec, ctab: state.ctab, estado: state.estado, membro: state.membro, q: state.q, ordem: state.ordem })); } catch { }
   renderSide();
@@ -2382,27 +2383,28 @@ function viewConfig() {
   if (!state.cfgDirty) state.cfgSnap = structuredClone(state.settings);
   const s = state.settings, t = theme();
   return top('Configurações', 'Personalize seu espaço.') +
-    `<div class="sets">
-    <section class="box card"><h3>Perfil</h3>
+    `<div class="cfgtabs">${[['perfil', '👤 Perfil'], ['visual', '🎨 Visual'], ['fonte', '🔤 Fonte'], ['conta', '🔒 Conta']].map(([k, l]) => `<button type="button" data-cfgtab="${k}" class="${(state.cfgTab || 'perfil') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="sets" data-cfgsec="${state.cfgTab || 'perfil'}">
+    <section class="box card" data-cs="perfil"><h3>Perfil</h3>
       <div class="row"><button class="avatar" data-act="avatar" aria-label="Trocar foto de perfil" style="width:72px;height:72px">${avatarHtml()}</button>
         <div><button class="btn sm" data-act="avatar">${ic('image', 16)} Trocar foto</button>${s.avatar ? ` <button class="btn ghost sm" data-act="sem-avatar">Tirar</button>` : ''}</div></div>
       <label>Seu nome ou apelido<input id="s-nome" value="${esc(s.nome || '')}"></label>
       <label>@ (Instagram ou X)<input id="s-arroba" value="${esc(s.arroba || '')}"></label>
     </section>
-    <section class="box card"><h3>Nome e desenhos</h3>
+    <section class="box card" data-cs="perfil"><h3>Nome e desenhos</h3>
       <p class="note" style="margin:0 0 6px">O nome do site é fixo: <b>${SITE_NOME}</b>. Você pode mudar a frase e os desenhos.</p>
       <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
       ${[['logoAntes', 'Desenhos antes do nome (até 2)'], ['logoDepois', 'Desenhos depois do nome (até 2)']].map(([lado, tit]) => { const sel = lado === 'logoAntes' ? (s.logoAntes || []) : (s.logoDepois || (s.logoIcone ? (s.logoIcone === 'nenhum' ? [] : [s.logoIcone]) : ['heart']));
         return `<p class="note" style="margin:10px 0 4px">${tit}</p><div class="logos">${LOGOS.filter(l => l[0] !== 'nenhum').filter(([k], i) => state.cfgLogos?.[lado] || i < 12 || sel.includes(k)).map(([k, l]) => `<button type="button" data-logo="${k}" data-lado="${lado}" class="${sel.includes(k) ? 'on' : ''}" title="${l}">${ic(k, 16)}<small>${l}</small></button>`).join('')}</div><div class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn ghost sm vermais" data-act="cfg-logos" data-lado="${lado}">${state.cfgLogos?.[lado] ? 'Menos opções ▴' : 'Mais opções ▾'}</button>${sel.length ? `<button type="button" class="btn ghost sm" data-logo="" data-lado="${lado}">Tirar</button>` : ''}</div>`; }).join('')}
     </section>
-    <section class="box card"><h3>Imagem de fundo</h3>
+    <section class="box card" data-cs="visual"><h3>Imagem de fundo</h3>
       <div class="row"><button class="btn" data-act="fundo">${ic('image', 16)} ${s.bg ? 'Trocar imagem' : 'Escolher imagem'}</button>${s.bg ? '<button class="btn ghost" data-act="sem-fundo">Tirar</button>' : ''}</div>
       ${s.bg ? `<div class="seg" style="margin:4px 0">${[['preencher', 'Preencher'], ['inteira', 'Inteira'], ['dupla', '2x lado a lado'], ['repetir', 'Repetida']].map(([k, l]) => `<button type="button" data-bgmodo="${k}" class="${(s.bgModo || 'preencher') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="sliders"><label>Tamanho<input type="range" data-bgk="bgZoom" min="0.4" max="2.5" step="0.05" value="${s.bgZoom || 1}"></label><label>Para os lados<input type="range" data-bgk="bgPx" min="0" max="100" step="1" value="${s.bgPx ?? 50}"></label>
         <label>Para cima/baixo<input type="range" data-bgk="bgPy" min="0" max="100" step="1" value="${s.bgPy ?? 50}"></label><label>Desfocar<input type="range" data-bgk="bgBlur" min="0" max="24" step="1" value="${s.bgBlur || 0}"></label>
         <label>Suavizar a imagem<input type="range" id="s-veil" min="0" max="0.95" step="0.05" value="${s.veil ?? 0.6}"></label></div>` : ''}
     </section>
-    <section class="box card"><h3>Fonte</h3>
+    <section class="box card" data-cs="fonte"><h3>Fonte</h3>
       <p class="note" style="margin:0 0 6px">Tamanho do texto</p>
       <label class="ftam">Tamanho<input type="range" id="s-fzoom" min="0.6" max="1.3" step="0.01" value="${s.fonteZoom || 1}"><b id="s-fzoom-v">${Math.round((s.fonteZoom || 1) * 100)}%</b></label>
       <p class="note" style="margin:10px 0 6px">Estilo da letra</p>
@@ -2411,18 +2413,18 @@ function viewConfig() {
       <p class="note" style="margin:12px 0 6px">Cores das letras</p>
       <div class="corestxt">${[['corTitulo', 'Títulos'], ['corTexto', 'Texto'], ['corSuave', 'Textos menores']].map(([k, l]) => `<div class="cortxt"><span>${l}</span><div class="bcores">${['#231d33', '#000000', '#3f3f46', '#1e3a8a', '#4c1d95', '#7c2d92', '#9d174d', '#7f1d1d', '#14532d', '#78350f', '#8b5cf6', '#ec4899', '#ffffff'].map(c => `<button type="button" data-cortxt="${k}" data-c="${c}" class="${s[k] === c ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="bcor-livre" title="Outra cor">${ic('plus', 15)}<input type="color" data-cortxtl="${k}" value="${s[k] || '#231d33'}"></label>${s[k] ? `<button type="button" class="btn ghost sm" data-cortxt="${k}" data-c="">Padrão</button>` : ''}</div></div>`).join('')}</div>
     </section>
-    <section class="box card"><h3>Temas prontos</h3>
+    <section class="box card" data-cs="visual"><h3>Temas prontos</h3>
       <div class="presets">${THEMES.filter((x, i) => state.cfgTemas || i < 8 || x.id === t.id).map(x => `<button class="preset ${x.id === t.id ? 'on' : ''}" data-tema="${x.id}"><i style="background:linear-gradient(120deg,${x.bg},${x.accent})"></i>${esc(x.nome)}</button>`).join('')}</div>
       <button type="button" class="btn ghost sm vermais" data-act="cfg-temas">${state.cfgTemas ? 'Mostrar menos ▴' : `Ver todos os ${THEMES.length} temas ▾`}</button>
       <div class="row"><label>Cor de destaque<input type="color" id="s-accent" value="${esc(s.accent || t.accent)}"></label>${s.accent ? '<button class="btn ghost sm" data-act="sem-accent">Usar a do tema</button>' : ''}</div>
       <label class="switch"><input type="checkbox" id="s-dark" ${s.dark ? 'checked' : ''}> Modo escuro</label>
     </section>
-    <section class="box card"><h3>Cópia dos meus dados</h3>
+    <section class="box card" data-cs="conta"><h3>Cópia dos meus dados</h3>
       <p class="muted sm">${state.cards.length} PCs, ${state.binders.length} binders, ${state.comunidades.length} comunidades, ${state.cegs.length} CEGs e ${state.ceg_itens.length} itens. A cópia vem num arquivo .zip com todas as fotos junto.</p>
       <div class="row"><button class="btn" data-act="exportar">${ic('down', 16)} Baixar uma cópia</button><button class="btn" data-act="importar">Restaurar uma cópia</button><input type="file" id="s-imp" accept=".zip,application/zip,application/json,.json" hidden></div>
       <p class="note" id="bkmsg"></p>
     </section>
-    <section class="box card"><h3>Conta</h3>
+    <section class="box card" data-cs="conta"><h3>Conta</h3>
       ${store === Cloud ? `<p class="emailrow">Conta: <b id="s-email" class="${s.emailVisivel ? '' : 'blur'}">${esc(Cloud.user.email)}</b><button class="iconbtn" data-act="olho" aria-label="Mostrar ou esconder o e-mail">${ic(s.emailVisivel ? 'eye' : 'eyeoff', 16)}</button></p>
         <label class="switch"><input type="checkbox" id="s-mostraremail" ${s.mostrarEmail ? 'checked' : ''}> Mostrar meu e-mail no menu</label>
         <div class="row"><button class="btn soft" data-act="trocar-senha">${ic('pen', 15)} Alterar senha</button><button class="btn soft" data-act="trocar-email">${ic('pen', 15)} Alterar e-mail</button><button class="btn" data-act="sair">Sair</button></div>
@@ -4181,6 +4183,7 @@ document.addEventListener('click', async e => {
   let x;
   if ((x = A('[data-cdir]'))) { state.cdir = x.dataset.cdir || null; state.membro = ''; return fillGrid(); }
   if ((x = A('[data-avlido]'))) { const id = +x.dataset.avlido; AVISOS = AVISOS.filter(a => a.id !== id); x.closest('.sinoit')?.remove(); atualizaSino(); try { await Cloud.sb.from('avisos').update({ lido: true }).eq('id', id); } catch { } return; }
+  if ((x = A('[data-cfgtab]'))) { state.cfgTab = x.dataset.cfgtab; $$('[data-cfgtab]').forEach(b => b.classList.toggle('on', b === x)); const st = $('.sets'); if (st) st.dataset.cfgsec = state.cfgTab; return; }
   if ((x = A('[data-admpg]'))) { state.admPg = (state.admPg || 0) + +x.dataset.admpg; admFiltra?.(); $('#adm-pag-t')?.scrollIntoView({ block: 'nearest' }); return; }
   if ((x = A('[data-sugdel]'))) { if (!armed(x, 'Toque de novo para limpar')) return; const { error } = await Cloud.sb.rpc('admin_apagar_sugestoes', { p_ids: [x.dataset.sugdel] }); if (error) return toast('Não consegui limpar: ' + error.message, 4000); x.closest('.sug')?.remove(); toast('Limpo'); return; }
   if ((x = A('[data-sugok]'))) { const prob = x.dataset.prob === '1'; if (!(await confirma(prob ? 'Marcar como resolvido?' : 'Marcar sugestão como atendida?', prob ? 'A pessoa recebe no sininho: "Problema resolvido ✅ — o problema que você nos contou foi resolvido. Obrigada por avisar!"' : 'A pessoa recebe no sininho: "Sua sugestão virou realidade! 💜 — a ideia que você enviou foi aceita e já está no site. Obrigada por contribuir!"'))) return; const { error } = await Cloud.sb.rpc('admin_sugestao_atendida', { p_id: x.dataset.sugok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast('Pronto! A pessoa vai receber o aviso 💜'); return fillAdmin(); }
