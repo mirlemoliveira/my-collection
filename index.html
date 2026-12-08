@@ -530,7 +530,7 @@ input[type=color]{padding:3px;height:42px}
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208013111';
+const BUILD = '20261208013934';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -2800,7 +2800,7 @@ async function getSample() {
 }
 // Identificação automática pelo servidor (Claude), com limite por dia; passou do limite, a pessoa marca à mão.
 const IA_SERVIDOR = true; // função colecao-ia no Supabase (sem chave, o site segue sem IA)
-const APOIO_LINK = ''; // link de apoio ao site (aparece quando acaba a identificação automática)
+const APOIO_LINK = 'https://livepix.gg/mycollection'; // link de apoio ao site (aparece quando acaba a identificação automática)
 // a IA só confere os cards quando as caixas foram marcadas pela própria IA (marcação manual não gasta saldo)
 const iaConferir = async () => { const s = await getSample(); return s && (s !== iaRemota || FS.boxesIA) ? s : null; };
 const blobUrl = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
