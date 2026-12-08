@@ -575,9 +575,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208182058';
+const BUILD = '20261208183153';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minha coleção → Binders';
+const NOVIDADE = 'Minha coleção → Merchs';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1363,12 +1363,12 @@ function openCard(id, preset = {}, presetBlob = null) {
         <input type="file" id="file" accept="image/*" ${isNew ? 'multiple' : ''} hidden>
         <div class="photobtns"><button type="button" class="btn soft sm" id="f-trocar">${ic('image', 15)} Trocar scan</button><button type="button" class="btn soft sm" id="f-girar" title="Girar a foto">↻ Girar</button><button type="button" class="btn ghost sm" id="f-semfoto">${ic('trash', 15)} Remover foto</button></div>
         <p class="note" id="fscan">Tem um scan melhor? Toque em "Trocar scan" para escolher da galeria, ou cole o link da foto ao lado.</p>
-        <p class="note" id="fnote">${isNew ? 'Pode escolher várias fotos: cada uma vira um PC com os mesmos dados.' : ''}</p></div>
+        <p class="note" id="fnote">${isNew ? (c.tipo ? 'Pode escolher várias fotos: cada uma vira um item com os mesmos dados.' : 'Pode escolher várias fotos: cada uma vira um PC com os mesmos dados.') : ''}</p></div>
       <div class="fields">
         <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
         ${c.tipo === 'album' ? f('album', 'Nome do álbum') + f('membro', 'Grupo / artista') + f('versao', 'Versão') + f('pob', 'Loja')
           : c.tipo === 'lightstick' ? f('album', 'Nome do lightstick') + f('membro', 'Grupo / artista') + f('versao', 'Versão') + f('pob', 'Loja')
-          : c.tipo === 'merch' ? f('album', 'Nome do item') + f('membro', 'Grupo / membro') + f('versao', 'Tipo (moletom, chaveiro, pôster…)') + f('pob', 'Loja')
+          : c.tipo === 'merch' ? f('album', 'Nome do merch') + f('membro', 'Grupo / artista') + f('versao', 'Versão') + f('pob', 'Loja')
           : f('membro', 'Membro') + f('album', 'Álbum / era') + f('versao', 'Set / versão') + f('pob', 'POB / loja')}
         <label class="full">${c.tipo ? 'Observação' : 'Nome ou descrição'}<input id="f-nome" value="${esc(c.nome)}"></label>
         <label>${c.tipo ? 'Onde está' : 'Estado'}<select id="f-estado"><option value="tenho">${c.tipo ? '🏠 Em mãos' : '⭐ Tenho'}</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
