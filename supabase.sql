@@ -551,3 +551,15 @@ begin
 end $f$;
 revoke all on function colecao.admin_armazenamento() from public, anon;
 grant execute on function colecao.admin_armazenamento() to authenticated;
+
+-- my-collection: apagar sugestões/problemas da lista (administradora)
+create or replace function colecao.admin_apagar_sugestoes(p_ids uuid[]) returns integer
+language plpgsql security definer set search_path = '' as $f$
+declare n integer;
+begin
+  if not colecao.sou_admin() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  delete from colecao.sugestoes where id = any(p_ids);
+  get diagnostics n = row_count; return n;
+end $f$;
+revoke all on function colecao.admin_apagar_sugestoes(uuid[]) from public, anon;
+grant execute on function colecao.admin_apagar_sugestoes(uuid[]) to authenticated;
