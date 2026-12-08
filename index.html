@@ -576,7 +576,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208194305';
+const BUILD = '20261208194554';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Topo do site → Idioma e moeda';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -592,7 +592,7 @@ const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined
 // O site é escrito em português; os outros idiomas vêm de i18n/<idioma>.json ({ "texto em português": "tradução" }).
 // Números viram # na chave ("3 PCs" -> "# PCs") e voltam no lugar certo. A moeda acompanha o idioma escolhido (só o símbolo, sem conversão).
 const LANGS = [['pt', 'Português', '🇧🇷', 'BRL', 'pt-BR'], ['en', 'English', '🇺🇸', 'USD', 'en-US'], ['es', 'Español', '🇪🇸', 'EUR', 'es-ES'], ['ko', '한국어', '🇰🇷', 'KRW', 'ko-KR'], ['ja', '日本語', '🇯🇵', 'JPY', 'ja-JP'], ['zh', '中文（简体）', '🇨🇳', 'CNY', 'zh-CN'], ['th', 'ไทย', '🇹🇭', 'THB', 'th-TH'], ['id', 'Bahasa Indonesia', '🇮🇩', 'IDR', 'id-ID'], ['fr', 'Français', '🇫🇷', 'EUR', 'fr-FR'], ['tl', 'Filipino', '🇵🇭', 'PHP', 'fil-PH'], ['vi', 'Tiếng Việt', '🇻🇳', 'VND', 'vi-VN']];
-const LANGS_PRONTOS = new Set(['pt', 'en', 'es', 'ko', 'ja', 'zh', 'th', 'id', 'fr']); // idiomas com tradução pronta (os outros vão entrando aos poucos)
+const LANGS_PRONTOS = new Set(['pt', 'en', 'es', 'ko', 'ja', 'zh', 'th', 'id', 'fr', 'tl']); // idiomas com tradução pronta (os outros vão entrando aos poucos)
 const LANG = (() => { try { const v = localStorage.getItem('mc-lang'); if (v && LANGS_PRONTOS.has(v)) return v; const n = (navigator.language || 'pt').toLowerCase().split('-')[0]; return LANGS_PRONTOS.has(n) ? n : 'pt'; } catch { return 'pt'; } })();
 const LANGI = LANGS.find(l => l[0] === LANG);
 document.documentElement.lang = LANGI[4];
