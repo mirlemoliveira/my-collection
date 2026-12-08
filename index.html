@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>my collection</title>
+<title>My Collection Kpop</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#8b5cf6">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="my collection">
+<meta name="apple-mobile-web-app-title" content="My Collection Kpop">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <style>
 .side{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 16px 18px;display:flex;flex-direction:column;gap:18px;background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(12px);border-right:1px solid var(--line);z-index:30}
 .logo{padding:0 10px}
-.logo b{display:flex;align-items:center;gap:6px;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--accent);line-height:1.1}
+.logo b{display:flex;align-items:center;gap:6px;font-size:21px;flex-wrap:wrap;font-weight:800;letter-spacing:-.02em;color:var(--accent);line-height:1.1}
 .logo small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .me{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;align-items:center;padding:14px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
 .avatar{width:56px;height:56px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--soft2),color-mix(in srgb,var(--accent) 35%,var(--card)));display:grid;place-items:center;color:var(--accent);font-weight:800;font-size:20px;grid-row:span 2;border:0;padding:0}
@@ -97,7 +97,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 }
 </style>
 <aside class="side" id="side">
-  <div class="logo"><b id="logo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">my collection</b><small id="logosub">seu cantinho de collector</small></div>
+  <div class="logo"><b id="logo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">My Collection Kpop</b><small id="logosub">seu cantinho de collector</small></div>
   <div class="me" id="me"></div>
   <nav class="navl" id="nav"></nav>
   <div class="theme" id="themebox"></div>
@@ -105,7 +105,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <div id="scrim" data-act="close-side"></div>
 
 <div>
-<div class="mtop"><button class="iconbtn" data-act="open-side" aria-label="Abrir menu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b id="mlogo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">my collection</b><button class="iconbtn mrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/></svg></button></div>
+<div class="mtop"><button class="iconbtn" data-act="open-side" aria-label="Abrir menu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b id="mlogo" data-go="inicio" role="link" tabindex="0" title="Ir para o início">My Collection Kpop</b><button class="iconbtn mrefresh" data-act="atualizar-site" aria-label="Atualizar" title="Atualizar"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4.2L21 15"/><path d="M21 20v-5h-5"/></svg></button></div>
 
 <style>
 main{padding:26px 30px 48px;max-width:1500px}
@@ -531,10 +531,12 @@ input[type=color]{padding:3px;height:42px}
 <input type="file" id="hidfile" hidden>
 
 <script type="module">
+const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
+
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208031300';
+const BUILD = '20261208031725';
 const CONFIG = { SUPABASE_URL: 'https://lskxvgflgffhocfwuudc.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_wZ5dcemzl5pzw2c-HVyPZA_jCYDTuIf' };
 
 // ===== Utilidades =====
@@ -826,9 +828,9 @@ function applySettings() {
     bgEl.style.filter = s.bgBlur ? `blur(${s.bgBlur}px)` : ''; bgEl.style.inset = s.bgBlur ? '-40px' : '';
     bgEl.innerHTML = modo === 'dupla' ? `<div class="bgi" style='${st}'></div><div class="bgi" style='${st}'></div>` : `<div class="bgi" style='${st}'></div>`;
   }
-  const nome = s.titulo || 'my collection';
+  const nome = SITE_NOME; // nome fixo do site
   const antes = s.logoAntes || [], depois = s.logoDepois || (s.logoIcone ? (s.logoIcone === 'nenhum' ? [] : [s.logoIcone]) : ['heart']);
-  $('#logo').innerHTML = `${antes.map(k => ic(k, 22)).join('')}${antes.length ? ' ' : ''}${esc(nome)}${depois.length ? ' ' : ''}${depois.map(k => ic(k, 22)).join('')}`;
+  $('#logo').innerHTML = `${antes.map(k => ic(k, 22)).join('')}<span style="white-space:nowrap">${esc(nome)}</span>${depois.map(k => ic(k, 22)).join('')}`;
   const z = s.fonteZoom || ({ P: .9, M: 1, G: 1.1, GG: 1.1 }[s.fonteTam || 'M'] || 1); $('#main').style.zoom = z; $('#side').style.zoom = z; $('#modal').style.zoom = z;
   $('#mlogo').textContent = nome;
   $('#logosub').textContent = s.subtitulo || 'seu cantinho de collector';
@@ -1459,7 +1461,7 @@ async function binderCanvas(b, pages, fmt, tema, fundo) {
   x.textAlign = 'left'; x.fillStyle = dark ? '#d8d0ea' : '#4a4160'; x.font = `700 28px ${font}`;
   const quem = s.arroba ? '@' + s.arroba.replace(/^@/, '') : (s.nome || '');
   x.fillText([quem, new Date().toLocaleDateString('pt-BR')].filter(Boolean).join('  ·  '), 60, H - 50);
-  x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('my collection', W - 96, H - 50); heart(x, W - 72, H - 76, 24);
+  x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('My Collection Kpop', W - 96, H - 50); heart(x, W - 72, H - 76, 24);
   return { canvas: c, falhou };
 }
 function openBaixarBinder() {
@@ -2124,7 +2126,7 @@ async function vitrineCanvas(aba, itens, fmt, tema, titulo, rod = null, est = nu
   x.textAlign = 'left'; x.fillStyle = sub; x.font = `700 28px ${font}`;
   const arr = rod ? rod.arroba : s.arroba, quem = arr ? '@' + String(arr).trim().replace(/^@/, '') : (rod ? '' : (s.nome || ''));
   x.fillText([quem, rod ? rod.msg : 'DM aberta'].filter(Boolean).join('  ·  '), 60, H - (fmt === 'story' ? 90 : 46));
-  x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('my collection', W - 96, H - (fmt === 'story' ? 90 : 46)); heart(x, W - 72, H - (fmt === 'story' ? 116 : 72), 24);
+  x.textAlign = 'right'; x.fillStyle = accent; x.font = `800 30px ${font}`; x.fillText('My Collection Kpop', W - 96, H - (fmt === 'story' ? 90 : 46)); heart(x, W - 72, H - (fmt === 'story' ? 116 : 72), 24);
   return { canvas: c, falhou };
 }
 function legendaVitrine(aba, itens) {
@@ -2204,8 +2206,8 @@ function viewConfig() {
       <label>Seu nome ou apelido<input id="s-nome" value="${esc(s.nome || '')}"></label>
       <label>@ (Instagram ou X)<input id="s-arroba" value="${esc(s.arroba || '')}"></label>
     </section>
-    <section class="box card"><h3>Nome do site</h3>
-      <label>Nome<input id="s-titulo" value="${esc(s.titulo || 'my collection')}"></label>
+    <section class="box card"><h3>Nome e desenhos</h3>
+      <p class="note" style="margin:0 0 6px">O nome do site é fixo: <b>${SITE_NOME}</b>. Você pode mudar a frase e os desenhos.</p>
       <label>Frase abaixo do nome<input id="s-subtitulo" value="${esc(s.subtitulo || 'seu cantinho de collector')}"></label>
       ${[['logoAntes', 'Desenhos antes do nome (até 2)'], ['logoDepois', 'Desenhos depois do nome (até 2)']].map(([lado, tit]) => { const sel = lado === 'logoAntes' ? (s.logoAntes || []) : (s.logoDepois || (s.logoIcone ? (s.logoIcone === 'nenhum' ? [] : [s.logoIcone]) : ['heart']));
         return `<p class="note" style="margin:10px 0 4px">${tit}</p><div class="logos">${LOGOS.filter(l => l[0] !== 'nenhum').map(([k, l]) => `<button type="button" data-logo="${k}" data-lado="${lado}" class="${sel.includes(k) ? 'on' : ''}" title="${l}">${ic(k, 22)}<small>${l}</small></button>`).join('')}${sel.length ? `<button type="button" class="btn ghost sm" data-logo="" data-lado="${lado}">Tirar</button>` : ''}</div>`; }).join('')}
@@ -2221,7 +2223,7 @@ function viewConfig() {
       <p class="note" style="margin:0 0 6px">Tamanho do texto</p>
       <label class="ftam">Tamanho<input type="range" id="s-fzoom" min="0.6" max="1.3" step="0.01" value="${s.fonteZoom || 1}"><b id="s-fzoom-v">${Math.round((s.fonteZoom || 1) * 100)}%</b></label>
       <p class="note" style="margin:10px 0 6px">Estilo da letra</p>
-      <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · my collection</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
+      <div class="fontes">${FONTES.filter(([id], i) => state.cfgFontes || i < 8 || id === fonteOf(s.fonte)[0]).map(([id, fam, desc]) => { carregaFonte(fam); return `<button class="fonte ${id === fonteOf(s.fonte)[0] ? 'on' : ''}" data-fonte="${id}" style="font-family:'${fam}'"><b>Aa · My Collection Kpop</b><small>${esc(desc)}</small></button>`; }).join('')}</div>
       <button type="button" class="btn ghost sm vermais" data-act="cfg-fontes">${state.cfgFontes ? 'Mostrar menos ▴' : `Ver todas as ${FONTES.length} fontes ▾`}</button>
       <p class="note" style="margin:12px 0 6px">Cores das letras</p>
       <div class="corestxt">${[['corTitulo', 'Títulos'], ['corTexto', 'Texto'], ['corSuave', 'Textos menores']].map(([k, l]) => `<div class="cortxt"><span>${l}</span><div class="bcores">${['#231d33', '#000000', '#3f3f46', '#1e3a8a', '#4c1d95', '#7c2d92', '#9d174d', '#7f1d1d', '#14532d', '#78350f', '#8b5cf6', '#ec4899', '#ffffff'].map(c => `<button type="button" data-cortxt="${k}" data-c="${c}" class="${s[k] === c ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="bcor-livre" title="Outra cor">${ic('plus', 15)}<input type="color" data-cortxtl="${k}" value="${s[k] || '#231d33'}"></label>${s[k] ? `<button type="button" class="btn ghost sm" data-cortxt="${k}" data-c="">Padrão</button>` : ''}</div></div>`).join('')}</div>
@@ -2261,7 +2263,7 @@ function openExcluirConta() {
         btn.textContent = 'Apagando os dados…';
         const { data: r, error } = await Cloud.sb.rpc('excluir_minha_conta'); if (error) throw error;
         closeModal(); await Cloud.sb.auth.signOut();
-        toast(r === 'conta' ? 'Sua conta foi excluída. Obrigada por ter usado o my collection!' : 'Seus dados do my collection foram apagados.', 6000);
+        toast(r === 'conta' ? 'Sua conta foi excluída. Obrigada por ter usado o My Collection Kpop!' : 'Seus dados do My Collection Kpop foram apagados.', 6000);
       } else {
         for (const t of TABLES) for (const o of [...state[t]]) await store.remove(t, o.id);
         await store.saveSettings({}); closeModal(); location.reload();
@@ -2346,7 +2348,7 @@ async function importar(file) {
     let data, zip = null;
     if (/\.zip$/i.test(file.name) || file.type.includes('zip')) { const JSZip = await zipLib(); zip = await JSZip.loadAsync(file); data = JSON.parse(await zip.file('dados.json').async('string')); }
     else data = JSON.parse(await file.text());
-    if (data.app !== 'colecao-pc') throw new Error('esse arquivo não é uma cópia do my collection');
+    if (data.app !== 'colecao-pc') throw new Error('esse arquivo não é uma cópia do My Collection Kpop');
     const deZip = async (o, f) => { if (zip && o[f]?.startsWith('zip:')) { const e = zip.file(o[f].slice(4)); const ext = (o[f].split('.').pop() || '').toLowerCase(), tipo = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf' }[ext] || 'application/octet-stream'; o[f] = e ? await blobToDataURL(new Blob([await e.async('blob')], { type: tipo })) : ''; } };
     let n = 0;
     const fix = async (o, f = 'img', pf = 'img_path') => { await deZip(o, f); if (store === Cloud) { if (o[f]?.startsWith('data:')) { o[pf] = null; await setImg(o, await dataURLToBlob(o[f]), f, pf); } else o[pf] = null; } };
@@ -2485,7 +2487,7 @@ async function wlCanvas(b, pg = 0) {
       if (b.mPob !== false && tx.pob) { if (b.fundo?.url) { x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, yy - fs * .8 - 4, cw, fs * .8 + 10, (fs * .8 + 10) / 2); x.fill(); } x.fillStyle = b.fundo?.url && !b.corTxt ? '#3b2a4d' : ink; x.globalAlpha = .9; x.font = `600 ${fs * .8}px ${font}`; x.fillText(fit(tx.pob), px + cw / 2, yy); x.globalAlpha = 1; } }
   }
   x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 28px ${font}`; x.fillText([s.arroba ? '@' + s.arroba.replace(/^@/, '') : s.nome || '', 'WTB ♡'].filter(Boolean).join('  ·  '), 45, H - 22);
-  x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('my collection', W - 76, H - 22); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 52, H - 48, 24);
+  x.textAlign = 'right'; x.font = `800 30px ${font}`; x.fillText('My Collection Kpop', W - 76, H - 22); x.fillStyle = claro(b.cor) ? accent : '#fff'; heart(x, W - 52, H - 48, 24);
   if (np > 1) { x.textAlign = 'center'; x.fillStyle = ink; x.font = `800 28px ${font}`; x.fillText(`${pg + 1}/${np}`, W / 2, H - 22); }
   return { canvas: c, falhou };
 }
@@ -2521,7 +2523,7 @@ document.addEventListener('drop', e => {
 
 // ===== Boas-vindas =====
 const BV = [
-  ['heart', 'Bem-vinda ao my collection!', 'Aqui você organiza a sua coleção de photocards do seu jeito: o que você tem, o que procura e o que está comprando.'],
+  ['heart', 'Bem-vinda ao My Collection Kpop!', 'Aqui você organiza a sua coleção de photocards do seu jeito: o que você tem, o que procura e o que está comprando.'],
   ['album', 'Minha coleção e binders', 'Adicione seus PCs com foto (dá para escolher várias de uma vez), organize em pastas e monte binders com 2, 4, 6 ou 9 bolsos.'],
   ['search', 'Busca por foto', 'Em Buscar itens, mande a foto de um PC (ou de uma página do binder) e o site encontra ele nos templates. Você também pode enviar seus próprios templates.'],
   ['bag', 'CEGs e pagamentos', 'Em Minhas CEGs você cria a comunidade, as CEGs (caixas) e os itens, e acompanha o que falta pagar e o que está a caminho.'],
@@ -2551,11 +2553,11 @@ async function instalarApp() {
       <li>Toque em <b>"Adicionar à Tela de Início"</b> e depois em <b>Adicionar</b>.</li></ol>
     <p class="note">Não achou? No fim da lista, toque em <b>"Editar Ações"</b> e ative <b>"Adicionar à Tela de Início"</b>.</p>`;
   let corpo;
-  if (instalado) corpo = '<p>O my collection já está instalado neste aparelho. 💜</p>';
+  if (instalado) corpo = '<p>O My Collection Kpop já está instalado neste aparelho. 💜</p>';
   else if (ios && dentroDeApp) corpo = `<p><b>Você abriu o site por dentro de outro app</b> (Instagram, WhatsApp ou outro). Por aí não dá para instalar.</p><ol class="passos"><li>Toque em <b>•••</b> ou no ícone de bússola e escolha <b>"Abrir no Safari"</b>. Ou copie o endereço abaixo e cole no Safari.</li><li>No Safari, siga os passos de instalar.</li></ol><p class="kbdlink">${esc(location.origin + location.pathname)}</p>`;
   else if (ios) corpo = (chromeIos ? '<p>Funciona também no Chrome do iPhone. Se não aparecer, abra o site no <b>Safari</b>.</p>' : '') + passosIos;
   else corpo = '<ol class="passos"><li>Abra o site no <b>Chrome</b>.</li><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Escolha <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</li></ol>';
-  showModal(`<h2>Instalar no celular</h2><div class="termos">${corpo}<p>O ícone do my collection aparece junto com os seus apps e abre em tela cheia.</p></div><div class="actions"><span class="sp"></span>${ios && dentroDeApp ? '<button class="btn soft" id="inst-copiar">Copiar endereço</button>' : ''}<button class="btn pri" data-act="close">Entendi</button></div>`);
+  showModal(`<h2>Instalar no celular</h2><div class="termos">${corpo}<p>O ícone do My Collection Kpop aparece junto com os seus apps e abre em tela cheia.</p></div><div class="actions"><span class="sp"></span>${ios && dentroDeApp ? '<button class="btn soft" id="inst-copiar">Copiar endereço</button>' : ''}<button class="btn pri" data-act="close">Entendi</button></div>`);
   $('#inst-copiar') && ($('#inst-copiar').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('Endereço copiado'); } catch { } });
 }
 // ===== Vitrine pública (link para a bio) =====
@@ -2563,7 +2565,7 @@ async function renderVitrinePublica(slug) {
   $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
   $('#main').innerHTML = '<div class="empty"><p>Carregando a vitrine…</p></div>';
   const { data: v, error } = await Cloud.sb.rpc('vitrine_publica', { p_slug: slug });
-  if (error || !v) { $('#main').innerHTML = `<div class="empty card"><h2>Vitrine não encontrada</h2><p>Esse link não existe ou a vitrine não está pública.</p><a class="btn pri" href="${location.pathname}">Conhecer o my collection</a></div>`; return; }
+  if (error || !v) { $('#main').innerHTML = `<div class="empty card"><h2>Vitrine não encontrada</h2><p>Esse link não existe ou a vitrine não está pública.</p><a class="btn pri" href="${location.pathname}">Conhecer o My Collection Kpop</a></div>`; return; }
   const t = THEMES.find(x => x.id === v.tema) || THEMES[0]; document.documentElement.style.setProperty('--accent', v.accent || t.accent); document.documentElement.style.setProperty('--bg', t.bg);
   const grade = (l, venda) => l.length ? `<div class="grid">${l.map(c => `<div class="pc">${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><small>${esc(c.pob || ' ')}</small>${venda ? `<b class="vpv">${c.venda ? fm(c.venda) : 'a combinar'}</b>` : ''}${c.ceg ? `<small>CEG ${esc(c.ceg)}</small>` : ''}</div></div>`).join('')}</div>` : '<p class="muted">Nada aqui no momento.</p>';
   const quem = v.arroba ? '@' + v.arroba.replace(/^@/, '') : (v.nome || '');
@@ -2573,7 +2575,7 @@ async function renderVitrinePublica(slug) {
     <div class="sec"><h2>Troco (WTT) <span class="chip">${v.wtt.length}</span></h2></div>${grade(v.wtt)}
     <div class="sec"><h2>Procuro (WTB) <span class="chip">${v.wtb.length}</span></h2></div>${grade(v.wtb)}
     ${(v.rep || []).length ? `<div class="sec"><h2>Repasse <span class="chip">${v.rep.length}</span></h2></div>${grade(v.rep, true)}` : ''}
-    <p class="note" style="text-align:center;margin-top:30px">Feito com <a href="${location.pathname}">my collection</a> ${ic('heart', 14)}</p>`;
+    <p class="note" style="text-align:center;margin-top:30px">Feito com <a href="${location.pathname}">My Collection Kpop</a> ${ic('heart', 14)}</p>`;
 }
 const slugify = x => norm(x || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
 function vitrineLinkHtml() {
@@ -2585,7 +2587,7 @@ function vitrineLinkHtml() {
 
 // ===== Termos de uso e privacidade =====
 const TERMOS = `<h3>Termos de uso</h3>
-<p>O my collection é um espaço gratuito para organizar a sua coleção de photocards: coleção, binders, wishlist, CEGs (compras em grupo) e vitrine. Ao criar a conta, você concorda com estes termos.</p>
+<p>O My Collection Kpop é um espaço gratuito para organizar a sua coleção de photocards: coleção, binders, wishlist, CEGs (compras em grupo) e vitrine. Ao criar a conta, você concorda com estes termos.</p>
 <ul><li>Use o site só para organizar a sua coleção e as suas compras. Não use para golpes, cobranças falsas ou para expor outras pessoas.</li>
 <li>As fotos e imagens que você envia (PCs, templates, fundos) continuam sendo de quem as criou. Envie apenas imagens que você pode usar e que não exponham dados pessoais de ninguém.</li>
 <li>O site não intermedeia compras, vendas ou trocas. Combinados com GOMs, compradores e vendedores são responsabilidade de cada pessoa.</li>
@@ -2605,7 +2607,7 @@ function openTermos() { showModal(`<h2>Termos de uso e privacidade</h2><div clas
 function renderLogin() {
   $('#side').hidden = true; document.body.style.gridTemplateColumns = 'minmax(0,1fr)';
   $('#main').innerHTML = `<form class="login card" id="login">
-    <h2>${esc(state.settings.titulo || 'my collection')}</h2><p class="muted">Sua coleção, seus binders e suas CEGs num lugar só.</p>
+    <h2>${SITE_NOME}</h2><p class="muted">Sua coleção, seus binders e suas CEGs num lugar só.</p>
     <input id="l-email" type="email" placeholder="E-mail" required autocomplete="email">
     <input id="l-senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" autocomplete="current-password">
     <button class="btn pri full" type="submit">Entrar</button>
@@ -2633,7 +2635,7 @@ function renderNovaSenha() {
 // ===== Administração (só para quem está na lista de admins) =====
 function viewAdmin() {
   if (!(store === Cloud && Cloud.admin)) { state.view = 'inicio'; return viewInicio(); }
-  return top('Administração', 'Quem se cadastrou no my collection. Só você vê esta página.', `<button class="btn soft sm" data-act="admin-up">${ic('search', 16)} Atualizar</button>`) +
+  return top('Administração', 'Quem se cadastrou no My Collection Kpop. Só você vê esta página.', `<button class="btn soft sm" data-act="admin-up">${ic('search', 16)} Atualizar</button>`) +
     `<div id="adm"><div class="empty">Carregando…</div></div>`;
 }
 async function fillAdmin() {
