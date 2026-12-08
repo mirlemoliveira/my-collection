@@ -497,7 +497,7 @@ begin
   if m is null then return 0; end if;
   insert into colecao.avisos (user_id, titulo, texto)
     select distinct e.user_id, 'Problema corrigido ✅',
-      'Um erro que aconteceu na sua tela foi corrigido. Atualize o site (botão de atualizar lá em cima) para pegar a correção. Obrigada pela paciência! 💜'
+      'Um erro que aconteceu na sua tela foi corrigido. Atualize o site (botão de atualizar lá em cima) para pegar a correção. Valeu pela paciência! 💜'
     from colecao.erros e where e.msg = m and e.corrigido_em is null and e.user_id is not null;
   get diagnostics n = row_count;
   update colecao.erros set corrigido_em = now() where msg = m and corrigido_em is null;
@@ -526,8 +526,8 @@ begin
   if length(trecho) > 90 then trecho := left(trecho, 90) || '…'; end if;
   insert into colecao.avisos (user_id, titulo, texto) values (s.user_id,
     case when prob then 'Problema resolvido ✅' else 'Sua sugestão virou realidade! 💜' end,
-    case when prob then 'O problema que você nos contou foi resolvido. Obrigada por avisar, você ajudou muito! Atualize o site para pegar a correção.'
-         else 'A ideia que você enviou foi aceita e já está no site. Obrigada por contribuir para deixar o My Collection Kpop cada vez melhor! Atualize o site para ver a novidade.' end
+    case when prob then 'O problema que você nos contou foi resolvido. Valeu por avisar, você ajudou muito! Atualize o site para pegar a correção.'
+         else 'A ideia que você enviou foi aceita e já está no site. Valeu por contribuir para deixar o My Collection Kpop cada vez melhor! Atualize o site para ver a novidade.' end
     || ' Você escreveu: "' || trecho || '"');
   update colecao.sugestoes set atendida_em = now(), lida = true where id = p_id;
 end $f$;

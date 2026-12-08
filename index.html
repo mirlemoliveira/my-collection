@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208224718';
+const BUILD = '20261208225847';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Administração|responder sugestões';
+const NOVIDADE = 'Início|linguagem neutra';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1070,7 +1070,7 @@ function sumOf(list) {
   return { total, pago: pg, pend: r2(total - pg), n: list.length, nPagos: list.length - nPend, nPend };
 }
 // etapas entre o pagamento e o envio nacional
-const ETAPAS_MEIO = [['warehouse', 'Na warehouse', 'Chegou na warehouse', 'check'], ['enviado_br', 'Enviado ao Brasil', 'Enviado ao Brasil', 'truck'], ['gom', 'Chegou na GOM', 'Chegou na GOM', 'okc'], ['envio_sol', 'Envio solicitado', 'Envio nacional solicitado', 'truck']];
+const ETAPAS_MEIO = [['warehouse', 'Na warehouse', 'Chegou na warehouse', 'check'], ['enviado_br', 'Enviado ao Brasil', 'Enviado ao Brasil', 'truck'], ['gom', 'GOM recebeu', 'GOM recebeu', 'okc'], ['envio_sol', 'Envio solicitado', 'Envio nacional solicitado', 'truck']];
 const prazoOf = i => i?.prazo || cegOf(i)?.prazo || null;
 const pendItems = () => state.ceg_itens.filter(i => pend(i) > 0 && cegOf(i)).sort((a, b) => (prazoOf(a) || '9999').localeCompare(prazoOf(b) || '9999'));
 function statusOf(i) {
@@ -2026,7 +2026,7 @@ const iniciais = n => (n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w =
 function comCard(m) {
   const s = sumOf(itensDaCom(m.id)), p = pct(s.pago, s.total), nc = cegsDaCom(m.id).length;
   return `<button class="cegc card" data-com="${m.id}"><div class="cover">${esc(iniciais(m.nome) || 'C')}</div>
-    <div><h3>${esc(m.nome)}</h3><div class="sm muted">${gomsTxt(m) ? 'GOM: ' + esc(gomsTxt(m)) : 'GOM não informada'}</div>
+    <div><h3>${esc(m.nome)}</h3><div class="sm muted">${gomsTxt(m) ? 'GOM: ' + esc(gomsTxt(m)) : 'GOM: sem nome'}</div>
     <div class="nums"><span>Total <b>${fm(s.total)}</b></span><span style="color:var(--ok)">Pago <b>${fm(s.pago)}</b></span>${s.pend ? `<span style="color:var(--warn)">Falta <b>${fm(s.pend)}</b></span>` : ''}</div>
     <div class="bar"><i style="width:${p}%"></i></div>
     <div class="row" style="margin-top:10px"><span class="chip">${nc} CEG${nc === 1 ? '' : 's'}</span><span class="sm muted">${s.n} ite${s.n === 1 ? 'm' : 'ns'} · ${p.toLocaleString(MOEDA.loc)}% pago</span></div></div></button>`;
@@ -2182,7 +2182,7 @@ function fillCeg() {
       <div class="bar"><i style="width:${pf(s.pago, s.total)}"></i></div>
       <div class="hl"><span>Falta pagar</span><span>${fm(s.pend)}</span></div></section>
     <section class="box card"><h3>Lembretes <span class="chip bad">${pi.length} pendência${pi.length === 1 ? '' : 's'}</span></h3>${pi.length ? pi.slice(0, 3).map(remHtml).join('') : '<p class="muted sm">Tudo pago nesta CEG.</p>'}</section>
-    <section class="box card"><h3>Notas da CEG</h3>${notas.length ? `<ul class="notes">${notas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted sm">Sem notas. Anote combinados com a GOM, previsão de chegada, regras de frete…</p>'}
+    <section class="box card"><h3>Notas da CEG</h3>${notas.length ? `<ul class="notes">${notas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted sm">Sem notas. Anote combinados, previsão de chegada, regras de frete…</p>'}
       <button class="btn soft sm full" data-act="notas">${ic('pen', 16)} Editar notas</button></section>`;
 }
 function itemRow(i) {
@@ -2396,7 +2396,7 @@ function viewCaminho() {
     `<div class="row" style="margin-bottom:14px">${FIL.map(([k, l]) => `<button class="btn sm ${f === k ? 'pri' : 'soft'}" data-camf="${k}">${l}</button>`).join('')}</div>
     <div class="cols2"><section class="box card"><h3>Em trânsito <span class="chip info">${cam.length}</span></h3>
       ${cam.length ? bloco(cam, 'cam') : '<p class="muted">Nenhum item em trânsito.</p>'}</section>
-    <section class="box card"><h3>Pagos, aguardando envio da GOM <span class="chip ok">${esp.length}</span></h3>
+    <section class="box card"><h3>Pagos, aguardando envio <span class="chip ok">${esp.length}</span></h3>
       ${esp.length ? bloco(esp, 'esp') : '<p class="muted">Nenhum item esperando envio.</p>'}</section></div>
     <p class="note">Ao marcar "Recebi", o PC entra na sua coleção automaticamente. Se ele estava na wishlist, sai de lá.</p>`;
 }
@@ -2693,7 +2693,7 @@ async function fillEspaco() {
   el.innerHTML = lim ? `<p class="espnum"><b>${mb(e.bytes)}</b> de <b>1 GB</b> usados · ${n(e.arquivos)} ${e.arquivos === 1 ? 'arquivo' : 'arquivos'}</p>
     <div class="espbar"><i style="width:${Math.max(pct, e.bytes ? 1 : 0)}%;background:${cor}"></i></div>
     <p class="muted sm">${pct >= 90 ? '<b style="color:#dc2626">Seu espaço está quase cheio.</b> Apague fotos de PCs que você não tem mais para liberar espaço.' : `Cabem ainda cerca de <b>${n(Math.floor((lim - e.bytes) / 102400))}</b> fotos de PCs.`} Contam aqui as fotos dos PCs, da wishlist, da vitrine e as imagens de fundo. Os templates do site não contam.</p>`
-    : `<p class="espnum"><b>${mb(e.bytes)}</b> usados · ${n(e.arquivos)} arquivos</p><p class="muted sm">Conta de administradora: sem limite.</p>`;
+    : `<p class="espnum"><b>${mb(e.bytes)}</b> usados · ${n(e.arquivos)} arquivos</p><p class="muted sm">Conta de administração: sem limite.</p>`;
 }
 function openExcluirConta() {
   showModal(`<h2>Excluir minha conta</h2>
@@ -2711,7 +2711,7 @@ function openExcluirConta() {
         btn.textContent = 'Apagando os dados…';
         const { data: r, error } = await Cloud.sb.rpc('excluir_minha_conta'); if (error) throw error;
         closeModal(); await Cloud.sb.auth.signOut();
-        toast(r === 'conta' ? 'Sua conta foi excluída. Obrigada por ter usado o My Collection Kpop!' : 'Seus dados do My Collection Kpop foram apagados.', 6000);
+        toast(r === 'conta' ? 'Sua conta foi excluída. Valeu por ter usado o My Collection Kpop!' : 'Seus dados do My Collection Kpop foram apagados.', 6000);
       } else {
         for (const t of TABLES) for (const o of [...state[t]]) await store.remove(t, o.id);
         await store.saveSettings({}); closeModal(); location.reload();
@@ -2723,7 +2723,7 @@ function openSugestao() {
   let tipo = '';
   showModal(`<h2>Sugestões e problemas</h2><div class="fields"><p class="full" style="margin:0"><b>O que você quer enviar?</b></p>
       <div class="full sgtipos"><button type="button" class="sgtipo" data-sg="sugestao"><span>💡</span><b>Sugestão</b><small>Uma ideia para melhorar o site</small></button><button type="button" class="sgtipo" data-sg="problema"><span>⚠️</span><b>Problema</b><small>Algo que não funcionou</small></button></div>
-      <label class="full" id="sg-l" hidden><span id="sg-lbl"></span><textarea id="sg-txt" rows="6"></textarea></label><p class="full note" style="margin:0">A administradora do site lê todas as mensagens.</p></div>
+      <label class="full" id="sg-l" hidden><span id="sg-lbl"></span><textarea id="sg-txt" rows="6"></textarea></label><p class="full note" style="margin:0">A equipe do site lê todas as mensagens.</p></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="sg-ok" disabled>Enviar</button></div>`);
   $$('[data-sg]').forEach(bt => bt.onclick = () => {
     tipo = bt.dataset.sg; $$('[data-sg]').forEach(x => x.classList.toggle('on', x === bt));
@@ -2737,7 +2737,7 @@ function openSugestao() {
     if (store !== Cloud) return toast('Entre na sua conta para enviar.');
     const { error } = await Cloud.sb.from('sugestoes').insert({ texto: (tipo === 'problema' ? '[Problema] ' : '[Sugestão] ') + texto.slice(0, 4000), email: Cloud.user.email });
     if (error) return toast('Não consegui enviar: ' + error.message, 5000);
-    closeModal(); toast(tipo === 'problema' ? 'Problema enviado. Obrigada por avisar! 💜' : 'Sugestão enviada. Obrigada! 💜', 4000);
+    closeModal(); toast(tipo === 'problema' ? 'Problema enviado. Valeu por avisar! 💜' : 'Sugestão enviada. Valeu! 💜', 4000);
   };
 }
 function openTrocarSenha() {
@@ -2995,7 +2995,7 @@ document.addEventListener('drop', e => {
 
 // ===== Boas-vindas =====
 const BV = [
-  ['heart', 'Bem-vinda ao My Collection Kpop!', 'Aqui você organiza a sua coleção de photocards do seu jeito: o que você tem, o que procura e o que está comprando.'],
+  ['heart', 'Boas-vindas ao My Collection Kpop!', 'Aqui você organiza a sua coleção de photocards do seu jeito: o que você tem, o que procura e o que está comprando.'],
   ['album', 'Minha coleção e binders', 'Adicione seus PCs com foto (dá para escolher várias de uma vez), organize em pastas e monte binders com 2, 4, 6 ou 9 bolsos.'],
   ['search', 'Busca por foto', 'Em Buscar itens, mande a foto de um PC (ou de uma página do binder) e o site encontra ele nos templates. Você também pode enviar seus próprios templates.'],
   ['bag', 'CEGs e pagamentos', 'Em Minhas CEGs você cria a comunidade, as CEGs (caixas) e os itens, e acompanha o que falta pagar e o que está a caminho.'],
@@ -3069,9 +3069,9 @@ const TERMOS = `<h3>Termos de uso</h3>
 <h3>Política de privacidade</h3>
 <p><b>O que guardamos:</b> o seu e-mail (para entrar), o que você cadastra (PCs, binders, wishlist, CEGs, valores e pagamentos, vitrine), as fotos que você envia e as suas preferências de aparência.</p>
 <p><b>Para quê:</b> só para o site funcionar para você. Não vendemos nem compartilhamos os seus dados com ninguém e não usamos para propaganda.</p>
-<p><b>Quem vê:</b> os seus dados são visíveis só para você. A administradora do site vê apenas o seu e-mail, a data de cadastro, o último acesso e quantos itens e fotos a conta tem, para cuidar do site. Se você ligar o link público da vitrine, qualquer pessoa com o link vê os PCs da sua vitrine, o seu nome e o seu @.</p>
+<p><b>Quem vê:</b> os seus dados são visíveis só para você. A administração do site vê apenas o seu e-mail, a data de cadastro, o último acesso e quantos itens e fotos a conta tem, para cuidar do site. Se você ligar o link público da vitrine, qualquer pessoa com o link vê os PCs da sua vitrine, o seu nome e o seu @.</p>
 <p><b>Seus direitos (LGPD):</b> você pode ver e corrigir tudo no próprio site, baixar uma cópia completa em Configurações → Cópia dos meus dados e excluir a sua conta e todos os dados em Configurações → Conta → Excluir minha conta. Dúvidas: use o botão "Sugestões e problemas".</p>
-<p><b>Armazenamento no navegador:</b> o site guarda no seu navegador só o necessário para manter você conectada e lembrar a última página aberta.</p>
+<p><b>Armazenamento no navegador:</b> o site guarda no seu navegador só o necessário para manter sua conta conectada e lembrar a última página aberta.</p>
 <p class="muted sm">Última atualização: ${new Date(2026, 11, 7).toLocaleDateString(MOEDA.loc)}.</p>`;
 function openTermos() { showModal(`<h2>Termos de uso e privacidade</h2><div class="termos">${TERMOS}</div><div class="actions"><span class="sp"></span><button class="btn pri" data-act="close">Entendi</button></div>`); }
 
@@ -3234,7 +3234,7 @@ async function admMfa(box, depois) {
     const { data: en, error } = await Cloud.sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'My Collection Kpop', issuer: 'My Collection Kpop' });
     if (error) { box.innerHTML = `<div class="empty card"><p>${esc(error.message)}</p></div>`; return; }
     box.innerHTML = `<div class="card mfabox"><h2>${ic('lock', 20)} Proteja a Administração</h2>
-      <p class="muted">Sua conta é de administradora, então além da senha ela pede um código do celular. É só configurar uma vez:</p>
+      <p class="muted">Sua conta é de administração, então além da senha ela pede um código do celular. É só configurar uma vez:</p>
       <ol class="mfapassos"><li>Instale no celular o <b>Google Authenticator</b> (ou Microsoft Authenticator).</li><li>No app, toque em <b>+</b> e em <b>Ler código QR</b>, e aponte para este código:</li></ol>
       <img class="mfaqr" src="${esc(en.totp.qr_code)}" alt="Código QR">
       <p class="muted sm">Se não der para ler, escolha "Inserir chave de configuração" no app e digite: <code>${esc(en.totp.secret)}</code></p>
@@ -3306,7 +3306,7 @@ async function fillAdmin() {
       <label class="search" style="margin:4px 0 10px">${ic('search', 18)}<input id="adm-q" type="search" placeholder="Buscar pelo e-mail (por exemplo, para liberar o apoio)" value="${esc(state.admQ || '')}"></label>
       <p class="muted sm" id="adm-qn" style="margin:-4px 0 8px"></p><div class="admpag" id="adm-pag-t"></div>
       ${d.usuarios.length ? `<div class="adm-row adm-h"><span>E-mail</span><span>Cadastro</span><span>Último acesso</span><span>PCs</span><span>CEGs</span><span>Fotos</span><span>Apoio</span></div>` +
-        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span><span>${n(u.fotos)} · ${Number(u.mb || 0).toLocaleString(MOEDA.loc)} MB</span><span><button class="btn sm ${apo.has(String(u.email).toLowerCase()) ? 'ok' : 'ghost'}" data-apoia="${esc(u.email)}" data-on="${apo.has(String(u.email).toLowerCase()) ? 0 : 1}" title="Apoiadora ganha mais identificações automáticas por mês">${apo.has(String(u.email).toLowerCase()) ? '💜 Apoiadora' : 'Apoiadora?'}</button>${String(u.email).toLowerCase() === String(Cloud.user?.email || '').toLowerCase() ? '' : ` <button class="btn sm ghost admdel" data-admdel="${esc(u.email)}" title="Apagar este cadastro">${ic('trash', 15)}</button>`}</span></div>`).join('')
+        d.usuarios.map(u => `<div class="adm-row"><span class="adm-mail">${esc(u.email)}${u.confirmado ? '' : ' <em>(não confirmou)</em>'}</span><span>${dt(u.created_at)}</span><span>${dt(u.last_sign_in_at)}</span><span>${n(u.pcs)}</span><span>${n(u.cegs)}</span><span>${n(u.fotos)} · ${Number(u.mb || 0).toLocaleString(MOEDA.loc)} MB</span><span><button class="btn sm ${apo.has(String(u.email).toLowerCase()) ? 'ok' : 'ghost'}" data-apoia="${esc(u.email)}" data-on="${apo.has(String(u.email).toLowerCase()) ? 0 : 1}" title="Quem apoia ganha mais identificações automáticas por mês">${apo.has(String(u.email).toLowerCase()) ? '💜 Apoia' : 'Apoio?'}</button>${String(u.email).toLowerCase() === String(Cloud.user?.email || '').toLowerCase() ? '' : ` <button class="btn sm ghost admdel" data-admdel="${esc(u.email)}" title="Apagar este cadastro">${ic('trash', 15)}</button>`}</span></div>`).join('')
         : '<p class="muted">Ninguém se cadastrou ainda.</p>'}
       <div class="admpag" id="adm-pag"></div>
     </div>`;
@@ -3315,7 +3315,7 @@ async function fillAdmin() {
     const tp = Math.max(1, Math.ceil(achou.length / POR)); state.admPg = Math.min(Math.max(0, state.admPg || 0), tp - 1); const ini = state.admPg * POR;
     rows.forEach(r => r.hidden = true); achou.forEach((r, i) => { if (i >= ini && i < ini + POR) r.hidden = false; n++; });
     const pag = tp > 1 ? `<button class="btn ghost sm" data-admpg="-1" ${state.admPg ? '' : 'disabled'} aria-label="Página anterior">‹</button><span>Página <b>${state.admPg + 1}</b> de ${tp} <small class="muted">· ${ini + 1}–${Math.min(ini + POR, achou.length)} de ${achou.length}</small></span><button class="btn ghost sm" data-admpg="1" ${state.admPg < tp - 1 ? '' : 'disabled'} aria-label="Próxima página">›</button>` : '';
-    ['#adm-pag', '#adm-pag-t'].forEach(id => { const e = $(id); if (e) e.innerHTML = pag; }); const el = $('#adm-qn'); if (el) el.textContent = q ? (n ? `${n} pessoa${n === 1 ? '' : 's'} encontrada${n === 1 ? '' : 's'}. Toque em “Apoiadora?” para liberar mais fotos por IA.` : 'Ninguém com esse e-mail.') : ''; };
+    ['#adm-pag', '#adm-pag-t'].forEach(id => { const e = $(id); if (e) e.innerHTML = pag; }); const el = $('#adm-qn'); if (el) el.textContent = q ? (n ? `${n} pessoa${n === 1 ? '' : 's'} encontrada${n === 1 ? '' : 's'}. Toque em “Apoio?” para liberar mais fotos por IA.` : 'Ninguém com esse e-mail.') : ''; };
   $('#adm-q') && ($('#adm-q').oninput = () => filtra(true)); filtra(); admFiltra = filtra;
 }
 
@@ -4161,8 +4161,8 @@ async function fsClick(e) {
   if ((x = A('[data-tplback]'))) { FS.curT = null; FS.tadj = null; fsTplFill(); return true; }
   if ((x = A('[data-tplren]'))) { renameTpl(x.dataset.tplren); return true; }
   if ((x = A('[data-tplhist]'))) { if (!armed(x, 'Clique de novo: some da lista de vez')) return true; state.settings.tplRemovidos = [...new Set([...(state.settings.tplRemovidos || []), ...tplNoHistorico()])]; saveSettingsSoon(); fsTplFill(); toast('Histórico apagado'); return true; }
-  if ((x = A('[data-admdel]'))) { const em = x.dataset.admdel; if (!(await confirma(`Apagar o cadastro ${em}?`, 'Apaga a conta e tudo o que ela guardou (coleção, wishlist, CEGs). Não dá para desfazer.'))) return; const { error } = await Cloud.sb.rpc('admin_apagar_usuario', { p_email: em }); if (error) return toast('Não consegui: ' + error.message, 5000); toast('Cadastro apagado'); return fillAdmin(); }
-  if ((x = A('[data-apoia]'))) { const on = x.dataset.on === '1'; const { error } = await Cloud.sb.rpc('admin_set_apoiadora', { p_email: x.dataset.apoia, p_on: on }); if (error) return toast('Não consegui: ' + error.message, 5000); toast(on ? '💜 Marcada como apoiadora' : 'Tirada das apoiadoras'); return fillAdmin(); }
+  if ((x = A('[data-admdel]'))) { const em = x.dataset.admdel; if (!(await confirma(`Apagar o cadastro ${em}?`, 'Apaga a conta e tudo o que foi guardado nela (coleção, wishlist, CEGs). Não dá para desfazer.'))) return; const { error } = await Cloud.sb.rpc('admin_apagar_usuario', { p_email: em }); if (error) return toast('Não consegui: ' + error.message, 5000); toast('Cadastro apagado'); return fillAdmin(); }
+  if ((x = A('[data-apoia]'))) { const on = x.dataset.on === '1'; const { error } = await Cloud.sb.rpc('admin_set_apoiadora', { p_email: x.dataset.apoia, p_on: on }); if (error) return toast('Não consegui: ' + error.message, 5000); toast(on ? '💜 Apoio ligado' : 'Apoio removido'); return fillAdmin(); }
   if ((x = A('[data-sug]'))) { await Cloud.sb.rpc('admin_marcar_sugestao', { p_id: x.dataset.sug, p_lida: x.dataset.lida === '1' }); return fillAdmin(); }
   if ((x = A('[data-tplexc]'))) { excluiTplUsuario(x.dataset.tplexc, x); return true; }
   if ((x = A('[data-tbaixar]'))) { baixarTemplates([x.dataset.tbaixar]); return true; }
@@ -4477,7 +4477,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-admpg]'))) { state.admPg = (state.admPg || 0) + +x.dataset.admpg; admFiltra?.(); $('#adm-pag-t')?.scrollIntoView({ block: 'nearest' }); return; }
   if ((x = A('[data-sugresp]'))) return abrirResposta(x.dataset.sugresp);
   if ((x = A('[data-sugdel]'))) { if (!armed(x, 'Toque de novo para limpar')) return; const { error } = await Cloud.sb.rpc('admin_apagar_sugestoes', { p_ids: [x.dataset.sugdel] }); if (error) return toast('Não consegui limpar: ' + error.message, 4000); x.closest('.sug')?.remove(); toast('Limpo'); return; }
-  if ((x = A('[data-sugok]'))) { const prob = x.dataset.prob === '1'; if (!(await confirma(prob ? 'Marcar como resolvido?' : 'Marcar sugestão como atendida?', prob ? 'A pessoa recebe no sininho: "Problema resolvido ✅ — o problema que você nos contou foi resolvido. Obrigada por avisar!"' : 'A pessoa recebe no sininho: "Sua sugestão virou realidade! 💜 — a ideia que você enviou foi aceita e já está no site. Obrigada por contribuir!"'))) return; const { error } = await Cloud.sb.rpc('admin_sugestao_atendida', { p_id: x.dataset.sugok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast('Pronto! A pessoa vai receber o aviso 💜'); return fillAdmin(); }
+  if ((x = A('[data-sugok]'))) { const prob = x.dataset.prob === '1'; if (!(await confirma(prob ? 'Marcar como resolvido?' : 'Marcar sugestão como atendida?', prob ? 'A pessoa recebe no sininho: "Problema resolvido ✅ — o problema que você nos contou foi resolvido. Valeu por avisar!"' : 'A pessoa recebe no sininho: "Sua sugestão virou realidade! 💜 — a ideia que você enviou foi aceita e já está no site. Valeu por contribuir!"'))) return; const { error } = await Cloud.sb.rpc('admin_sugestao_atendida', { p_id: x.dataset.sugok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast('Pronto! A pessoa vai receber o aviso 💜'); return fillAdmin(); }
   if ((x = A('[data-errok]'))) { if (!(await confirma('Marcar como corrigido?', 'Quem teve esse erro recebe um aviso no sininho dizendo que foi corrigido.'))) return; const { data: n, error } = await Cloud.sb.rpc('admin_erro_corrigido', { p_id: +x.dataset.errok }); if (error) return toast('Não consegui marcar: ' + error.message, 4000); toast(n ? `Pronto! ${n} ${n === 1 ? 'pessoa avisada' : 'pessoas avisadas'} 💜` : 'Marcado como corrigido'); return fillAdmin(); }
   if ((x = A('[data-wlsec]'))) { state.wlSec = x.dataset.wlsec; const y = scrollY; render(); scrollTo(0, y); return; }
   if ((x = A('[data-wltab]'))) { state.wlTab = x.dataset.wltab; return render(); }
