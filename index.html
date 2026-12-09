@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209024642';
+const BUILD = '20261209024940';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Início|O botão Adicionar agora pergunta onde o item vai entrar: coleção, wishlist, a caminho, CEG, álbum, lightstick ou merch';
+const NOVIDADE = 'Valores|Agora é só digitar o valor normal: 10 vira R$ 10,00 e 13,5 vira R$ 13,50';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -646,7 +646,13 @@ const fm = v => MOEDA.nf.format(+v || 0);
 // campo de dinheiro: a pessoa digita só os números e a vírgula entra sozinha (4500 → 45,00)
 const moneyFmt = v => v == null || v === '' || isNaN(+v) ? '' : (+v).toLocaleString(MOEDA.loc, { minimumFractionDigits: MOEDA.dec, maximumFractionDigits: MOEDA.dec });
 const parseMoney = t => { const v = parseFloat(String(t ?? '').split(MOEDA.grp).join('').replace(MOEDA.dp, '.').replace(/[^\d.-]/g, '')); return isNaN(v) ? NaN : Math.round(v * 100) / 100; };
-document.addEventListener('input', e => { const t = e.target; if (!t.classList?.contains('money')) return; const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, ''); t.value = d ? moneyFmt(+d / 10 ** MOEDA.dec) : ''; }, true);
+// a pessoa digita o valor normal (10 = 10,00; 10,5 = 10,50); vírgula ou ponto viram o separador de centavos, e ao sair do campo o valor fica formatado
+document.addEventListener('input', e => { const t = e.target; if (!t.classList?.contains('money')) return;
+  let v = t.value.replace(/[.,]/g, MOEDA.dec ? MOEDA.dp : '').replace(new RegExp(`[^\\d${MOEDA.dp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}]`, 'g'), '');
+  const i = MOEDA.dec ? v.indexOf(MOEDA.dp) : -1; if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).split(MOEDA.dp).join('').slice(0, MOEDA.dec);
+  v = v.replace(/^0+(?=\d)/, ''); if (v !== t.value) t.value = v; }, true);
+document.addEventListener('focusin', e => { const t = e.target; if (t.classList?.contains('money') && t.value) t.value = t.value.split(MOEDA.grp).join(''); });
+document.addEventListener('focusout', e => { const t = e.target; if (!t.classList?.contains('money') || !t.value) return; const n = parseMoney(t.value); t.value = isNaN(n) ? '' : moneyFmt(n); });
 const r2 = v => Math.round((+v || 0) * 100) / 100;
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -1511,7 +1517,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
         ${(() => { const ji = !isNew && state.ceg_itens.find(i => i.card_id === c.id), jc = ji && state.cegs.find(g => g.id === ji.ceg_id); return `<div class="full cegbox" id="fc-box">${jc ? `<b>📦 Está na CEG ${esc(cegLabel(jc))}</b><small class="muted">Este PC já aparece como item nessa CEG.</small>` : `<label class="cegchk"><input type="checkbox" id="fc-on"> 📦 Este ${c.tipo ? 'item' : 'PC'} também está em uma CEG</label><small class="muted">${c.tipo ? 'O item' : 'O PC'} continua na sua coleção e aparece como item na CEG escolhida, com a mesma foto.</small><div class="two" id="fc-pick" hidden>${cegPickHtml('fc')}</div>`}</div>`; })()}
         <label id="f-qtd-l">Quantidade (cópias)<input type="number" id="f-qtd" min="1" max="99" value="${c.qtd || 1}"></label>
-        <label id="f-valor-l">Valor do item (${MOEDA.sym}, opcional)<input type="text" inputmode="numeric" class="money" id="f-valor" placeholder="0,00" value="${moneyFmt(c.valor)}" autocomplete="off"></label>
+        <label id="f-valor-l">Valor do item (${MOEDA.sym}, opcional)<input type="text" inputmode="decimal" class="money" id="f-valor" placeholder="0,00" value="${moneyFmt(c.valor)}" autocomplete="off"></label>
         <label id="f-pasta-l">Pasta${pastaSelect(isNew ? (state.cdir || '__auto') : consegui ? (c.pasta_id || '__auto') : (c.pasta_id || ''), isNew || consegui)}<input id="f-pasta-nova" placeholder="nome da nova pasta" hidden></label>
         <label id="f-lista-l">Pasta da wishlist${listaSelect(c.lista_id)}<input id="f-lista-nova" placeholder="nome da nova pasta" hidden></label>
       </div>
@@ -2347,7 +2353,7 @@ function openItem(id, preset = {}, presetBlob = null) {
         ${f('membro', 'Membro')}${f('tipo', 'POB / loja')}${f('album', 'Álbum / era')}${f('versao', 'Versão')}
         <label class="full">Observação<input id="i-obs" value="${esc(i.obs)}"></label>
         <fieldset><legend>Valores e pagamentos (${MOEDA.sym})</legend>
-          ${LINES.map(([k, l]) => `<div style="display:flex;flex-direction:column;gap:6px"><label>${k === 'item' ? 'Valor do item' : l}<input type="text" inputmode="numeric" class="money" id="v-${k}" value="${moneyFmt(i.valores[k] || null)}" placeholder="0,00"></label>
+          ${LINES.map(([k, l]) => `<div style="display:flex;flex-direction:column;gap:6px"><label>${k === 'item' ? 'Valor do item' : l}<input type="text" inputmode="decimal" class="money" id="v-${k}" value="${moneyFmt(i.valores[k] || null)}" placeholder="0,00"></label>
             <label class="pg"><input type="checkbox" id="p-${k}" ${i.pagos[k] ? 'checked' : ''}> Pago</label></div>`).join('')}
         </fieldset>
         <label>Prazo de pagamento (opcional)<input type="date" id="i-prazo" value="${esc(i.prazo || (!src ? c.prazo || '' : ''))}"></label>
@@ -2505,9 +2511,9 @@ function viewPerfil() {
   const nOcul = aba === 'wtb' ? state.cards.filter(c => c.estado === 'quero' && (c.tags || []).includes('nwtb')).length : 0, volta = nOcul ? `<button class="btn ghost sm" data-vwtbvolta="1">Mostrar de novo os que tirei (${nOcul})</button>` : '';
   const tile = c => { const on = sel.has(c.id);
     return `<div class="pc vpc ${on ? 'picked' : ''}"><button class="vchk" data-vpick="${c.id}" aria-label="Marcar">${on ? ic('check', 15) : ''}</button>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div>
-      ${aba === 'wts' ? `<label class="vpreco">${MOEDA.sym}<input type="text" inputmode="numeric" class="money" data-vpreco="${c.id}" value="${moneyFmt(c.venda)}" placeholder="0,00"></label>` : ''}
+      ${aba === 'wts' ? `<label class="vpreco">${MOEDA.sym}<input type="text" inputmode="decimal" class="money" data-vpreco="${c.id}" value="${moneyFmt(c.venda)}" placeholder="0,00"></label>` : ''}
       ${aba === 'wtt' ? (() => { const q = trocaQuero(c.id); return `<div class="vquero"><small class="muted">Eu quero:</small>${q ? `<button type="button" class="vqth" data-vquero="${c.id}" title="Trocar"><img src="${esc(q.img)}" alt="" referrerpolicy="no-referrer"></button><button type="button" class="iconbtn" data-vquerotira="${c.id}" aria-label="Tirar">${ic('x', 13)}</button>` : `<button type="button" class="btn soft sm" data-vquero="${c.id}">${ic('plus', 14)} Eu quero</button>`}</div>`; })() : ''}
-      ${aba === 'rep' ? `<label class="vpreco">${MOEDA.sym}<input type="text" inputmode="numeric" class="money" data-vrep="${c.id}" value="${moneyFmt(c.repasse)}" placeholder="0,00"></label>${c.itemId ? `<small class="muted vceg">CEG: ${esc(c.repCeg)}</small>` : `<label class="vceg2">CEG<input data-vrepceg="${c.id}" value="${esc(c.repasse_ceg || '')}" placeholder="nome da CEG"></label>`}` : ''}
+      ${aba === 'rep' ? `<label class="vpreco">${MOEDA.sym}<input type="text" inputmode="decimal" class="money" data-vrep="${c.id}" value="${moneyFmt(c.repasse)}" placeholder="0,00"></label>${c.itemId ? `<small class="muted vceg">CEG: ${esc(c.repCeg)}</small>` : `<label class="vceg2">CEG<input data-vrepceg="${c.id}" value="${esc(c.repasse_ceg || '')}" placeholder="nome da CEG"></label>`}` : ''}
       <div class="row">${c.estado === 'vitrine' ? `<span class="chip gray">avulso</span>` : ''}${aba === 'rep' ? `<button class="btn ok sm" data-vrepok="${c.id}">${ic('check', 15)} Repassado</button><button class="iconbtn" data-vreptira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : aba === 'wtb' ? `<button class="btn ok sm" data-tenho="${c.id}">${ic('check', 15)} Consegui</button>${c.estado === 'vitrine' ? `<button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>` : ''}` : `<button class="btn ok sm" data-vfeito="${c.id}">${ic('check', 15)} ${aba === 'wts' ? 'Vendido' : 'Troquei'}</button><button class="iconbtn" data-vtira="${c.id}" aria-label="Tirar da vitrine" title="Tirar da vitrine">${ic('x', 15)}</button>`}</div></div>`; };
   return top('Minha vitrine', 'Monte a imagem do que você vende, troca e procura para postar nas redes.', `<button class="btn soft" data-act="vavulso">${ic('plus', 18)} Item avulso</button>${aba === 'rep' ? `<button class="btn soft" data-act="vaddceg">${ic('plus', 18)} Escolher das CEGs</button>` : aba !== 'wtb' ? `<button class="btn soft" data-act="vadd">${ic('plus', 18)} Escolher da coleção</button>` : ''}<button class="btn pri" data-act="vimg" ${nSel ? '' : 'disabled'}>${ic('image', 18)} Montar imagem (${nSel})</button>`) + vitrineLinkHtml() + tabs +
     (its.length ? `<div class="row" style="margin:4px 0 12px"><button class="btn soft sm" data-vtodos="1">${its.every(c => sel.has(c.id)) ? '☐ Desmarcar todos' : '☑ Selecionar todos'}</button><span class="muted sm">Marcados entram na imagem.</span>${volta}${nSel ? `<span class="sp" style="flex:1"></span>${aba === 'wtb' ? `<button class="btn ghost sm" data-vtiramarc="1">Só tirar de Procuro</button><button class="btn bad sm" data-vexcmarc="1">${ic('trash', 15)} Excluir ${nSel} selecionado${nSel === 1 ? '' : 's'}</button>` : `<button class="btn bad sm" data-vtiramarc="1">${ic('trash', 15)} Tirar ${nSel} marcado${nSel === 1 ? '' : 's'} da vitrine</button>`}` : ''}</div><div class="grid">${its.slice().reverse().map(tile).join('')}</div>`
