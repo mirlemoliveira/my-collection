@@ -1185,3 +1185,94 @@ grant execute on function colecao.admin_amigos() to authenticated;
 -- IA: limite novo (10/mês, 600 pessoas). Quem já tinha usado em dez/2026 continua com o limite antigo (15, apoiadora 25) só nesse mês
 alter table colecao.ia_uso add column if not exists limite_antigo boolean not null default false;
 update colecao.ia_uso set limite_antigo = true where dia = '2026-12-01';
+
+-- ===== Stories (Amigos): foto ou texto que some em 24h, só para quem segue (pedido aceito) =====
+create table if not exists colecao.stories (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  img text, img_path text, texto text, cor text,
+  created_at timestamptz not null default now()
+);
+create index if not exists stories_user_idx on colecao.stories (user_id, created_at desc);
+create table if not exists colecao.stories_vistos (
+  story_id bigint not null references colecao.stories on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  visto_em timestamptz not null default now(),
+  primary key (story_id, user_id)
+);
+alter table colecao.stories enable row level security;
+alter table colecao.stories_vistos enable row level security;
+
+-- quem eu posso ver: eu mesma + quem eu sigo com pedido aceito, sem bloqueio entre nós
+create or replace function colecao._story_pode(p_dono uuid) returns boolean
+language sql stable security definer set search_path = '' as $f$
+  select p_dono = auth.uid() or (exists (select 1 from colecao.seguidores f where f.seguidor = auth.uid() and f.seguido = p_dono and f.status = 'aceito')
+    and not colecao._bloq(auth.uid(), p_dono));
+$f$;
+
+create or replace function colecao.story_postar(p_img text, p_path text, p_texto text, p_cor text) returns bigint
+language plpgsql security definer set search_path = '' as $f$
+declare novo bigint;
+begin
+  if not colecao.amigos_liberado() then raise exception 'indisponivel'; end if;
+  if not exists (select 1 from colecao.perfil_social where user_id = auth.uid() and handle is not null) then raise exception 'sem_handle'; end if;
+  if coalesce(btrim(p_img), '') = '' and coalesce(btrim(p_texto), '') = '' then raise exception 'vazio'; end if;
+  if p_path is not null and (storage.foldername(p_path))[1] <> auth.uid()::text then raise exception 'entrada'; end if;
+  if (select count(*) from colecao.stories where user_id = auth.uid() and created_at > now() - interval '24 hours') >= 20 then raise exception 'muitos'; end if;
+  insert into colecao.stories (user_id, img, img_path, texto, cor) values (auth.uid(), nullif(btrim(p_img), ''), p_path, left(nullif(btrim(p_texto), ''), 150), left(p_cor, 20)) returning id into novo;
+  return novo;
+end $f$;
+
+create or replace function colecao.story_apagar(p_id bigint) returns text
+language plpgsql security definer set search_path = '' as $f$
+declare p text;
+begin
+  delete from colecao.stories where id = p_id and user_id = auth.uid() returning img_path into p;
+  return p;
+end $f$;
+
+-- devolve os arquivos das minhas stories vencidas e apaga os registros (o site apaga os arquivos)
+create or replace function colecao.story_limpar() returns text[]
+language plpgsql security definer set search_path = '' as $f$
+declare ps text[];
+begin
+  with d as (delete from colecao.stories where user_id = auth.uid() and created_at < now() - interval '24 hours' returning img_path)
+  select coalesce(array_agg(img_path) filter (where img_path is not null), '{}') into ps from d;
+  return ps;
+end $f$;
+
+create or replace function colecao.stories_feed() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.amigos_liberado() then raise exception 'indisponivel'; end if;
+  return coalesce((select jsonb_agg(colecao._mini(z.user_id) || jsonb_build_object('eu', z.user_id = auth.uid(), 'ultimo', z.ultimo, 'tudo_visto', z.tudo_visto, 'itens', z.itens)
+      order by (z.user_id = auth.uid()) desc, z.tudo_visto, z.ultimo desc) from (
+    select s.user_id, max(s.created_at) ultimo,
+      bool_and(s.user_id = auth.uid() or exists (select 1 from colecao.stories_vistos v where v.story_id = s.id and v.user_id = auth.uid())) tudo_visto,
+      jsonb_agg(jsonb_build_object('id', s.id, 'img', s.img, 'texto', s.texto, 'cor', s.cor, 'quando', s.created_at,
+        'visto', exists (select 1 from colecao.stories_vistos v where v.story_id = s.id and v.user_id = auth.uid()),
+        'n_vistos', case when s.user_id = auth.uid() then (select count(*) from colecao.stories_vistos v where v.story_id = s.id) end) order by s.created_at) itens
+    from colecao.stories s
+    where s.created_at > now() - interval '24 hours' and colecao._story_pode(s.user_id)
+    group by s.user_id) z), '[]'::jsonb);
+end $f$;
+
+create or replace function colecao.story_ver(p_id bigint) returns void
+language plpgsql security definer set search_path = '' as $f$
+declare dono uuid;
+begin
+  select user_id into dono from colecao.stories where id = p_id and created_at > now() - interval '24 hours';
+  if dono is null or dono = auth.uid() or not colecao._story_pode(dono) then return; end if;
+  insert into colecao.stories_vistos (story_id, user_id) values (p_id, auth.uid()) on conflict do nothing;
+end $f$;
+
+create or replace function colecao.story_vistos(p_id bigint) returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not exists (select 1 from colecao.stories where id = p_id and user_id = auth.uid()) then return '[]'::jsonb; end if;
+  return coalesce((select jsonb_agg(colecao._mini(v.user_id) || jsonb_build_object('visto_em', v.visto_em) order by v.visto_em desc)
+    from colecao.stories_vistos v where v.story_id = p_id), '[]'::jsonb);
+end $f$;
+
+revoke all on function colecao._story_pode(uuid), colecao.story_postar(text, text, text, text), colecao.story_apagar(bigint), colecao.story_limpar(), colecao.stories_feed(), colecao.story_ver(bigint), colecao.story_vistos(bigint) from public, anon;
+grant execute on function colecao.story_postar(text, text, text, text), colecao.story_apagar(bigint), colecao.story_limpar(), colecao.stories_feed(), colecao.story_ver(bigint), colecao.story_vistos(bigint) to authenticated;
