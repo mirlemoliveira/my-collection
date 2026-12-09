@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209063353';
+const BUILD = '20261209063557';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Fotos|O ✂️ Recortar agora aparece em todo lugar que tem foto';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -1275,7 +1275,7 @@ function viewColecao() {
   return head + `<div class="tabs card">
       <label class="search big">${ic('search', 18)}<input id="q" type="search" placeholder="Buscar por membro, álbum, set, POB…" value="${esc(state.q)}"></label>
       <button type="button" class="btn soft sm" data-selmodo="colecao">${state.selOn === 'colecao' ? 'Cancelar seleção' : '☑ Selecionar'}</button>
-      <select id="ordem"><option value="recentes">Mais recentes</option><option value="membro">Por membro</option><option value="album">Por álbum</option></select>
+
     </div>
     <div class="estchips" id="estchips"></div>
     <div id="cpastas"></div>
@@ -1339,7 +1339,7 @@ async function cPastaExcluir(btn) {
 const ehRep = c => estOf(c) === 'tenho' && (+c.qtd || 1) > 1;
 function fillGrid() {
   if (!$('#grid')) return;
-  $('#ordem').value = state.ordem;
+  state.ordem = 'recentes';
   { const cn = k => state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c) && estOf(c) === k).length; $('#estchips').innerHTML = ESTADOS.map(([k, e, l]) => `<button data-est="${k}" class="${state.estado === k ? 'on' : ''}"><span class="em">${e}</span> ${l}<small>${cn(k)}</small></button>`).join('')
     + `<button data-est="repetidos" class="${state.estado === 'repetidos' ? 'on' : ''}"><span class="em">🔁</span> Repetidos<small>${state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c) && ehRep(c)).length}</small></button>`; }
   const ds = state.cdir && cPasta(state.cdir) ? cDesc(state.cdir) : null;
