@@ -337,7 +337,7 @@ main{padding:26px 30px 48px;max-width:1500px}
 .adm-h{font-size:12px;color:var(--muted);border-top:0;text-transform:uppercase;letter-spacing:.04em}
 .adm-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-row>:not(:first-child){text-align:center;justify-self:center}.adm-row>:last-child{display:flex;align-items:center;justify-content:flex-end;gap:4px;justify-self:end;text-align:right}.adm-mail em{color:var(--muted);font-style:normal;font-size:12px}
 @media (max-width:640px){.adm-row{grid-template-columns:minmax(0,1fr) 78px 34px 132px;gap:6px}.adm-row>:nth-child(3),.adm-row>:nth-child(5),.adm-row>:nth-child(6){display:none}}
-.sug{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line)}.sug p{margin:4px 0 0;white-space:pre-wrap}.sug.lida{opacity:.55}
+.sug{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line)}.sug>div:first-child{flex:1;min-width:0}.sug>div:first-child b{word-break:break-all}@media(max-width:760px){.sug{flex-direction:column;align-items:stretch;text-align:center;padding:14px 4px}.sug>div:first-child{width:100%}.sug p{text-align:left}.sug>div:first-child>p:first-of-type{text-align:center}.sug>.row{flex:none!important;flex-wrap:wrap;justify-content:center;width:100%}}.sug p{margin:4px 0 0;white-space:pre-wrap}.sug.lida{opacity:.55}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;align-items:start}
 </style>
 
@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209062936';
+const BUILD = '20261209062957';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Fotos|O ✂️ Recortar agora aparece em todo lugar que tem foto';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
