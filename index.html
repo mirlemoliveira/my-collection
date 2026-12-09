@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209022026';
+const BUILD = '20261209022809';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Amigos|Chegaram os Stories: poste fotos e textos que somem em 24h';
+const NOVIDADE = 'Minhas CEGs|O valor do PC agora vai certinho para o item da CEG (e os que ficaram zerados hoje foram corrigidos)';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1553,7 +1553,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         const cegId = await cegFromPick('f'), link = $('#f-link').value.trim(), fotos = blobs.length ? blobs : [null];
         let n = 0; const novos = [];
         for (const b of fotos) {
-          const r = fotos.length > 1 ? multiLe(n) : null, vv = r ? parseMoney(r.valor) : NaN;
+          const r = fotos.length > 1 ? multiLe(n) : null, vv = parseMoney(r ? r.valor : $('#f-valor')?.value);
           const it = { id: uid(), ceg_id: cegId, membro: r ? r.membro : c.membro, tipo: r ? r.pob : c.pob, album: r ? r.album : c.album, versao: r ? r.versao : c.versao, obs: c.nome, img: '', img_path: null, fav: false, valores: isNaN(vv) ? {} : { item: r2(vv) }, pagos: {}, etapa: 'aguardando', cat: c.cat || null, created_at: new Date(Date.now() + n++).toISOString() };
           if (b) await setImg(it, b); else if (link) it.img = link;
           await save('ceg_itens', it); await syncCegCard(it); novos.push(it.id);
@@ -1572,7 +1572,7 @@ function openCard(id, preset = {}, presetBlob = null) {
       if (link && !blobs.length && link !== c.img) { if (c.img_path) store.dropFile(c.img_path); c.img = link; c.img_path = null; }
       else if (semFoto && !blobs.length && !link) { if (c.img_path) store.dropFile(c.img_path); c.img = ''; c.img_path = null; }
       if (blobs.length <= 1) { if (blobs[0]) await setImg(c, blobs[0]); await save('cards', c); if (c.estado === 'vitrine') vSel(state.vaba || 'wts').add(c.id);
-        if (cegNovo && !state.ceg_itens.some(i => i.card_id === c.id && i.ceg_id === cegNovo)) { await save('ceg_itens', { id: uid(), ceg_id: cegNovo, membro: c.membro, tipo: c.pob, album: c.album, versao: c.versao, obs: c.nome, img: c.img || '', img_path: c.img_path || null, fav: false, valores: {}, pagos: {}, etapa: 'aguardando', card_id: c.id, cat: c.cat || null, created_at: new Date().toISOString() }); var cegMsg = cegLabel(state.cegs.find(x => x.id === cegNovo)); } }
+        if (cegNovo && !state.ceg_itens.some(i => i.card_id === c.id && i.ceg_id === cegNovo)) { await save('ceg_itens', { id: uid(), ceg_id: cegNovo, membro: c.membro, tipo: c.pob, album: c.album, versao: c.versao, obs: c.nome, img: c.img || '', img_path: c.img_path || null, fav: false, valores: c.valor ? { item: c.valor } : {}, pagos: {}, etapa: 'aguardando', card_id: c.id, cat: c.cat || null, created_at: new Date().toISOString() }); var cegMsg = cegLabel(state.cegs.find(x => x.id === cegNovo)); } }
       else {
         let i = 0, listaW, pastaF; const cegCache = {}; var novosPc = [], autoPasta = $('#f-pasta')?.value === '__auto';
         for (const b of blobs) {
