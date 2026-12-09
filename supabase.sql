@@ -1158,3 +1158,22 @@ begin
 end $f$;
 revoke all on function colecao.admin_idiomas() from public, anon;
 grant execute on function colecao.admin_idiomas() to authenticated;
+
+-- Admin: números de uso de Amigos (só contagens)
+create or replace function colecao.admin_amigos() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin_email() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'viram_anuncio', (select count(*) from colecao.perfis where settings->>'amigosIntroV1' = 'true'),
+    'com_arroba', (select count(*) from colecao.perfil_social where handle is not null),
+    'publicos', (select count(*) from colecao.perfil_social where handle is not null and publico),
+    'seguem_alguem', (select count(distinct seguidor) from colecao.seguidores where status = 'aceito'),
+    'conexoes', (select count(*) from colecao.seguidores where status = 'aceito'),
+    'pedidos_pendentes', (select count(*) from colecao.seguidores where status = 'pendente'),
+    'mensagens', (select count(*) from colecao.mensagens),
+    'conversando', (select count(distinct de) from colecao.mensagens),
+    'novos_hoje', (select count(*) from colecao.perfil_social where handle is not null and atualizado > (now() at time zone 'America/Sao_Paulo')::date at time zone 'America/Sao_Paulo'));
+end $f$;
+revoke all on function colecao.admin_amigos() from public, anon;
+grant execute on function colecao.admin_amigos() to authenticated;

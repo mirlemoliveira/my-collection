@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209011759';
+const BUILD = '20261209011926';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Menu|Amigos';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -3485,6 +3485,7 @@ async function fillAdmin() {
   const [{ data: d, error }, sg, ap, er] = await Promise.all([Cloud.sb.rpc('admin_resumo'), Cloud.sb.rpc('admin_sugestoes'), Cloud.sb.rpc('admin_apoiadoras'), Cloud.sb.rpc('admin_erros')]);
   const dens = Cloud.amigos ? ((await Cloud.sb.rpc('admin_denuncias')).data || []) : [];
   const idi = (await Cloud.sb.rpc('admin_idiomas')).data || [];
+  const amz = (await Cloud.sb.rpc('admin_amigos')).data;
   const erros = er?.data || [];
   if (erros[0]?.created_at && erros[0].created_at > (state.settings.admErrVisto || '')) { state.settings.admErrVisto = erros[0].created_at; store.saveSettings(state.settings).catch(() => { }); }
   ADMAV.err = 0; ADMAV.sug = (sg?.data || []).filter(x => !x.lida).length; atualizaSino();
@@ -3501,6 +3502,12 @@ async function fillAdmin() {
     <div class="card adm-list"><div class="sec" style="margin:0"><h3 style="margin:0">Sugestões e problemas ${d.sugestoes ? `<span class="chip bad">${n(d.sugestoes)} nova${d.sugestoes === 1 ? '' : 's'}</span>` : ''}</h3>${sugs.some(x => x.lida) ? `<button class="btn ghost sm" data-act="sug-limpar-lidas">${ic('trash', 15)} Limpar as lidas (${sugs.filter(x => x.lida).length})</button>` : ''}</div>
       ${sugs.length ? sugs.map(x => `<div class="sug ${x.lida ? 'lida' : ''}"><div><b>${esc(x.email || '')}</b> <small class="muted">${dt(x.created_at)}</small><p>${(m => m ? `<span class="chip ${m[1] === 'Problema' ? 'bad' : 'ok'}">${m[1]}</span> ` + esc(x.texto.slice(m[0].length)) : esc(x.texto))(/^\[(Problema|Sugestão)\] /.exec(x.texto || ''))}</p>${x.resposta ? `<p class="sugresp"><b>💬 Sua resposta (${dt(x.respondida_em)}):</b> ${esc(x.resposta)}</p>` : ''}</div><div class="row" style="gap:6px;flex:none"><button class="btn soft sm" data-sugresp="${x.id}">💬 ${x.resposta ? 'Responder de novo' : 'Responder'}</button>${x.atendida_em ? `<span class="chip ok">Atendida ${new Date(x.atendida_em).toLocaleDateString(MOEDA.loc)}</span>` : `<button class="btn pri sm" data-sugok="${x.id}" data-prob="${/^\[Problema\]/.test(x.texto || '') ? 1 : 0}">${ic('check', 15)} ${/^\[Problema\]/.test(x.texto || '') ? 'Resolvido' : 'Atendida'}</button>`}<button class="btn ghost sm" data-sug="${x.id}" data-lida="${x.lida ? 0 : 1}">${x.lida ? 'Marcar como nova' : 'Marcar como lida'}</button><button class="btn ghost sm" data-sugdel="${x.id}" title="Limpar: tira da lista">${ic('trash', 15)} Limpar</button></div></div>`).join('') : '<p class="muted">Nenhuma mensagem ainda.</p>'}
     </div>
+    ${amz ? `<div class="card adm-list"><h3 style="margin:0 0 4px">👥 Amigos em uso</h3><p class="muted sm" style="margin:0 0 10px">Só números: ninguém aparece por nome e o conteúdo das mensagens não é lido.</p>
+      <div class="stats" style="margin:0">
+        ${stat('user', '', 'Criaram o @', n(amz.com_arroba), `${n(amz.publicos)} com perfil público · ${n(amz.novos_hoje)} hoje`)}
+        ${stat('star', 'info', 'Viram o anúncio', n(amz.viram_anuncio), 'abriram o site depois do lançamento')}
+        ${stat('okc', 'ok', 'Conexões', n(amz.conexoes), `${n(amz.seguem_alguem)} pessoas seguem alguém · ${n(amz.pedidos_pendentes)} pedidos esperando`)}
+        ${stat('spark', 'info', 'Mensagens', n(amz.mensagens), `${n(amz.conversando)} pessoas mandaram mensagem`)}</div></div>` : ''}
     ${idi.length ? `<div class="card adm-list"><h3 style="margin:0 0 4px">🌐 Idiomas em uso</h3><p class="muted sm" style="margin:0 0 10px">Idioma em que cada pessoa usa o site, contado a partir de 08/12/2026 (aparece quando a pessoa abre o site).</p>
       ${(t => idi.map(x => `<div class="row" style="gap:10px;align-items:center;margin:0 0 6px"><b style="width:110px">${esc(({ pt: '🇧🇷 Português', en: '🇺🇸 Inglês', es: '🇪🇸 Espanhol', fr: '🇫🇷 Francês', id: '🇮🇩 Indonésio', tl: '🇵🇭 Filipino', vi: '🇻🇳 Vietnamita', ko: '🇰🇷 Coreano', ja: '🇯🇵 Japonês', zh: '🇨🇳 Chinês', th: '🇹🇭 Tailandês' })[x.idioma] || x.idioma)}</b><span style="flex:1;height:10px;border-radius:9px;background:var(--soft2);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(2, Math.round(x.n / t * 100))}%;background:var(--accent)"></i></span><small class="muted" style="width:88px;text-align:right">${x.n} · ${Math.round(x.n / t * 100)}%</small></div>`).join(''))(idi.reduce((a, x) => a + x.n, 0))}</div>` : ''}
     ${dens.length ? `<div class="card adm-list"><h3 style="margin:0 0 6px">🚩 Denúncias em Amigos ${dens.filter(x => !x.resolvida_em).length ? `<span class="chip bad">${dens.filter(x => !x.resolvida_em).length} aberta${dens.filter(x => !x.resolvida_em).length === 1 ? '' : 's'}</span>` : '<span class="chip ok">tudo resolvido</span>'}</h3>
