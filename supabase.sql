@@ -1159,7 +1159,7 @@ end $f$;
 revoke all on function colecao.admin_idiomas() from public, anon;
 grant execute on function colecao.admin_idiomas() to authenticated;
 
--- Admin: números de uso de Amigos (só contagens)
+-- Admin: números de uso de Amigos + lista dos @ criados
 create or replace function colecao.admin_amigos() returns jsonb
 language plpgsql stable security definer set search_path = '' as $f$
 begin
@@ -1173,7 +1173,11 @@ begin
     'pedidos_pendentes', (select count(*) from colecao.seguidores where status = 'pendente'),
     'mensagens', (select count(*) from colecao.mensagens),
     'conversando', (select count(distinct de) from colecao.mensagens),
-    'novos_hoje', (select count(*) from colecao.perfil_social where handle is not null and atualizado > (now() at time zone 'America/Sao_Paulo')::date at time zone 'America/Sao_Paulo'));
+    'novos_hoje', (select count(*) from colecao.perfil_social where handle is not null and atualizado > (now() at time zone 'America/Sao_Paulo')::date at time zone 'America/Sao_Paulo'),
+    'lista', coalesce((select jsonb_agg(jsonb_build_object('handle', s.handle, 'publico', s.publico, 'quando', s.atualizado,
+        'seguidores', (select count(*) from colecao.seguidores f where f.seguido = s.user_id and f.status = 'aceito'),
+        'seguindo', (select count(*) from colecao.seguidores f where f.seguidor = s.user_id and f.status = 'aceito')) order by s.atualizado desc)
+      from (select * from colecao.perfil_social where handle is not null order by atualizado desc limit 500) s), '[]'::jsonb));
 end $f$;
 revoke all on function colecao.admin_amigos() from public, anon;
 grant execute on function colecao.admin_amigos() to authenticated;
