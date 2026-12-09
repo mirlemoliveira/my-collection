@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209050417';
+const BUILD = '20261209050602';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Templates|Marcou na caixa errada? Toque na caixa e use ↔ Trocar de caixa';
+const NOVIDADE = 'Minhas CEGs|Item da CEG marcado na caixa errada do template? Abra o item e toque em ↔ Trocar de caixa no template';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2365,7 +2365,7 @@ function openItem(id, preset = {}, presetBlob = null) {
       </div>
     </div>
     <div id="multi"></div>
-    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="isave">Salvar</button></div>`);
+    <div class="actions">${src && itemCat(src) ? `<button class="btn soft" data-itroca="${src.id}">↔ Trocar de caixa no template</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="isave">Salvar</button></div>`);
   $('#i-etapa').value = i.etapa;
   $('#i-rastreio').oninput = e => { const v = e.target.value.trim(); if (ehCorreios(v)) $('#i-transp').value = 'correios'; if (v && ($('#i-etapa').value === 'aguardando' || ETAPAS_MEIO.some(e => e[0] === $('#i-etapa').value))) $('#i-etapa').value = 'a_caminho'; };
   photoPicker($('#drop'), $('#file'), { multiple: !src, onFiles: b => { blobs = b; const mb = $('#multi'), multi = b.length > 1; $('#modal .mbox').classList.toggle('multion', multi); $('#v-item').closest('div').hidden = multi;
@@ -4638,11 +4638,22 @@ function fsTplFill0() {
     ${t.url ? `<div class="vzbar"><span class="muted sm">Zoom</span><button class="iconbtn" data-tz="-1" aria-label="Diminuir zoom">−</button><input type="range" id="tzoom" min="100" max="500" step="10" value="${FS.tzoom || 100}" aria-label="Zoom do template"><button class="iconbtn" data-tz="1" aria-label="Aumentar zoom">+</button><b id="tzv">${FS.tzoom || 100}%</b><button class="btn ghost sm" data-tz="0">Ajustar</button></div>` : ''}
     <div class="vzoom ${(FS.tzoom || 100) > 100 ? 'pan' : ''}" id="vzoom"><div class="vimg" style="${(FS.tzoom || 100) > 100 ? `width:calc(min(100%, 640px) * ${(FS.tzoom || 100) / 100});max-width:none` : ''}">${t.url ? `<img src="${t.url}" alt="${esc(t.name)}" draggable="false">` : '<p class="muted">Carregando a imagem…</p>'}${t.url && !FS.tadj ? t.cards.map(([x, y, w, h], j) => { if (t.off?.has(j)) return ''; const k = tkey(t.id, j), c = colCard(k), q = wishCard(k); return `<button class="hot ${c ? 'on' : q ? 'want' : ''} ${FS.flash === j ? 'flash' : ''}" data-j="${j}" title="${esc(tLabel(t.id, j))}" style="left:${x / t.w * 100}%;top:${y / t.h * 100}%;width:${w / t.w * 100}%;height:${h / t.h * 100}%"></button>`; }).join('') : ''}${t.url && FS.tadj ? FS.tadj.cards.map(([x, y, w, h], j) => FS.tadj.off.has(j) ? '' : `<div class="adjbox ${FS.tadj.sel === j ? 'sel' : ''}" data-aj="${j}" style="left:${x / t.w * 100}%;top:${y / t.h * 100}%;width:${w / t.w * 100}%;height:${h / t.h * 100}%"><i class="adjh" data-ajh="${j}"></i></div>`).join('') : ''}</div></div>`;
 }
+// item de CEG que veio de um template: a caixa fica no próprio item ou no PC ligado a ele
+const itemCat = it => { const k = it.cat || state.cards.find(x => x.id === it.card_id)?.cat || ''; return /_\d+$/.test(k) ? k : ''; };
+function trocarDaCeg(itemId) {
+  const it = state.ceg_itens.find(x => x.id === itemId); if (!it) return; const k = itemCat(it), p = k.lastIndexOf('_'), tid = k.slice(0, p), j = +k.slice(p + 1);
+  const card = state.cards.find(x => x.id === it.card_id) || state.cards.find(x => x.cat === k && ehMeu(x));
+  closeModal(); state.view = 'buscar'; state.bmode = 'tpl'; FS.curT = tid; FS.flash = j; FS.trocar = card ? { id: card.id, tid, j } : { item: it.id, tid, j }; render();
+  $('#trocabar')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="trocabar" class="trocabar"><span>↔ Toque na caixa certa para mudar o item de lugar</span><button class="btn sm" data-trocacancel="1">Cancelar</button></div>`);
+}
 // Trocar de caixa: o item marcado na caixa errada passa para a caixa escolhida (foto, nome da versão e era acompanham quando vieram do template)
 async function trocarCaixa(tid, j2) {
   const tr = FS.trocar; FS.trocar = null; $('#trocabar')?.remove(); if (!tr || tr.tid !== tid) return;
   if (j2 === tr.j) return toast('É a mesma caixa');
-  const k2 = tkey(tid, j2), card = state.cards.find(x => x.id === tr.id); if (!card) return;
+  const k2 = tkey(tid, j2);
+  if (tr.item) { const it = state.ceg_itens.find(x => x.id === tr.item); if (!it) return; if (state.ceg_itens.some(x => x.cat === k2 && x.id !== it.id) || colCard(k2)) return toast('Essa caixa já tem um item. Escolha uma caixa vazia.', 4000);
+    it.cat = k2; try { await setImg(it, await tplBlob(tid, j2)); } catch { } await save('ceg_itens', it); FS.flash = j2; fsTplFill(); return toast('Item trocado de caixa 💜'); }
+  const card = state.cards.find(x => x.id === tr.id); if (!card) return;
   if (colCard(k2) || wishCard(k2)) return toast('Essa caixa já tem um item. Escolha uma caixa vazia.', 4000);
   const k1 = card.cat;
   if ((card.pob || '') === pcName(tid, tr.j)) card.pob = pcName(tid, j2);
@@ -4846,6 +4857,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-sugresp]'))) return abrirResposta(x.dataset.sugresp);
   if ((x = A('[data-amtab]'))) { state.amigoTab = x.dataset.amtab; return fillAmigos(); }
   if ((x = A('[data-dn-ok]'))) { const { error } = await Cloud.sb.rpc('admin_denuncia_ok', { p_id: Number(x.dataset.dnOk) }); if (error) return toast(error.message, 5000); toast('Resolvida'); return fillAdmin(); }
+  if ((x = A('[data-itroca]'))) return trocarDaCeg(x.dataset.itroca);
   if ((x = A('[data-ammenu]'))) return amMenu(x.dataset.ammenu, x.dataset.h);
   if ((x = A('[data-amlink]'))) { const u = `${location.origin}${location.pathname}?perfil=${encodeURIComponent(x.dataset.amlink)}`, txt = i18nT('Me segue no My Collection Kpop para ver minha coleção 💜') || 'Me segue no My Collection Kpop para ver minha coleção 💜';
     if (navigator.share) { try { await navigator.share({ title: '@' + x.dataset.amlink + ' · My Collection Kpop', text: txt, url: u }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
