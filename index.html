@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209012157';
+const BUILD = '20261209012350';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Menu|Amigos';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -3318,8 +3318,8 @@ async function fillAmigos() {
     const linha = (p, acoes, extra = '') => `<div class="amrow">${amAv(p, 50)}<button class="amn" data-amver="${esc(p.handle || '')}"><b>${esc(p.nome || p.handle)}</b><small>@${esc(p.handle || '')}</small>${p.coleciono ? `<span class="amcolchip">💜 ${esc(p.coleciono)}</span>` : ''}${extra}</button><div class="row" style="gap:6px;flex:none">${acoes}</div></div>`;
     const quando = d => { const x = new Date(d), h = new Date(); return x.toDateString() === h.toDateString() ? x.toLocaleTimeString(MOEDA.loc, { hour: '2-digit', minute: '2-digit' }) : x.toLocaleDateString(MOEDA.loc, { day: '2-digit', month: '2-digit' }); };
     const lst = tab === 'msgs' ? (AM.conv || []).map(c => `<button class="amrow amconv" data-amchat="${c.id}">${amAv(c)}<span class="amn"><b>${esc(c.nome || c.handle)}</b><small>${c.minha ? 'Você: ' : ''}${esc((c.ultima || '').slice(0, 70))}</small></span><span class="amq"><small>${quando(c.quando)}</small>${+c.novas ? `<span class="chip bad">${c.novas}</span>` : ''}</span></button>`)
-      : tab === 'novidades' ? ['<div id="am-nov" class="amlist"><p class="muted" style="margin:6px 4px">Carregando…</p></div>']
-      : tab === 'achados' ? ['<div id="am-achados"><p class="muted" style="margin:6px 4px">Procurando nos perfis dos seus amigos…</p></div>']
+      : tab === 'novidades' ? ['<div id="am-nov" class="amlist"><p class="muted" style="margin:16px 4px;text-align:center">Carregando…</p></div>']
+      : tab === 'achados' ? ['<div id="am-achados"><p class="muted" style="margin:16px 4px;text-align:center">Procurando nos perfis dos seus amigos…</p></div>']
       : tab === 'pedidos' ? L.pedidos.map(p => linha(p, `<button class="btn ok sm" data-amok="${p.id}">Aceitar</button><button class="btn ghost sm" data-amno="${p.id}">Recusar</button>`))
       : tab === 'seguidores' ? L.seguidores.map(p => linha(p, `<button class="amseta" data-amchat="${p.id}" aria-label="Mandar mensagem" title="Mandar mensagem">💬</button>${p.sigo ? '' : `<button class="btn soft sm" data-ampedir="${esc(p.handle)}">Seguir de volta</button>`}<button class="btn ghost sm" data-amrem="${p.id}" data-modo="remover">Remover</button>`))
       : L.seguindo.map(p => linha(p, p.status === 'pendente' ? `<span class="chip gray">Pedido enviado</span><button class="btn ghost sm" data-amrem="${p.id}" data-modo="deixar">Cancelar</button>` : `<button class="amseta" data-amchat="${p.id}" aria-label="Mandar mensagem" title="Mandar mensagem">💬</button><button class="amseta" data-amver="${esc(p.handle)}" aria-label="Ver perfil">${ic('right', 18)}</button>`, p.status === 'aceito' ? `<span class="amchips" data-ammatch="${esc(p.handle)}"></span>` : ''));
@@ -3342,7 +3342,7 @@ async function fillAmigos() {
         for (const [lista, tipo] of [[pf?.colecao || [], 'colecao']]) for (const c of lista) { const k = amKey(c); if (!k || !meus.quero.has(k) || vistos.has(k)) continue; vistos.add(k); achados.push({ c, p: pf, tipo }); } } catch { } }));
       const el = $('#am-achados'); if (!el) return;
       el.innerHTML = achados.length ? `<p class="muted sm" style="margin:2px 4px 10px">PCs da sua wishlist que seus amigos têm. Toque no amigo para ver o perfil ou mandar mensagem.</p><div class="grid">${achados.map(({ c, p, tipo }) => `<div class="pc ampc"><span class="amselo q">Tem</span>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><button class="amquem" data-amver="${esc(p.handle)}">${amAv(p, 20)} @${esc(p.handle)}</button></div></div>`).join('')}</div>`
-        : '<p class="muted" style="margin:6px 4px">Nenhum amigo tem PCs da sua wishlist por enquanto (ou eles não liberaram a coleção). Quando aparecer, você também recebe um aviso no sininho.</p>';
+        : '<div class="amvazio"><span>💗</span><p>Nenhum amigo tem PCs da sua wishlist por enquanto (ou eles não liberaram a coleção). Quando aparecer, você também recebe um aviso no sininho.</p></div>';
       return; }
     ac.forEach(async p => { try { const pf = AM.perfis[p.handle] = await amRpc('amigos_perfil', { p_handle: p.handle }); const m = amMatch(pf), el = document.querySelector(`[data-ammatch="${CSS.escape(p.handle)}"]`); if (!el) return;
       el.innerHTML = (m.voceTem.length ? `<span class="chip ok">💜 Procura ${m.voceTem.length} que você tem</span>` : '') + (m.voceQuer.length ? `<span class="chip bad">💗 Tem ${m.voceQuer.length} da sua wishlist</span>` : ''); } catch { } });
