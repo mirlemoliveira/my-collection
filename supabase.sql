@@ -914,3 +914,12 @@ end $f$;
 drop trigger if exists amigos_tem on colecao.cards;
 create trigger amigos_tem after insert or update of troca, venda, estado on colecao.cards for each row execute function colecao._amigos_tem();
 revoke all on function colecao._amigos_tem() from public, anon, authenticated;
+-- Amigos: _mini passa a mandar também a música do perfil (só links do Spotify)
+create or replace function colecao._mini(p uuid) returns jsonb
+language sql stable security definer set search_path = '' as $f$
+  select jsonb_build_object('id', p, 'handle', s.handle, 'nome', coalesce(nullif(pf.settings->>'nome', ''), s.handle), 'avatar', pf.settings->>'avatar',
+    'coleciono', nullif(left(btrim(pf.settings->>'coleciono'), 80), ''),
+    'musica', case when pf.settings->>'musica' ~ '^https?://open\.spotify\.com/' then left(pf.settings->>'musica', 300) end)
+  from colecao.perfil_social s left join colecao.perfis pf on pf.id = s.user_id where s.user_id = p;
+$f$;
+revoke all on function colecao._mini(uuid) from public, anon, authenticated;
