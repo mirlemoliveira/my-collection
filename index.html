@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209050846';
+const BUILD = '20261209051120';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Minha coleção|Novo filtro 🔁 Repetidos: marque quantos você tem de cada PC';
+const NOVIDADE = 'Minhas CEGs|Colocou o item na CEG errada? Selecione e use Transferir para outra CEG';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -2119,6 +2119,17 @@ function wireCegPick(pre, cegId) {
   sc.onchange = () => { fillG(); if (!nc.hidden) nc.focus(); }; sg.onchange = () => { ng.hidden = sg.value !== '__nova'; if (!ng.hidden) ng.focus(); };
   fillG();
 }
+// Transferir itens de uma CEG para outra (pagamentos, valores e etapas vão junto)
+function moverItensCeg(ids) {
+  const atual = state.cegId, outras = state.cegs.filter(g => g.id !== atual).sort((a, b) => cegLabel(a).localeCompare(cegLabel(b)));
+  if (!outras.length) return toast('Crie outra CEG primeiro para transferir os itens', 4000);
+  showModal(`<h2>Transferir ${ids.length} ite${ids.length === 1 ? 'm' : 'ns'}</h2><p class="muted sm" style="margin:-4px 0 12px">Os valores, pagamentos e etapas vão junto com o item.</p>
+    <div class="fields"><label class="full">Para qual CEG?<select id="mv-ceg">${outras.map(g => `<option value="${g.id}">${esc(cegLabel(g))}</option>`).join('')}</select></label></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="mv-ok">Transferir</button></div>`);
+  $('#mv-ok').onclick = async () => { const dest = $('#mv-ceg').value, g = state.cegs.find(x => x.id === dest); $('#mv-ok').disabled = true;
+    for (const id of ids) { const i = state.ceg_itens.find(y => y.id === id); if (!i) continue; i.ceg_id = dest; await save('ceg_itens', i); }
+    state.sel.clear(); closeModal(); render(); toast(`${ids.length} ite${ids.length === 1 ? 'm transferido' : 'ns transferidos'} para ${cegLabel(g)}`, 4000); };
+}
 async function cegFromPick(pre) {
   let com = $('#' + pre + '-com').value, ceg = $('#' + pre + '-ceg').value;
   if (com === '__nova') {
@@ -2181,6 +2192,7 @@ function viewCeg() {
         <button class="btn info sm" data-bulk="cam">${ic('truck', 16)} Marcar como a caminho</button>
         <button class="btn soft sm" data-bulk="rec">${ic('check', 16)} Marcar como recebido</button>
         <button class="btn pri sm" data-bulk="copiar">${ic('album', 16)} Copiar para Minha coleção</button>
+        <button class="btn soft sm" data-bulk="mover">${ic('right', 16)} Transferir para outra CEG</button>
         <button class="btn bad sm" data-bulk="del">${ic('trash', 16)} Excluir selecionados</button></div>` : ''}
     </div>
     <aside class="rail" id="crail"></aside></div>`;
@@ -2368,7 +2380,7 @@ function openItem(id, preset = {}, presetBlob = null) {
       </div>
     </div>
     <div id="multi"></div>
-    <div class="actions">${src && itemCat(src) ? `<button class="btn soft" data-itroca="${src.id}">↔ Trocar de caixa no template</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="isave">Salvar</button></div>`);
+    <div class="actions">${src ? `<button class="btn soft" data-itmover="${src.id}">${ic('right', 16)} Transferir para outra CEG</button>` : ''}${src && itemCat(src) ? `<button class="btn soft" data-itroca="${src.id}">↔ Trocar de lugar no template</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="isave">Salvar</button></div>`);
   $('#i-etapa').value = i.etapa;
   $('#i-rastreio').oninput = e => { const v = e.target.value.trim(); if (ehCorreios(v)) $('#i-transp').value = 'correios'; if (v && ($('#i-etapa').value === 'aguardando' || ETAPAS_MEIO.some(e => e[0] === $('#i-etapa').value))) $('#i-etapa').value = 'a_caminho'; };
   photoPicker($('#drop'), $('#file'), { multiple: !src, onFiles: b => { blobs = b; const mb = $('#multi'), multi = b.length > 1; $('#modal .mbox').classList.toggle('multion', multi); $('#v-item').closest('div').hidden = multi;
@@ -4862,6 +4874,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-amtab]'))) { state.amigoTab = x.dataset.amtab; return fillAmigos(); }
   if ((x = A('[data-dn-ok]'))) { const { error } = await Cloud.sb.rpc('admin_denuncia_ok', { p_id: Number(x.dataset.dnOk) }); if (error) return toast(error.message, 5000); toast('Resolvida'); return fillAdmin(); }
   if ((x = A('[data-itroca]'))) return trocarDaCeg(x.dataset.itroca);
+  if ((x = A('[data-itmover]'))) { const id = x.dataset.itmover; closeModal(); return setTimeout(() => moverItensCeg([id]), 60); }
   if ((x = A('[data-ammenu]'))) return amMenu(x.dataset.ammenu, x.dataset.h);
   if ((x = A('[data-amlink]'))) { const u = `${location.origin}${location.pathname}?perfil=${encodeURIComponent(x.dataset.amlink)}`, txt = i18nT('Me segue no My Collection Kpop para ver minha coleção 💜') || 'Me segue no My Collection Kpop para ver minha coleção 💜';
     if (navigator.share) { try { await navigator.share({ title: '@' + x.dataset.amlink + ' · My Collection Kpop', text: txt, url: u }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
@@ -4993,6 +5006,7 @@ document.addEventListener('click', async e => {
     if (!ids.length) return toast('Selecione os itens primeiro');
     const kind = x.dataset.bulk;
     if (kind === 'rastreio') return openRastreio(ids);
+    if (kind === 'mover') return moverItensCeg(ids);
     if (kind === 'copiar') {
       const pastaDoMembro = async m => { const nome = (m || '').trim(); if (!nome) return null; const ja = pastaAuto(nome); if (ja) return ja; const f = { id: uid(), nome, pai: null, cor: LCORES[state.pastas.length % LCORES.length], created_at: new Date().toISOString() }; await save('pastas', f); return f.id; };
       let novos = 0, jaTinha = 0;
