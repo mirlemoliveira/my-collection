@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209005305';
+const BUILD = '20261209005449';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Menu|Amigos';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -2277,7 +2277,7 @@ function amigosAnuncio() {
     state.settings.amigosIntroV1 = true; store.saveSettings(state.settings).catch(() => { });
     let temH = false; try { temH = !!(AM.meu || (AM.meu = await amRpc('amigos_meu'))).handle; } catch { }
     showModal(`<div class="amanun"><div class="amanun-capa"><i>✦</i><i>♡</i><i>✧</i><span>👥</span></div>
-      <h2>Novidade: Amigos 💜</h2><p class="muted">Agora dá para seguir outros colecionadores e acompanhar a coleção deles.</p>
+      <h2>Eiiiii! Novidade no ar 💜</h2><p class="muted">Agora dá pra seguir seus amigos e xeretar a coleção deles 👀</p>
       <ul class="amanun-l"><li><b>🔎</b><span>Ache as pessoas pelo <b>@</b> e peça para seguir</span></li><li><b>⭐</b><span>Veja a <b>coleção</b> e a <b>wishlist</b> de quem você segue</span></li><li><b>💗</b><span>Descubra quem tem os PCs da sua wishlist</span></li><li><b>💬</b><span>Converse com seus amigos por mensagem</span></li><li><b>🎵</b><span>Coloque uma música e quem você coleciona no seu perfil</span></li></ul>
       <p class="muted sm" style="margin:0 0 4px">🔒 Você escolhe o que aparece e aceita cada pedido para seguir.</p>
       <div class="actions"><button class="btn" data-act="close">Depois</button><span class="sp"></span><button class="btn pri" id="amanun-ir">${temH ? 'Ver Amigos' : 'Criar meu perfil'}</button></div></div>`);
