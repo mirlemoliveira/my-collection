@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209023126';
+const BUILD = '20261209024642';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Início|O botão Adicionar agora pergunta onde o item vai entrar: coleção, wishlist, a caminho, CEG, álbum, lightstick ou merch';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -1435,7 +1435,7 @@ async function cegDaLinha(r, cache) {
   if (!cache[k]) { const ex = state.cegs.find(g => (g.comunidade_id || '') === (com || '') && g.nome.trim().toLowerCase() === nome.toLowerCase()); if (ex) cache[k] = ex.id; else { const g = { id: uid(), nome, gom: '', status: 'andamento', prazo: null, notas: '', capa: '', capa_path: null, arquivos: [], comunidade_id: com, created_at: new Date().toISOString() }; await save('cegs', g); cache[k] = g.id; } }
   return cache[k];
 }
-function multiLe(n) { const row = $(`#multi [data-mi="${n}"]`); if (!row) return null; const o = {}; row.querySelectorAll('[data-k]').forEach(e => { const v = e.value.trim(); o[e.dataset.k] = v === '__novo' ? '' : v; }); return o; }
+function multiLe(n) { const row = $(`#multi [data-mi="${n}"]`); if (!row) return null; const o = { versao: $('#f-versao')?.value.trim() || '' }; row.querySelectorAll('[data-k]').forEach(e => { const v = e.value.trim(); o[e.dataset.k] = v === '__novo' ? '' : v; }); return o; }
 
 // Depois de enviar várias fotos de uma vez: abre uma lista com todos os itens novos para completar cada um
 function abrirCompletar(tipo, ids, auto = false) {
@@ -1503,9 +1503,9 @@ function openCard(id, preset = {}, presetBlob = null) {
       <div class="fields">
         <label class="full">Ou link da foto<input id="f-link" placeholder="Cole o link aqui" value=""${isLink ? esc(c.img) : ''}"></label>
         ${c.tipo === 'album' ? f('album', 'Nome do álbum') + f('membro', 'Grupo / artista') + f('versao', 'Versão') + f('pob', 'Loja')
-          : c.tipo === 'lightstick' ? f('album', 'Nome do lightstick') + f('membro', 'Grupo / artista') + f('versao', 'Versão') + f('pob', 'Loja')
-          : c.tipo === 'merch' ? f('album', 'Nome do merch') + f('membro', 'Grupo / artista') + f('versao', 'Versão') + f('pob', 'Loja')
-          : f('membro', 'Membro') + f('album', 'Álbum / era') + f('versao', 'Set / versão') + f('pob', 'POB / loja')}
+          : c.tipo === 'lightstick' ? f('album', 'Nome do lightstick') + f('membro', 'Grupo / artista') + f('pob', 'Loja') + `<input type="hidden" id="f-versao" value="${esc(c.versao || '')}">`
+          : c.tipo === 'merch' ? f('album', 'Nome do merch') + f('membro', 'Grupo / artista') + f('pob', 'Loja') + `<input type="hidden" id="f-versao" value="${esc(c.versao || '')}">`
+          : f('membro', 'Membro') + f('album', 'Álbum / era') + f('pob', 'POB / loja') + `<input type="hidden" id="f-versao" value="${esc(c.versao || '')}">`}
         <label class="full">${c.tipo ? 'Observação' : 'Nome ou descrição'}<input id="f-nome" value="${esc(c.nome)}"></label>
         <label>${c.tipo ? 'Onde está' : 'Estado'}<select id="f-estado"><option value="tenho">${c.tipo ? '🏠 Em mãos' : '⭐ Tenho'}</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
@@ -1523,7 +1523,7 @@ function openCard(id, preset = {}, presetBlob = null) {
   const updLista = () => { if ($('#fc-box')) $('#fc-box').hidden = ['quero', 'ceg'].includes($('#f-estado').value); $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f'); if ($('#fc-on')) { wireCegPick('fc'); $('#fc-on').onchange = e => $('#fc-pick').hidden = !e.target.checked; }
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
-  const CAMPOS_PC = [['membro', c.tipo ? 'Grupo / artista' : 'Membro'], ['album', c.tipo ? 'Nome' : 'Álbum / era'], ['versao', c.tipo ? 'Versão' : 'Set / versão'], ['pob', c.tipo ? 'Loja' : 'POB / loja'], ['valor', 'Valor']];
+  const CAMPOS_PC = [['membro', c.tipo ? 'Grupo / artista' : 'Membro'], ['album', c.tipo ? 'Nome' : 'Álbum / era'], ...(c.tipo === 'album' ? [['versao', 'Versão']] : []), ['pob', c.tipo ? 'Loja' : 'POB / loja'], ['valor', 'Valor']];
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#f-link').value = '';
     const mb = $('#multi'), multi = b.length > 1; $('#modal .mbox').classList.toggle('multion', multi);
     $('#fnote').textContent = multi ? `${b.length} fotos: cada uma vira um ${c.tipo ? 'item' : 'PC'}. Preencha cada uma logo abaixo.` : '';
