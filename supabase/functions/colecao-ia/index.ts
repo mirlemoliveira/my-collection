@@ -1,11 +1,11 @@
 // my collection: identificação automática de photocards com o Claude.
 // A chave da Anthropic fica guardada nos segredos do Supabase (ANTHROPIC_API_KEY), nunca no site.
-// Limite por pessoa por MÊS, contado por card conferido pela IA: IA_LIMITE_MES (padrão 15); apoiadoras: IA_LIMITE_APOIADORA (padrão: 10 a mais). Administradoras não têm limite.
+// Limite por pessoa por MÊS, contado por card conferido pela IA: IA_LIMITE_MES (padrão 10); apoiadoras: IA_LIMITE_APOIADORA (padrão: 10 a mais). Administradoras não têm limite.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const MODELO = Deno.env.get('IA_MODELO') || 'claude-sonnet-5-5';
-const MAX_PESSOAS = Number(Deno.env.get('IA_MAX_PESSOAS') || 400); // pessoas por mês com identificação automática (apoiadoras e administradoras sempre entram)
-const LIMITE_BASE = Number(Deno.env.get('IA_LIMITE_MES') || 15), LIMITE_APOIO = Number(Deno.env.get('IA_LIMITE_APOIADORA') || LIMITE_BASE + 10);
+const MAX_PESSOAS = Number(Deno.env.get('IA_MAX_PESSOAS') || 600); // pessoas por mês com identificação automática (apoiadoras e administradoras sempre entram)
+const LIMITE_BASE = Number(Deno.env.get('IA_LIMITE_MES') || 10), LIMITE_APOIO = Number(Deno.env.get('IA_LIMITE_APOIADORA') || LIMITE_BASE + 10);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const resp = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -48,10 +48,11 @@ Deno.serve(async req => {
     return resp({ texto: saida.slice(0, 600) });
   }
   const { data: apo } = await admin.from('apoiadoras').select('user_id').eq('user_id', user.id).maybeSingle();
-  const LIMITE = apo ? LIMITE_APOIO : LIMITE_BASE;
   const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7) + '-01'; // mês no horário de Brasília (guardado como dia 1º)
-  const { data: uso } = await admin.from('ia_uso').select('fotos, conferir').eq('user_id', user.id).eq('dia', dia).maybeSingle();
+  const { data: uso } = await admin.from('ia_uso').select('fotos, conferir, limite_antigo').eq('user_id', user.id).eq('dia', dia).maybeSingle();
   const fotos = uso?.fotos || 0, conferir = uso?.conferir || 0; // fotos = cards contados no mês
+  // dez/2026: quem já tinha começado o mês com o limite antigo (15, ou 25 apoiadora) continua até ele; a partir de jan/2027 vale o novo
+  const LIMITE = uso?.limite_antigo ? (apo ? 25 : 15) : (apo ? LIMITE_APOIO : LIMITE_BASE);
   let restante = ilimitado ? 999 : Math.max(0, LIMITE - fotos), vagas = false;
   if (!ilimitado && !apo && !uso) {
     const { count } = await admin.from('ia_uso').select('user_id', { count: 'exact', head: true }).eq('dia', dia);

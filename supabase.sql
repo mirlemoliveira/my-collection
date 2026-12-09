@@ -1181,3 +1181,7 @@ begin
 end $f$;
 revoke all on function colecao.admin_amigos() from public, anon;
 grant execute on function colecao.admin_amigos() to authenticated;
+
+-- IA: limite novo (10/mês, 600 pessoas). Quem já tinha usado em dez/2026 continua com o limite antigo (15, apoiadora 25) só nesse mês
+alter table colecao.ia_uso add column if not exists limite_antigo boolean not null default false;
+update colecao.ia_uso set limite_antigo = true where dia = '2026-12-01';
