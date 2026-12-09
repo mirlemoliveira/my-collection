@@ -1147,3 +1147,14 @@ end $f$;
 
 update colecao.avisos set titulo = 'Um amigo procura um PC que você tem 💜', texto = replace(texto, ' que você tem para troca ou venda.', ' que você tem.') where titulo = 'Match de troca 🔁';
 update colecao.avisos set texto = replace(texto, ' tem para troca ou venda um PC que você quer.', ' tem um PC da sua wishlist.') where titulo = 'Achamos um PC da sua wishlist 💗';
+
+-- Admin: idiomas em uso (settings.idiomaUso é gravado quando a pessoa abre o site, a partir de 08/12/2026)
+create or replace function colecao.admin_idiomas() returns table(idioma text, n int)
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin_email() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return query select coalesce(p.settings->>'idiomaUso', p.settings->>'idioma') i, count(*)::int from colecao.perfis p
+    where coalesce(p.settings->>'idiomaUso', p.settings->>'idioma') is not null group by 1 order by 2 desc;
+end $f$;
+revoke all on function colecao.admin_idiomas() from public, anon;
+grant execute on function colecao.admin_idiomas() to authenticated;
