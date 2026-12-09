@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261208235645';
+const BUILD = '20261209000725';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Amigos|seu @';
+const NOVIDADE = 'Amigos|busca pelo @';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -3285,11 +3285,12 @@ async function fillAmigos() {
       : L.seguindo.map(p => linha(p, p.status === 'pendente' ? `<span class="chip gray">Pedido enviado</span><button class="btn ghost sm" data-amrem="${p.id}" data-modo="deixar">Cancelar</button>` : `<button class="btn ghost sm" data-amver="${esc(p.handle)}">Ver</button>`, p.status === 'aceito' ? `<span class="amchips" data-ammatch="${esc(p.handle)}"></span>` : ''));
     const vazio = { seguindo: 'Você ainda não segue ninguém. Busque pelo @ da pessoa aí em cima.', seguidores: 'Ninguém te segue ainda. Compartilhe o seu @!', pedidos: 'Nenhum pedido novo.' }[tab];
     box.innerHTML = `${syncErr ? `<div class="card amaviso"><p class="sm" style="margin:0">${esc(syncErr)}</p></div>` : AM.meu.handle ? '' : `<div class="card amaviso"><b>Coloque o seu @ no Perfil para usar Amigos</b><p class="muted sm" style="margin:2px 0 8px">É o mesmo @ do seu perfil. É por ele que as pessoas te acham.</p><button class="btn pri sm" data-go-priv="perfil">Ir para o Perfil</button></div>`}
-      <form class="ambusca card" id="am-f"><span>@</span><input id="am-q" placeholder="Seguir alguém pelo @" autocomplete="off" autocapitalize="off"><button class="btn pri sm">Enviar pedido</button></form>
+      <form class="ambusca card" id="am-f"><span>@</span><input id="am-q" placeholder="Buscar alguém pelo @" autocomplete="off" autocapitalize="off"><button class="btn pri sm">Buscar</button></form>
       <div class="tabs amtabs">${[['seguindo', 'Seguindo', L.seguindo.length], ['seguidores', 'Seguidores', L.seguidores.length], ['pedidos', 'Pedidos', L.pedidos.length]].map(([k, l, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-amtab="${k}">${l} <small>${n}</small></button>`).join('')}</div>
       <div class="card amlist">${lst.join('') || `<p class="muted" style="margin:6px 4px">${vazio}</p>`}</div>
       ${AM.meu.handle ? `<p class="muted sm" style="margin:10px 4px">Seu @ é <b>@${esc(AM.meu.handle)}</b>${AM.meu.publico ? '' : ' · perfil fechado: ninguém consegue te seguir. Abra em Configurações → Privacidade.'}</p>` : ''}`;
-    $('#am-f').onsubmit = async e => { e.preventDefault(); const h = $('#am-q').value.trim(); if (!h) return; try { const st = await amRpc('amigos_pedir', { p_handle: h }); toast(st === 'aceito' ? 'Você já segue essa pessoa' : 'Pedido enviado! Quando a pessoa aceitar, você vê o perfil 💜'); state.amigoTab = 'seguindo'; fillAmigos(); } catch (er) { toast(amErr(er), 5000); } };
+    // buscar pelo @ abre o perfil (de outra pessoa: com o botão Seguir; o seu: uma prévia de como os amigos te veem)
+    $('#am-f').onsubmit = e => { e.preventDefault(); const h = $('#am-q').value.trim().replace(/^@+/, '').toLowerCase(); if (!h) return; state.amigoH = h; state.amigoSec = null; render(); scrollTo(0, 0); };
     // matches de troca de quem eu sigo (até 30 perfis)
     const ac = L.seguindo.filter(p => p.status === 'aceito').slice(0, 30);
     ac.forEach(async p => { try { const pf = AM.perfis[p.handle] = await amRpc('amigos_perfil', { p_handle: p.handle }); const m = amMatch(pf), el = document.querySelector(`[data-ammatch="${CSS.escape(p.handle)}"]`); if (!el) return;
@@ -3300,12 +3301,12 @@ async function fillAmigoPerfil(box) {
   const h = state.amigoH, p = AM.perfis[h] = await amRpc('amigos_perfil', { p_handle: h });
   if (!$('#amg') || state.amigoH !== h) return;
   const volta = `<button class="btn ghost sm" data-amback="1">${ic('left', 16)} Amigos</button>`;
-  if (!p) { box.innerHTML = volta + `<div class="empty card"><p>Esse perfil não existe ou não é público.</p></div>`; return; }
+  if (!p) { box.innerHTML = volta + `<div class="empty card"><p>Não achamos <b>@${esc(h)}</b>. Confira se o @ está certo e se a pessoa deixou o perfil público em Configurações → Privacidade.</p></div>`; return; }
   const ok = p.status === 'aceito' || p.status === 'eu', V = p.ver || {};
   const secs = [['wishlist', '💗 Wishlist', p.n_wishlist], ['troco', '🔁 Troco / Vendo', p.n_troco], ['colecao', '⭐ Coleção', p.n_colecao], ['binders', '📕 Binders', (p.binders || []).length]].filter(([k]) => V[k]);
   const sec = secs.some(x => x[0] === state.amigoSec) ? state.amigoSec : secs[0]?.[0];
   const m = amMatch(p), tem = new Set(m.voceTem.map(c => c.id)), quer = new Set(m.voceQuer.map(c => c.id));
-  const btn = p.status === 'eu' ? '<span class="chip gray">Este é você</span>' : p.status === 'aceito' ? `<button class="btn soft" data-amrem="${p.id}" data-modo="deixar" data-conf="1">✓ Seguindo</button>` : p.status === 'pendente' ? '<span class="chip gray">Pedido enviado</span>' : `<button class="btn pri" data-ampedir="${esc(p.handle)}">Seguir</button>`;
+  const btn = p.status === 'eu' ? `<span class="chip gray">Este é você</span><p class="muted sm" style="margin:6px 0 0">É assim que seus seguidores veem o seu perfil.${AM.meu && !AM.meu.publico ? ' <b>Ele está fechado:</b> ninguém consegue te achar nem seguir até você ligar “Perfil público”.' : ''} <button class="btn ghost sm" data-go-priv="1">Mudar o que aparece</button></p>` : p.status === 'aceito' ? `<button class="btn soft" data-amrem="${p.id}" data-modo="deixar" data-conf="1">✓ Seguindo</button>` : p.status === 'pendente' ? '<span class="chip gray">Pedido enviado</span>' : `<button class="btn pri" data-ampedir="${esc(p.handle)}">Seguir</button>`;
   const pc = (c, selo) => `<div class="pc ampc">${selo || ''}${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small>${c.venda != null ? `<small class="ampreco">${fm(c.venda)}</small>` : ''}</div></div>`;
   let corpo = '';
   if (!ok) corpo = `<div class="empty card"><p>${p.status === 'pendente' ? 'Seu pedido foi enviado. Quando a pessoa aceitar, você vê o que ela liberou.' : 'Siga para ver o que essa pessoa liberou.'}</p></div>`;
