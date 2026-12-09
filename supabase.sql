@@ -1089,3 +1089,61 @@ revoke all on function colecao.amigos_bloquear(uuid), colecao.amigos_desbloquear
 grant execute on function colecao.amigos_bloquear(uuid), colecao.amigos_desbloquear(uuid), colecao.amigos_bloqueados(), colecao.amigos_denunciar(uuid, text, text), colecao.admin_denuncias(), colecao.admin_denuncia_ok(bigint), colecao.amigos_novidades() to authenticated;
 revoke all on function colecao.amigos_publico(text) from public;
 grant execute on function colecao.amigos_publico(text) to anon, authenticated;
+-- Amigos sem troca/venda (o site é só para consulta): avisos e novidades falam só de coleção e wishlist
+create or replace function colecao._amigos_match() returns trigger
+language plpgsql security definer set search_path = '' as $f$
+declare s colecao.perfil_social; m record;
+begin
+  if new.estado <> 'quero' then return new; end if;
+  if tg_op = 'UPDATE' and old.estado = 'quero' then return new; end if;
+  select * into s from colecao.perfil_social where user_id = new.user_id;
+  if s.user_id is null or not s.publico or not s.ver_wishlist or s.handle is null then return new; end if;
+  for m in select f.seguidor from colecao.seguidores f where f.seguido = new.user_id and f.status = 'aceito'
+      and exists (select 1 from colecao.cards c where c.user_id = f.seguidor and c.estado in ('tenho', 'caminho')
+        and ((new.cat is not null and c.cat = new.cat) or (lower(btrim(c.membro)) = lower(btrim(new.membro)) and coalesce(lower(btrim(c.album)), '') = coalesce(lower(btrim(new.album)), '') and coalesce(lower(btrim(c.versao)), '') = coalesce(lower(btrim(new.versao)), '') and coalesce(btrim(new.membro), '') <> '')))
+      and not exists (select 1 from colecao.avisos a where a.user_id = f.seguidor and a.titulo = 'Um amigo procura um PC que você tem 💜' and a.texto like '@' || s.handle || ' %' and a.created_at > now() - interval '1 day')
+  loop
+    insert into colecao.avisos (user_id, titulo, texto) values (m.seguidor, 'Um amigo procura um PC que você tem 💜', '@' || s.handle || ' colocou na wishlist um PC que você tem. Veja em Amigos.');
+  end loop;
+  return new;
+end $f$;
+
+create or replace function colecao._amigos_tem() returns trigger
+language plpgsql security definer set search_path = '' as $f$
+declare s colecao.perfil_social; m record;
+begin
+  if new.estado <> 'tenho' then return new; end if;
+  if tg_op = 'UPDATE' and old.estado = 'tenho' then return new; end if;
+  select * into s from colecao.perfil_social where user_id = new.user_id;
+  if s.user_id is null or not s.publico or not s.ver_colecao or s.handle is null then return new; end if;
+  for m in select f.seguidor from colecao.seguidores f where f.seguido = new.user_id and f.status = 'aceito'
+      and exists (select 1 from colecao.cards c where c.user_id = f.seguidor and c.estado = 'quero'
+        and ((new.cat is not null and c.cat = new.cat) or (lower(btrim(c.membro)) = lower(btrim(new.membro)) and coalesce(lower(btrim(c.album)), '') = coalesce(lower(btrim(new.album)), '') and coalesce(lower(btrim(c.versao)), '') = coalesce(lower(btrim(new.versao)), '') and coalesce(btrim(new.membro), '') <> '')))
+      and not exists (select 1 from colecao.avisos a where a.user_id = f.seguidor and a.titulo = 'Achamos um PC da sua wishlist 💗' and a.texto like '@' || s.handle || ' %' and a.created_at > now() - interval '1 day')
+  loop
+    insert into colecao.avisos (user_id, titulo, texto) values (m.seguidor, 'Achamos um PC da sua wishlist 💗', '@' || s.handle || ' tem um PC da sua wishlist. Veja em Amigos → Quem tem o que eu quero.');
+  end loop;
+  return new;
+end $f$;
+drop trigger if exists amigos_tem on colecao.cards;
+create trigger amigos_tem after insert or update of estado on colecao.cards for each row execute function colecao._amigos_tem();
+revoke all on function colecao._amigos_tem(), colecao._amigos_match() from public, anon, authenticated;
+
+create or replace function colecao.amigos_novidades() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.amigos_liberado() then raise exception 'indisponivel'; end if;
+  return coalesce((select jsonb_agg(colecao._mini(y.user_id) || jsonb_build_object('dia', y.dia, 'quando', y.quando, 'tipo', y.tipo, 'n', y.n, 'imgs', to_jsonb(y.imgs)) order by y.quando desc) from (
+    select z.user_id, z.dia, z.tipo, count(*) n, max(z.created_at) quando, (array_agg(z.img order by z.created_at desc) filter (where coalesce(z.img, '') <> ''))[1:4] imgs
+    from (select c.user_id, c.img, c.created_at, (c.created_at at time zone 'America/Sao_Paulo')::date dia,
+            case when c.estado = 'quero' then 'wishlist' else 'colecao' end tipo
+          from colecao.cards c
+          join colecao.seguidores f on f.seguido = c.user_id and f.seguidor = auth.uid() and f.status = 'aceito'
+          join colecao.perfil_social s on s.user_id = c.user_id and s.publico
+          where c.created_at > now() - interval '30 days'
+            and ((c.estado = 'quero' and s.ver_wishlist) or (c.estado = 'tenho' and s.ver_colecao))) z
+    group by z.user_id, z.dia, z.tipo order by max(z.created_at) desc limit 60) y), '[]'::jsonb);
+end $f$;
+
+update colecao.avisos set titulo = 'Um amigo procura um PC que você tem 💜', texto = replace(texto, ' que você tem para troca ou venda.', ' que você tem.') where titulo = 'Match de troca 🔁';
+update colecao.avisos set texto = replace(texto, ' tem para troca ou venda um PC que você quer.', ' tem um PC da sua wishlist.') where titulo = 'Achamos um PC da sua wishlist 💗';

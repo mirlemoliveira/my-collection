@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209003902';
+const BUILD = '20261209005210';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Menu|Amigos';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -3288,11 +3288,11 @@ async function amSync() {
 const amRpc = async (fn, args = {}) => { const { data, error } = await Cloud.sb.rpc(fn, args); if (error) throw error; return data; };
 const amKey = c => { if (c.cat) return 'c:' + c.cat; const k = [c.membro, c.album, c.versao].map(v => norm(String(v || '')).trim()); return k[0] ? k.join('|') : ''; };
 function amMeus() { const tenho = new Set(), quero = new Set(); for (const c of state.cards) { if (c.estado === 'vitrine') continue; const k = amKey(c); if (!k) continue; if (c.estado === 'quero') quero.add(k); else if (['tenho', 'caminho'].includes(c.estado)) tenho.add(k); } return { tenho, quero }; }
-function amMatch(p) { const m = amMeus(); return { voceTem: (p?.wishlist || []).filter(c => m.tenho.has(amKey(c))), voceQuer: (p?.troco || []).filter(c => m.quero.has(amKey(c))) }; }
+function amMatch(p) { const m = amMeus(); return { voceTem: (p?.wishlist || []).filter(c => m.tenho.has(amKey(c))), voceQuer: (p?.colecao || []).filter(c => m.quero.has(amKey(c))) }; }
 const amAv = (p, sz = 46) => `<span class="amav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .4)}px">${p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc((p.nome || p.handle || '?').trim().slice(0, 1).toUpperCase())}</span>`;
 function viewAmigos() {
   if (!(store === Cloud && Cloud.amigos)) { state.view = 'inicio'; return viewInicio(); }
-  return (state.amigoH ? top('Amigos') : top('Amigos', 'Siga outras pessoas para ver coleção, wishlist e trocas.')) + `<div id="amg"><div class="empty">Carregando…</div></div>`;
+  return (state.amigoH ? top('Amigos') : top('Amigos', 'Siga outras pessoas para ver a coleção e a wishlist delas.')) + `<div id="amg"><div class="empty">Carregando…</div></div>`;
 }
 async function fillAmigos() {
   const box = $('#amg'); if (!box) return;
@@ -3322,16 +3322,16 @@ async function fillAmigos() {
     if (tab === 'novidades' && $('#am-nov')) fillNovidades($('#am-nov'));
     // buscar pelo @ abre o perfil (de outra pessoa: com o botão Seguir; o seu: uma prévia de como os amigos te veem)
     $('#am-f').onsubmit = e => { e.preventDefault(); const h = $('#am-q').value.trim().replace(/^@+/, '').toLowerCase(); if (!h) return; state.amigoH = h; state.amigoSec = null; render(); scrollTo(0, 0); };
-    // matches de troca de quem eu sigo (até 30 perfis)
+    // PCs da minha wishlist que quem eu sigo tem (até 30 perfis)
     const ac = L.seguindo.filter(p => p.status === 'aceito').slice(0, 30);
     if (tab === 'achados') { const meus = amMeus(), achados = []; await Promise.all(ac.map(async p => { try { const pf = AM.perfis[p.handle] = await amRpc('amigos_perfil', { p_handle: p.handle }); const vistos = new Set();
-        for (const [lista, tipo] of [[pf?.troco || [], 'troco'], [pf?.colecao || [], 'colecao']]) for (const c of lista) { const k = amKey(c); if (!k || !meus.quero.has(k) || vistos.has(k)) continue; vistos.add(k); achados.push({ c, p: pf, tipo }); } } catch { } }));
+        for (const [lista, tipo] of [[pf?.colecao || [], 'colecao']]) for (const c of lista) { const k = amKey(c); if (!k || !meus.quero.has(k) || vistos.has(k)) continue; vistos.add(k); achados.push({ c, p: pf, tipo }); } } catch { } }));
       const el = $('#am-achados'); if (!el) return;
-      el.innerHTML = achados.length ? `<p class="muted sm" style="margin:2px 4px 10px">PCs da sua wishlist que seus amigos têm. Toque no amigo para ver o perfil ou mandar mensagem.</p><div class="grid">${achados.map(({ c, p, tipo }) => `<div class="pc ampc"><span class="amselo q">${tipo === 'troco' ? (c.venda != null ? 'Vende' : 'Troca') : 'Tem'}</span>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small>${c.venda != null ? `<small class="ampreco">${fm(c.venda)}</small>` : ''}<button class="amquem" data-amver="${esc(p.handle)}">${amAv(p, 20)} @${esc(p.handle)}</button></div></div>`).join('')}</div>`
-        : '<p class="muted" style="margin:6px 4px">Nenhum amigo tem PCs da sua wishlist por enquanto (ou eles não liberaram coleção/troco). Quando aparecer, você também recebe um aviso no sininho.</p>';
+      el.innerHTML = achados.length ? `<p class="muted sm" style="margin:2px 4px 10px">PCs da sua wishlist que seus amigos têm. Toque no amigo para ver o perfil ou mandar mensagem.</p><div class="grid">${achados.map(({ c, p, tipo }) => `<div class="pc ampc"><span class="amselo q">Tem</span>${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small><button class="amquem" data-amver="${esc(p.handle)}">${amAv(p, 20)} @${esc(p.handle)}</button></div></div>`).join('')}</div>`
+        : '<p class="muted" style="margin:6px 4px">Nenhum amigo tem PCs da sua wishlist por enquanto (ou eles não liberaram a coleção). Quando aparecer, você também recebe um aviso no sininho.</p>';
       return; }
     ac.forEach(async p => { try { const pf = AM.perfis[p.handle] = await amRpc('amigos_perfil', { p_handle: p.handle }); const m = amMatch(pf), el = document.querySelector(`[data-ammatch="${CSS.escape(p.handle)}"]`); if (!el) return;
-      el.innerHTML = (m.voceTem.length ? `<span class="chip ok">🔁 Quer ${m.voceTem.length} que você tem</span>` : '') + (m.voceQuer.length ? `<span class="chip bad">💗 Tem ${m.voceQuer.length} da sua wishlist</span>` : ''); } catch { } });
+      el.innerHTML = (m.voceTem.length ? `<span class="chip ok">💜 Procura ${m.voceTem.length} que você tem</span>` : '') + (m.voceQuer.length ? `<span class="chip bad">💗 Tem ${m.voceQuer.length} da sua wishlist</span>` : ''); } catch { } });
   } catch (e) { box.innerHTML = `<div class="empty card"><p>${esc(amErr(e))}</p></div>`; }
 }
 // Temos em comum: PCs iguais (quando a coleção do amigo está liberada) e álbuns que os dois têm
@@ -3339,7 +3339,7 @@ function amComum(p) {
   const meus = state.cards.filter(c => c.estado !== 'vitrine'), mk = new Set(meus.filter(c => ['tenho', 'caminho'].includes(c.estado)).map(amKey).filter(Boolean));
   const iguais = (p.colecao || []).filter(c => { const k = amKey(c); return k && mk.has(k); }).length;
   const alb = c => norm(c.album), meusAlb = new Map(); meus.forEach(c => { const a = alb(c); if (a && !meusAlb.has(a)) meusAlb.set(a, String(c.album).trim()); });
-  const cont = new Map(); [...(p.colecao || []), ...(p.wishlist || []), ...(p.troco || [])].forEach(c => { const a = alb(c); if (a && meusAlb.has(a)) cont.set(a, (cont.get(a) || 0) + 1); });
+  const cont = new Map(); [...(p.colecao || []), ...(p.wishlist || [])].forEach(c => { const a = alb(c); if (a && meusAlb.has(a)) cont.set(a, (cont.get(a) || 0) + 1); });
   const albs = [...cont.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a]) => meusAlb.get(a));
   if (!iguais && !albs.length) return '';
   return `<p class="amcomum">🤝 <b>Em comum:</b> ${[iguais ? `${iguais} PC${iguais === 1 ? ' igual' : 's iguais'}` : '', albs.length ? esc(albs.join(', ')) : ''].filter(Boolean).join(' · ')}</p>`;
@@ -3363,8 +3363,8 @@ function amMenu(id, h) {
 }
 async function fillNovidades(box) {
   let L = []; try { L = await amRpc('amigos_novidades'); } catch (e) { box.innerHTML = `<p class="muted">${esc(amErr(e))}</p>`; return; }
-  const txt = { colecao: 'colocou na coleção', wishlist: 'colocou na wishlist', troco: 'colocou para troca/venda' }, dia = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00'), h = new Date(), on = new Date(h - 864e5); return x.toDateString() === h.toDateString() ? 'hoje' : x.toDateString() === on.toDateString() ? 'ontem' : x.toLocaleDateString(MOEDA.loc, { day: '2-digit', month: 'short' }); };
-  box.innerHTML = L.length ? L.map(n => `<button class="amnov" data-amver="${esc(n.handle)}">${amAv(n, 42)}<span class="amn"><b>${esc(n.nome || n.handle)}</b><small>${txt[n.tipo] || ''} ${n.n} PC${n.n === 1 ? '' : 's'} · ${dia(n.dia)}</small><span class="amnovimgs">${(n.imgs || []).slice(0, 6).map(u => `<img src="${esc(u)}" loading="lazy" alt="">`).join('')}</span></span></button>`).join('')
+  const txt = { colecao: 'colocou na coleção', wishlist: 'colocou na wishlist', }, dia = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00'), h = new Date(), on = new Date(h - 864e5); return x.toDateString() === h.toDateString() ? 'hoje' : x.toDateString() === on.toDateString() ? 'ontem' : x.toLocaleDateString(MOEDA.loc, { day: '2-digit', month: 'short' }); };
+  L = L.filter(n => n.tipo !== 'troco'); box.innerHTML = L.length ? L.map(n => `<button class="amnov" data-amver="${esc(n.handle)}">${amAv(n, 42)}<span class="amn"><b>${esc(n.nome || n.handle)}</b><small>${txt[n.tipo] || ''} ${n.n} PC${n.n === 1 ? '' : 's'} · ${dia(n.dia)}</small><span class="amnovimgs">${(n.imgs || []).slice(0, 6).map(u => `<img src="${esc(u)}" loading="lazy" alt="">`).join('')}</span></span></button>`).join('')
     : '<div class="amvazio"><span>✨</span><p>Nada novo por aqui. Quando seus amigos colocarem PCs na coleção ou na wishlist, aparece aqui.</p></div>';
 }
 async function fillAmigoPerfil(box) {
@@ -3373,25 +3373,25 @@ async function fillAmigoPerfil(box) {
   const volta = `<button class="btn ghost sm amvolta" data-amback="1">${ic('left', 16)} Amigos</button>`;
   if (!p) { box.innerHTML = volta + `<div class="empty card"><p>Não achamos <b>@${esc(h)}</b>. Confira se o @ está certo e se a pessoa deixou o perfil público em Configurações → Privacidade.</p></div>`; return; }
   const ok = p.status === 'aceito' || p.status === 'eu', V = p.ver || {};
-  const secs = [['wishlist', '💗 Wishlist', p.n_wishlist], ['troco', '🔁 Troco / Vendo', p.n_troco], ['colecao', '⭐ Coleção', p.n_colecao], ['binders', '📕 Binders', (p.binders || []).length]].filter(([k]) => V[k]);
+  const secs = [['wishlist', '💗 Wishlist', p.n_wishlist], ['colecao', '⭐ Coleção', p.n_colecao], ['binders', '📕 Binders', (p.binders || []).length]].filter(([k]) => V[k]);
   const sec = secs.some(x => x[0] === state.amigoSec) ? state.amigoSec : secs[0]?.[0];
   const m = amMatch(p), tem = new Set(m.voceTem.map(c => c.id)), quer = new Set(m.voceQuer.map(c => c.id));
   const msgBtn = p.status === 'aceito' ? ` <button class="btn soft" data-amchat="${p.id}">💬 Mensagem</button>` : '';
   const menu = p.status !== 'eu' ? `<button class="ammenu" data-ammenu="${p.id}" data-h="${esc(p.handle)}" aria-label="Mais opções">⋯</button>` : `<button class="ammenu" data-amlink="${esc(p.handle)}" aria-label="Copiar link do perfil" title="Copiar link do perfil">🔗</button>`;
   const comum = p.status !== 'eu' ? amComum(p) : '';
-  const msgDepois = ['nenhum', 'pendente'].includes(p.status) ? '<p class="muted sm" style="margin:4px 0 0">💬 Depois que a pessoa aceitar, vocês podem trocar mensagens.</p>' : '';
+  const msgDepois = ['nenhum', 'pendente'].includes(p.status) ? '<p class="muted sm" style="margin:4px 0 0">💬 Depois que a pessoa aceitar, vocês podem conversar por mensagem.</p>' : '';
   const btn = p.status === 'eu' ? `<span class="chip gray">Este é você</span><p class="muted sm" style="margin:6px 0 0">É assim que seus seguidores veem o seu perfil.${AM.meu && !AM.meu.publico ? ' <b>Ele está fechado:</b> ninguém consegue te achar nem seguir até você ligar “Perfil público” aqui embaixo.' : ''}</p>` : p.status === 'aceito' ? `<div class="row" style="justify-content:center;gap:8px"><button class="btn ghost" data-amrem="${p.id}" data-modo="deixar" data-conf="1">✓ Seguindo</button>${msgBtn}</div>` : p.status === 'pendente' ? '<span class="chip gray">Pedido enviado</span>' : `<button class="btn pri" data-ampedir="${esc(p.handle)}">Seguir</button>`;
-  const pc = (c, selo) => `<div class="pc ampc">${selo || ''}${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small>${c.venda != null ? `<small class="ampreco">${fm(c.venda)}</small>` : ''}</div></div>`;
+  const pc = (c, selo) => `<div class="pc ampc">${selo || ''}${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div></div>`;
   let corpo = '';
   if (!ok) corpo = `<div class="amvazio"><span>${p.status === 'pendente' ? '⏳' : '🔒'}</span><p>${p.status === 'pendente' ? 'Seu pedido foi enviado. Quando a pessoa aceitar, você vê o que ela liberou.' : 'Siga para ver o que essa pessoa liberou.'}</p></div>`;
   else if (!sec) corpo = `<div class="amvazio"><span>🙈</span><p>${p.status === 'eu' ? 'Você ainda não liberou nada para os seguidores. Escolha o que mostrar em Configurações → Privacidade.' : 'Essa pessoa ainda não liberou nada para os seguidores.'}</p></div>`;
   else if (sec === 'binders') corpo = (p.binders || []).map(b => { const per = b.bolsos || 9, mp = new Map((b.pcs || []).map(x => [x.i, x])), pags = Math.max(1, Math.ceil(Math.max(b.paginas * per || 0, ...[...mp.keys()].map(i => i + 1)) / per));
       return `<div class="card ambinder"><h3 style="margin:0 0 8px">${esc(b.nome || 'Binder')}</h3><div class="ampags">${Array.from({ length: Math.min(pags, 40) }, (_, pg) => `<div class="ampag" style="--c:${per === 4 ? 2 : per === 6 ? 3 : per === 16 ? 4 : 3}">${Array.from({ length: per }, (_, i) => { const x = mp.get(pg * per + i); return `<span>${x?.img ? `<img src="${esc(x.img)}" loading="lazy" alt="">` : ''}</span>`; }).join('')}</div>`).join('')}</div></div>`; }).join('') || '<p class="muted">Nenhum binder.</p>';
-  else { const its = p[sec] || []; corpo = its.length ? `<div class="grid">${its.map(c => pc(c, sec === 'wishlist' && tem.has(c.id) ? '<span class="amselo">Você tem</span>' : sec === 'troco' && quer.has(c.id) ? '<span class="amselo q">Na sua wishlist</span>' : '')).join('')}</div>` : '<p class="muted">Nada aqui ainda.</p>'; }
-  const banner = ok && p.status !== 'eu' && (m.voceTem.length || m.voceQuer.length) ? `<div class="ammatch">🔁 ${m.voceTem.length ? `<b>Você tem ${m.voceTem.length} PC${m.voceTem.length === 1 ? '' : 's'} que @${esc(p.handle)} procura</b>` : ''}${m.voceTem.length && m.voceQuer.length ? ' e ' : ''}${m.voceQuer.length ? `<b>${m.voceTem.length ? '' : '@' + esc(p.handle) + ' '}tem ${m.voceQuer.length} da sua wishlist</b> para troca ou venda` : ''}. Dá match de troca!</div>` : '';
+  else { const its = p[sec] || []; corpo = its.length ? `<div class="grid">${its.map(c => pc(c, sec === 'wishlist' && tem.has(c.id) ? '<span class="amselo">Você tem</span>' : sec === 'colecao' && quer.has(c.id) ? '<span class="amselo q">Na sua wishlist</span>' : '')).join('')}</div>` : '<p class="muted">Nada aqui ainda.</p>'; }
+  const banner = ok && p.status !== 'eu' && (m.voceTem.length || m.voceQuer.length) ? `<div class="ammatch">💜 ${[m.voceTem.length ? `Você tem <b>${m.voceTem.length} PC${m.voceTem.length === 1 ? '' : 's'}</b> da wishlist de @${esc(p.handle)}` : '', m.voceQuer.length ? `@${esc(p.handle)} tem <b>${m.voceQuer.length} PC${m.voceQuer.length === 1 ? '' : 's'}</b> da sua wishlist` : ''].filter(Boolean).join(' · ')}</div>` : '';
   if (p.status === 'eu') setTimeout(async () => { const el = $('#am-bloq'); if (!el) return; try { const bl = await amRpc('amigos_bloqueados'); if (bl && bl.length) el.innerHTML = `<p class="note" style="margin:12px 0 4px"><b>Bloqueados</b></p>${bl.map(x => `<div class="amrow">${amAv(x, 36)}<span class="amn"><b>${esc(x.nome || x.handle || 'Conta')}</b><small>${x.handle ? '@' + esc(x.handle) : ''}</small></span><button class="btn ghost sm" data-amdesbl="${x.id}">Desbloquear</button></div>`).join('')}`; } catch { } }, 0);
   box.innerHTML = `${volta}<div class="amperfil"><div class="amcapa"><i>✦</i><i>✧</i><i>✦</i><i>♡</i>${menu}</div><div class="amhdr">${amAv(p, 92)}<h2>${esc(p.nome || p.handle)}</h2><p class="amarroba">@${esc(p.handle)}</p>${p.coleciono ? `<p class="amcolchip big">💜 ${esc(p.coleciono)}</p>` : ''}${comum}
-      <div class="amstats"><div><b>${p.n_colecao}</b><small>PCs</small></div><div><b>${p.n_wishlist}</b><small>wishlist</small></div><div><b>${p.n_troco}</b><small>troco/vendo</small></div></div><div class="amacoes">${btn}${msgDepois}</div>${p.musica && spotifyEmbed(p.musica) ? `<div class="ammusica">${spotifyEmbed(p.musica, 152)}</div>` : ''}</div></div>
+      <div class="amstats"><div><b>${p.n_colecao}</b><small>PCs</small></div><div><b>${p.n_wishlist}</b><small>wishlist</small></div></div><div class="amacoes">${btn}${msgDepois}</div>${p.musica && spotifyEmbed(p.musica) ? `<div class="ammusica">${spotifyEmbed(p.musica, 152)}</div>` : ''}</div></div>
     ${p.status === 'eu' ? privHtml(AM.meu || await amRpc('amigos_meu')) : ''}
     ${ok && secs.length ? `<div class="amseg">${secs.map(([k, l, n]) => `<button class="${sec === k ? 'on' : ''}" data-amsec="${k}">${l}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>` : ''}${banner}${corpo}`;
 }
@@ -3404,8 +3404,7 @@ async function abrirChat(outro) {
   const bolhas = ms => ms.map(m => `<div class="ambol ${m.minha ? 'eu' : ''}"><p>${esc(m.texto)}</p><small>${hora(m.quando)}</small></div>`).join('') || '<p class="muted sm" style="text-align:center;margin:20px 0">Comece a conversa 💜</p>';
   showModal(`<div class="amchathdr">${amAv(o, 38)}<div><b>${esc(o.nome || o.handle || '')}</b><small class="muted">@${esc(o.handle || '')}</small></div><span class="sp"></span><button class="iconbtn" id="am-chatmenu" aria-label="Denunciar ou bloquear" title="Denunciar ou bloquear">⋯</button><button class="iconbtn" data-act="close" aria-label="Fechar">✕</button></div>
     <div class="amchat" id="amchat">${bolhas(d.msgs)}</div>
-    ${d.pode ? `<form class="amenviar" id="am-env"><textarea id="am-txt" rows="1" maxlength="1000" placeholder="Escreva uma mensagem…"></textarea><button class="btn pri">Enviar</button></form>` : '<p class="muted sm" style="margin:8px 0 0">Vocês não estão mais conectados, então não dá para mandar mensagem.</p>'}
-    <p class="muted sm" style="margin:6px 0 0">Combine trocas com cuidado: o site não intermedeia trocas nem vendas.</p>`);
+    ${d.pode ? `<form class="amenviar" id="am-env"><textarea id="am-txt" rows="1" maxlength="1000" placeholder="Escreva uma mensagem…"></textarea><button class="btn pri">Enviar</button></form>` : '<p class="muted sm" style="margin:8px 0 0">Vocês não estão mais conectados, então não dá para mandar mensagem.</p>'}`);
   const box = $('#amchat'), desce = () => { box.scrollTop = box.scrollHeight; }; desce();
   $('#am-chatmenu').onclick = () => { clearInterval(AMCHAT_T); amMenu(outro, o.handle || ''); };
   let ult = d.msgs.length;
@@ -3423,7 +3422,7 @@ function privHtml(m) {
   return `<div class="card ampriv" id="ampriv"><h3>🔒 Privacidade</h3>
     ${sw('publico', m.publico, 'Perfil público', 'Outras pessoas podem te achar pelo @ e pedir para seguir. Você aceita cada pedido.')}
     <p class="note" style="margin:12px 0 2px"><b>O que seus seguidores podem ver</b></p>
-    ${sw('ver_wishlist', m.ver_wishlist, '💗 Wishlist')}${sw('ver_troco', m.ver_troco, '🔁 Troco / Vendo')}${sw('ver_colecao', m.ver_colecao, '⭐ Coleção (fotos dos PCs)')}${sw('ver_binders', m.ver_binders, '📕 Binders')}
+    ${sw('ver_wishlist', m.ver_wishlist, '💗 Wishlist')}${sw('ver_colecao', m.ver_colecao, '⭐ Coleção (fotos dos PCs)')}${sw('ver_binders', m.ver_binders, '📕 Binders')}
     <label class="amsw dis"><span>🛍️ CEGs e valores<small>Nunca aparecem para ninguém</small></span><input type="checkbox" disabled></label>
     <div id="am-bloq"></div>
     <p class="muted sm" style="margin:8px 0 0">Salva sozinho. O @, a música do perfil e "quem você coleciona" ficam em <button class="linkbtn" data-go-priv="perfil">Configurações → Perfil</button>.</p></div>`;
