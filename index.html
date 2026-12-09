@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261209022956';
+const BUILD = '20261209023126';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Início|O botão Adicionar agora pergunta onde o item vai entrar: coleção, wishlist, a caminho, CEG, álbum, lightstick ou merch';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -1212,7 +1212,7 @@ function viewInicio() {
       </section>
     </div>
     <div class="sec"><h2>Últimos PCs na coleção</h2><button class="btn ghost" data-go="colecao">Ver tudo ${ic('right', 16)}</button></div>
-    ${recent.length ? `<div class="grid">${recent.map(pcTile).join('')}</div>` : `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Comece adicionando seus photocards. Dá para escolher várias fotos de uma vez.</p><button class="btn pri" data-act="novo-pc">${ic('plus', 18)} Adicionar</button></div>`}`;
+    ${recent.length ? `<div class="grid">${recent.map(pcTile).join('')}</div>` : `<div class="empty card"><h2>Sua coleção está vazia</h2><p>Comece adicionando seus photocards. Use o botão Adicionar lá em cima. Dá para escolher várias fotos de uma vez.</p></div>`}`;
 }
 function remHtml(i) {
   const c = cegOf(i), [cls, txt] = dueText(prazoOf(i));
