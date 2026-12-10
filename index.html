@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261210195335';
+const BUILD = '20261210202542';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Início|Avalie o site ⭐ Conta pra gente o que você acha de cada parte do menu, leva 1 minutinho (até 11/12 às 23h)';
+const NOVIDADE = 'Minha coleção|Novo filtro ✨ Todos: veja tudo junto (tenho, a caminho, quero e não tenho)';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -1340,11 +1340,11 @@ const ehRep = c => estOf(c) === 'tenho' && (+c.qtd || 1) > 1;
 function fillGrid() {
   if (!$('#grid')) return;
   state.ordem = 'recentes';
-  { const cn = k => state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c) && estOf(c) === k).length; $('#estchips').innerHTML = ESTADOS.map(([k, e, l]) => `<button data-est="${k}" class="${state.estado === k ? 'on' : ''}"><span class="em">${e}</span> ${l}<small>${cn(k)}</small></button>`).join('')
+  { const cn = k => state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c) && estOf(c) === k).length; $('#estchips').innerHTML = `<button data-est="todos" class="${state.estado === 'todos' ? 'on' : ''}"><span class="em">✨</span> Todos<small>${state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c)).length}</small></button>` + ESTADOS.map(([k, e, l]) => `<button data-est="${k}" class="${state.estado === k ? 'on' : ''}"><span class="em">${e}</span> ${l}<small>${cn(k)}</small></button>`).join('')
     + `<button data-est="repetidos" class="${state.estado === 'repetidos' ? 'on' : ''}"><span class="em">🔁</span> Repetidos<small>${state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c) && ehRep(c)).length}</small></button>`; }
   const ds = state.cdir && cPasta(state.cdir) ? cDesc(state.cdir) : null;
   if ($('#cpastas')) $('#cpastas').innerHTML = cPastasHtml();
-  const base = state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c) && (state.estado === 'repetidos' ? ehRep(c) : estOf(c) === (state.estado || 'tenho')) && matches(c, state.q, '', '') && (!ds || ds.has(c.pasta_id)));
+  const base = state.cards.filter(c => c.estado !== 'vitrine' && doTipo(c) && (state.estado === 'todos' ? true : state.estado === 'repetidos' ? ehRep(c) : estOf(c) === (state.estado || 'tenho')) && matches(c, state.q, '', '') && (!ds || ds.has(c.pasta_id)));
   const count = m => base.filter(c => c.membro === m).length;
   $('#chips').innerHTML = `<button data-membro="" class="${state.membro ? '' : 'on'}">Todos<small>${base.length}</small></button>` +
     membros().map(m => `<button data-membro="${esc(m)}" class="${state.membro === m ? 'on' : ''}">${esc(m)}<small>${count(m)}</small></button>`).join('');
