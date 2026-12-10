@@ -1364,3 +1364,44 @@ begin
       'pcs', coalesce((select jsonb_agg(jsonb_build_object('i', (k.key)::int, 'img', c.img, 'membro', c.membro) order by (k.key)::int) from jsonb_each_text(coalesce(b.slots, '{}'::jsonb)) k join colecao.cards c on c.id::text = k.value and c.user_id = s.user_id where k.key ~ '^\d+$'), '[]'::jsonb)) order by b.created_at) from colecao.binders b where b.user_id = s.user_id), '[]'::jsonb)); end if;
   return r;
 end $f$;
+-- ===== Avaliação do site (cada aba do menu), aberta até 11/12/2026 23h (Brasília) =====
+create table if not exists colecao.avaliacoes (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  aba text not null,
+  nota smallint check (nota between 1 and 3),
+  comentario text,
+  created_at timestamptz not null default now(),
+  primary key (user_id, aba)
+);
+alter table colecao.avaliacoes enable row level security;
+
+create or replace function colecao.avaliar(p_itens jsonb) returns int
+language plpgsql security definer set search_path = '' as $f$
+declare x jsonb; n int := 0;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  if now() > '2026-12-11 23:00:00-03'::timestamptz then raise exception 'encerrada'; end if;
+  for x in select * from jsonb_array_elements(coalesce(p_itens, '[]'::jsonb)) limit 20 loop
+    if coalesce(x->>'aba', '') !~ '^[a-z]{2,20}$' then continue; end if;
+    insert into colecao.avaliacoes (user_id, aba, nota, comentario) values (auth.uid(), x->>'aba', nullif(x->>'nota', '')::smallint, left(nullif(btrim(x->>'comentario'), ''), 1000))
+      on conflict (user_id, aba) do update set nota = excluded.nota, comentario = excluded.comentario, created_at = now();
+    n := n + 1;
+  end loop;
+  return n;
+end $f$;
+
+create or replace function colecao.admin_avaliacoes() returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin_email() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return jsonb_build_object('pessoas', (select count(distinct user_id) from colecao.avaliacoes),
+    'fecha', '2026-12-11 23:00:00-03'::timestamptz,
+    'abas', coalesce((select jsonb_agg(z order by (z->>'media')::numeric nulls last) from (
+      select jsonb_build_object('aba', a.aba, 'media', round(avg(a.nota)::numeric, 2), 'n', count(a.nota), 'naouso', count(*) filter (where a.nota is null),
+        'dist', jsonb_build_array(count(*) filter (where a.nota = 1), count(*) filter (where a.nota = 2), count(*) filter (where a.nota = 3)),
+        'comentarios', coalesce(jsonb_agg(jsonb_build_object('nota', a.nota, 'texto', a.comentario) order by a.created_at desc) filter (where a.comentario is not null), '[]'::jsonb)) z
+      from colecao.avaliacoes a group by a.aba) q), '[]'::jsonb));
+end $f$;
+
+revoke all on function colecao.avaliar(jsonb), colecao.admin_avaliacoes() from public, anon;
+grant execute on function colecao.avaliar(jsonb), colecao.admin_avaliacoes() to authenticated;
