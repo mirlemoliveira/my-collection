@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261210193717';
+const BUILD = '20261210194035';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Amigos|Agora dá para seguir de volta quem te segue, mesmo que o perfil da pessoa esteja fechado';
+const NOVIDADE = 'Amigos|Perfis fechados agora aparecem na busca pelo @: dá para pedir para seguir, e o perfil abre quando a pessoa aceitar';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -3433,7 +3433,7 @@ async function fillAmigos() {
       <div class="amst" id="am-st"></div>
       <div class="amseg">${[['novidades', '✨', 'Novidades', ''], ['seguindo', '👥', 'Seguindo', ''], ['seguidores', '🫶', 'Seguidores', ''], ['pedidos', '📩', 'Pedidos', L.pedidos.length || ''], ['msgs', '💬', 'Mensagens', novasMsg || ''], ['achados', '💗', 'Quem tem o que eu quero', '']].map(([k, e, l, n]) => `<button class="${tab === k ? 'on' : ''}" data-amtab="${k}"><span>${e}</span>${l}${n !== '' ? `<i>${n}</i>` : ''}</button>`).join('')}</div>
       <div class="amlist">${lst.join('') || `<div class="amvazio"><span>${{ seguindo: '👀', seguidores: '🫶', pedidos: '📭', msgs: '💬' }[tab] || '✨'}</span><p>${vazio}</p></div>`}</div>
-      ${AM.meu.handle && !AM.meu.publico ? `<p class="muted sm amdica">🔒 Seu perfil está fechado: ninguém consegue te achar. <button class="linkbtn" data-go-priv="1">Abrir no meu perfil</button></p>` : ''}`;
+      ${AM.meu.handle && !AM.meu.publico ? `<p class="muted sm amdica">🔒 Seu perfil está fechado: só quem você aceitar vê o seu perfil. <button class="linkbtn" data-go-priv="1">Abrir no meu perfil</button></p>` : ''}`;
     $('.amseg button.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (tab === 'novidades' && $('#am-nov')) fillNovidades($('#am-nov'));
     fillStories();
@@ -3591,10 +3591,10 @@ async function fillAmigoPerfil(box) {
   const menu = p.status !== 'eu' ? `<button class="ammenu" data-ammenu="${p.id}" data-h="${esc(p.handle)}" aria-label="Mais opções">⋯</button>` : `<button class="ammenu" data-amlink="${esc(p.handle)}" aria-label="Copiar link do perfil" title="Copiar link do perfil">🔗</button>`;
   const comum = p.status !== 'eu' ? amComum(p) : '';
   const msgDepois = ['nenhum', 'pendente'].includes(p.status) ? '<p class="muted sm" style="margin:4px 0 0">💬 Depois que a pessoa aceitar, vocês podem conversar por mensagem.</p>' : '';
-  const btn = p.status === 'eu' ? `${AM.meu?.publico ? `<button class="btn pri" data-amlink="${esc(p.handle)}">📤 Compartilhar meu perfil</button> ` : ''}<span class="chip gray">Este é você</span><p class="muted sm" style="margin:6px 0 0">É assim que seus seguidores veem o seu perfil.${AM.meu && !AM.meu.publico ? ' <b>Ele está fechado:</b> ninguém consegue te achar nem seguir até você ligar “Perfil público” aqui embaixo.' : ''}</p>` : p.status === 'aceito' ? `<div class="row" style="justify-content:center;gap:8px"><button class="btn ghost" data-amrem="${p.id}" data-modo="deixar" data-conf="1">✓ Seguindo</button>${msgBtn}</div>` : p.status === 'pendente' ? '<span class="chip gray">Pedido enviado</span>' : `<button class="btn pri" data-ampedir="${esc(p.handle)}">Seguir</button>`;
+  const btn = p.status === 'eu' ? `${AM.meu?.publico ? `<button class="btn pri" data-amlink="${esc(p.handle)}">📤 Compartilhar meu perfil</button> ` : ''}<span class="chip gray">Este é você</span><p class="muted sm" style="margin:6px 0 0">É assim que seus seguidores veem o seu perfil.${AM.meu && !AM.meu.publico ? ' <b>Ele está fechado:</b> as pessoas te acham pelo @, mas só veem seu perfil depois que você aceitar o pedido.' : ''}</p>` : p.status === 'aceito' ? `<div class="row" style="justify-content:center;gap:8px"><button class="btn ghost" data-amrem="${p.id}" data-modo="deixar" data-conf="1">✓ Seguindo</button>${msgBtn}</div>` : p.status === 'pendente' ? '<span class="chip gray">Pedido enviado</span>' : `<button class="btn pri" data-ampedir="${esc(p.handle)}">Seguir</button>`;
   const pc = (c, selo) => `<div class="pc ampc">${selo || ''}${phOf(c)}<div class="cap"><b>${esc(c.membro || '—')}</b><small>${esc([c.album, c.versao].filter(Boolean).join(' · ') || ' ')}</small></div></div>`;
   let corpo = '';
-  if (!ok) corpo = `<div class="amvazio"><span>${p.status === 'pendente' ? '⏳' : '🔒'}</span><p>${p.status === 'pendente' ? 'Seu pedido foi enviado. Quando a pessoa aceitar, você vê o que ela liberou.' : 'Siga para ver o que essa pessoa liberou.'}</p></div>`;
+  if (!ok) corpo = `<div class="amvazio"><span>${p.status === 'pendente' ? '⏳' : '🔒'}</span><p>${p.status === 'pendente' ? 'Seu pedido foi enviado. Quando a pessoa aceitar, você vê o que ela liberou.' : p.fechado ? 'Este perfil é fechado. Peça para seguir e, quando a pessoa aceitar, você vê o perfil dela.' : 'Siga para ver o que essa pessoa liberou.'}</p></div>`;
   else if (!sec) corpo = `<div class="amvazio"><span>🙈</span><p>${p.status === 'eu' ? 'Você ainda não liberou nada para os seguidores. Escolha o que mostrar em Privacidade, aqui embaixo.' : 'Essa pessoa ainda não liberou nada para os seguidores.'}</p></div>`;
   else if (sec === 'binders') corpo = (p.binders || []).map(b => { const per = b.bolsos || 9, mp = new Map((b.pcs || []).map(x => [x.i, x])), pags = Math.max(1, Math.ceil(Math.max(b.paginas * per || 0, ...[...mp.keys()].map(i => i + 1)) / per));
       return `<div class="card ambinder"><h3 style="margin:0 0 8px">${esc(b.nome || 'Binder')}</h3><div class="ampags">${Array.from({ length: Math.min(pags, 40) }, (_, pg) => `<div class="ampag" style="--c:${per === 4 ? 2 : per === 6 ? 3 : per === 16 ? 4 : 3}">${Array.from({ length: per }, (_, i) => { const x = mp.get(pg * per + i); return `<span>${x?.img ? `<img src="${esc(x.img)}" loading="lazy" alt="">` : ''}</span>`; }).join('')}</div>`).join('')}</div></div>`; }).join('') || '<p class="muted">Nenhum binder.</p>';
@@ -3602,7 +3602,7 @@ async function fillAmigoPerfil(box) {
   const banner = ok && p.status !== 'eu' && (m.voceTem.length || m.voceQuer.length) ? `<div class="ammatch">💜 ${[m.voceTem.length ? `<span>Você tem ${m.voceTem.length} PC${m.voceTem.length === 1 ? '' : 's'} da wishlist dessa pessoa</span>` : '', m.voceQuer.length ? `<span>Essa pessoa tem ${m.voceQuer.length} PC${m.voceQuer.length === 1 ? '' : 's'} da sua wishlist</span>` : ''].filter(Boolean).join(' · ')}</div>` : '';
   if (p.status === 'eu') setTimeout(async () => { const el = $('#am-bloq'); if (!el) return; try { const bl = await amRpc('amigos_bloqueados'); if (bl && bl.length) el.innerHTML = `<p class="note" style="margin:12px 0 4px"><b>Bloqueados</b></p>${bl.map(x => `<div class="amrow">${amAv(x, 36)}<span class="amn"><b>${esc(x.nome || x.handle || 'Conta')}</b><small>${x.handle ? '@' + esc(x.handle) : ''}</small></span><button class="btn ghost sm" data-amdesbl="${x.id}">Desbloquear</button></div>`).join('')}`; } catch { } }, 0);
   box.innerHTML = `${volta}<div class="amperfil"><div class="amcapa"><i>✦</i><i>✧</i><i>✦</i><i>♡</i>${menu}</div><div class="amhdr">${amAv(p, 92)}<h2>${esc(p.nome || p.handle)}</h2><p class="amarroba">@${esc(p.handle)}</p>${p.coleciono ? `<p class="amcolchip big">💜 ${esc(p.coleciono)}</p>` : ''}${comum}
-      <div class="amstats"><div><b>${p.n_colecao}</b><small>PCs</small></div><div><b>${p.n_wishlist}</b><small>wishlist</small></div></div><div class="amacoes">${btn}${msgDepois}</div>${p.musica && spotifyEmbed(p.musica) ? `<div class="ammusica">${spotifyEmbed(p.musica, 152)}</div>` : ''}</div></div>
+      ${p.fechado ? '<p class="amcolchip">🔒 Perfil fechado</p>' : `<div class="amstats"><div><b>${p.n_colecao}</b><small>PCs</small></div><div><b>${p.n_wishlist}</b><small>wishlist</small></div></div>`}<div class="amacoes">${btn}${msgDepois}</div>${p.musica && spotifyEmbed(p.musica) ? `<div class="ammusica">${spotifyEmbed(p.musica, 152)}</div>` : ''}</div></div>
     ${p.status === 'eu' ? privHtml(AM.meu || await amRpc('amigos_meu')) : ''}
     ${ok && secs.length ? `<div class="amseg">${secs.map(([k, l, n]) => `<button class="${sec === k ? 'on' : ''}" data-amsec="${k}">${l}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>` : ''}${banner}${corpo}`;
 }
@@ -3631,7 +3631,7 @@ async function abrirChat(outro) {
 function privHtml(m) {
   const sw = (k, on, l, sub = '') => `<label class="amsw"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" data-priv="${k}" ${on ? 'checked' : ''}></label>`;
   return `<div class="card ampriv" id="ampriv"><h3>🔒 Privacidade</h3>
-    ${sw('publico', m.publico, 'Perfil público', 'Outras pessoas podem te achar pelo @ e pedir para seguir. Você aceita cada pedido.')}
+    ${sw('publico', m.publico, 'Perfil público', 'Ligado: qualquer pessoa vê seu nome, quem você coleciona, a música e os números. Desligado: as pessoas ainda te acham pelo @ e pedem para seguir, mas só veem seu perfil depois que você aceitar.')}
     <p class="note" style="margin:14px 0 6px"><b>No seu perfil</b></p>
     <div class="fields ampfields"><label class="full">🎵 Música do perfil <small class="muted">(cole o link de uma música, álbum ou playlist do Spotify)</small><input id="s-musica" value="${esc(state.settings.musica || '')}" placeholder="https://open.spotify.com/track/…" inputmode="url" autocomplete="off"></label><div class="full" id="s-musica-prev">${spotifyEmbed(state.settings.musica, 80)}</div>
     <label class="full">Quem você coleciona<input id="s-coleciono" maxlength="80" value="${esc(state.settings.coleciono || '')}" placeholder="ex.: ATEEZ, TXT · bias: Wooyoung" autocomplete="off"></label></div>
@@ -3644,7 +3644,7 @@ function privHtml(m) {
 async function salvaPriv(inp) {
   const m = { ...(AM.meu || {}) }; m[inp.dataset.priv] = inp.checked; inp.disabled = true;
   try { AM.meu = await amRpc('amigos_salvar_perfil', { p_handle: amHandle() || null, p_publico: !!m.publico, p_wl: !!m.ver_wishlist, p_troco: !!m.ver_troco, p_col: !!m.ver_colecao, p_bind: !!m.ver_binders });
-    toast(inp.dataset.priv === 'publico' ? (AM.meu.publico ? 'Perfil aberto: as pessoas já podem te achar 💜' : 'Perfil fechado: ninguém consegue te achar') : 'Salvo 💜'); const y = scrollY; await fillAmigos(); scrollTo(0, y); }
+    toast(inp.dataset.priv === 'publico' ? (AM.meu.publico ? 'Perfil aberto: qualquer pessoa vê o seu perfil 💜' : 'Perfil fechado: só quem você aceitar vê o seu perfil') : 'Salvo 💜'); const y = scrollY; await fillAmigos(); scrollTo(0, y); }
   catch (e) { inp.checked = !inp.checked; inp.disabled = false; toast(amErr(e), 5000); }
 }
 
