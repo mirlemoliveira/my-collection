@@ -1276,3 +1276,46 @@ end $f$;
 
 revoke all on function colecao._story_pode(uuid), colecao.story_postar(text, text, text, text), colecao.story_apagar(bigint), colecao.story_limpar(), colecao.stories_feed(), colecao.story_ver(bigint), colecao.story_vistos(bigint) from public, anon;
 grant execute on function colecao.story_postar(text, text, text, text), colecao.story_apagar(bigint), colecao.story_limpar(), colecao.stories_feed(), colecao.story_ver(bigint), colecao.story_vistos(bigint) to authenticated;
+-- Perfil fechado: quem já me segue pode receber pedido para seguir de volta e ter o perfil aberto por mim
+create or replace function colecao.amigos_pedir(p_handle text) returns text
+language plpgsql security definer set search_path = '' as $f$
+declare h text := lower(btrim(regexp_replace(coalesce(p_handle, ''), '^@', ''))); alvo uuid; eu text; st text;
+begin
+  if not colecao.amigos_liberado() then raise exception 'indisponivel'; end if;
+  select handle into eu from colecao.perfil_social where user_id = auth.uid();
+  if eu is null then raise exception 'sem_handle'; end if;
+  select s.user_id into alvo from colecao.perfil_social s where s.handle = h
+    and (s.publico or exists (select 1 from colecao.seguidores f where f.seguidor = s.user_id and f.seguido = auth.uid()));
+  if alvo is null then raise exception 'nao_encontrado'; end if;
+  if alvo = auth.uid() then raise exception 'voce_mesmo'; end if;
+  if colecao._bloq(auth.uid(), alvo) then raise exception 'nao_encontrado'; end if;
+  select status into st from colecao.seguidores where seguidor = auth.uid() and seguido = alvo;
+  if st is not null then return st; end if;
+  insert into colecao.seguidores (seguidor, seguido) values (auth.uid(), alvo);
+  insert into colecao.avisos (user_id, titulo, texto) values (alvo, 'Novo pedido para seguir 👥', '@' || eu || ' quer te seguir. Abra Amigos → Pedidos para aceitar ou recusar.');
+  return 'pendente';
+end $f$;
+
+create or replace function colecao.amigos_perfil(p_handle text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $f$
+declare h text := lower(btrim(regexp_replace(coalesce(p_handle, ''), '^@', ''))); s colecao.perfil_social; st text; r jsonb;
+begin
+  if not colecao.amigos_liberado() then raise exception 'indisponivel'; end if;
+  select * into s from colecao.perfil_social where handle = h;
+  if s.user_id is null or colecao._bloq(auth.uid(), s.user_id) then return null; end if;
+  -- perfil fechado: só aparece para quem já tem ligação (ela me segue, ou eu sigo/pedi para seguir ela)
+  if not s.publico and s.user_id <> auth.uid() and not exists (select 1 from colecao.seguidores f where (f.seguidor = s.user_id and f.seguido = auth.uid()) or (f.seguidor = auth.uid() and f.seguido = s.user_id)) then return null; end if;
+  if s.user_id = auth.uid() then st := 'eu'; else select status into st from colecao.seguidores where seguidor = auth.uid() and seguido = s.user_id; end if;
+  r := colecao._mini(s.user_id) || jsonb_build_object('status', coalesce(st, 'nenhum'),
+    'n_colecao', (select count(*) from colecao.cards c where c.user_id = s.user_id and c.estado = 'tenho'),
+    'n_wishlist', (select count(*) from colecao.cards c where c.user_id = s.user_id and c.estado = 'quero'),
+    'n_troco', (select count(*) from colecao.cards c where c.user_id = s.user_id and c.estado <> 'quero' and (c.troca or c.venda is not null)),
+    'ver', jsonb_build_object('wishlist', s.ver_wishlist, 'troco', s.ver_troco, 'colecao', s.ver_colecao, 'binders', s.ver_binders));
+  if st not in ('eu', 'aceito') then return r; end if;
+  if s.ver_wishlist then r := r || jsonb_build_object('wishlist', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'membro', c.membro, 'album', c.album, 'versao', c.versao, 'pob', c.pob, 'img', c.img, 'cat', c.cat, 'tipo', c.tipo) order by c.created_at desc) from colecao.cards c where c.user_id = s.user_id and c.estado = 'quero'), '[]'::jsonb)); end if;
+  if s.ver_troco then r := r || jsonb_build_object('troco', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'membro', c.membro, 'album', c.album, 'versao', c.versao, 'pob', c.pob, 'img', c.img, 'cat', c.cat, 'tipo', c.tipo, 'troca', c.troca, 'venda', c.venda) order by c.created_at desc) from colecao.cards c where c.user_id = s.user_id and c.estado <> 'quero' and (c.troca or c.venda is not null)), '[]'::jsonb)); end if;
+  if s.ver_colecao then r := r || jsonb_build_object('colecao', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'membro', c.membro, 'album', c.album, 'versao', c.versao, 'pob', c.pob, 'img', c.img, 'cat', c.cat, 'tipo', c.tipo) order by c.created_at desc) from colecao.cards c where c.user_id = s.user_id and c.estado = 'tenho'), '[]'::jsonb)); end if;
+  if s.ver_binders then r := r || jsonb_build_object('binders', coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'nome', b.nome, 'bolsos', b.bolsos, 'paginas', b.paginas, 'cor', b.cor, 'capa', b.capa,
+      'pcs', coalesce((select jsonb_agg(jsonb_build_object('i', (k.key)::int, 'img', c.img, 'membro', c.membro) order by (k.key)::int) from jsonb_each_text(coalesce(b.slots, '{}'::jsonb)) k join colecao.cards c on c.id::text = k.value and c.user_id = s.user_id where k.key ~ '^\d+$'), '[]'::jsonb)) order by b.created_at) from colecao.binders b where b.user_id = s.user_id), '[]'::jsonb)); end if;
+  return r;
+end $f$;
