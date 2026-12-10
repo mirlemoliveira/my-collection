@@ -578,7 +578,7 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261210192117';
+const BUILD = '20261210192132';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
 const NOVIDADE = 'Wishlist|O nome do membro na wishlist montada agora fica embaixo da foto, na cor do texto que você escolher';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
@@ -4968,6 +4968,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-wlest]'))) { wlBoard().estilo = x.dataset.wlest; wlSalva(); return render(); }
   if ((x = A('[data-wlemo]'))) { const b = wlBoard(), e = x.dataset.wlemo, cur = b.emo || []; b.emo = !e ? [] : cur.includes(e) ? cur.filter(y => y !== e) : cur.length >= 3 ? (toast('Escolha até 3 emojis'), cur) : [...cur, e]; wlSalva(); return render(); }
   if ((x = A('[data-wlenf]'))) { const b = wlBoard(), k = x.dataset.wlenf, cur = (b.enfeites || []).map(enfIcone); b.enfeites = cur.includes(k) ? cur.filter(y => y !== k) : [...cur, k]; wlSalva(); return render(); }
+  if ((x = A('.pcsemnome'))) return openCard(x.dataset.open);
   if ((x = A('[data-wlcard]'))) { const id = x.dataset.wlcard, b = wlBoard(); if (state.wlPick?.slot != null) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === id) delete b.slots[k]; b.slots[state.wlPick.slot] = id; if (b.textos) delete b.textos[state.wlPick.slot]; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.card === id ? null : { card: id }; return render(); }
   if ((x = A('[data-wlslot]'))) { const i = +x.dataset.wlslot, b = wlBoard(); if (state.wlPick?.card) { b.slots ||= {}; for (const k in b.slots) if (b.slots[k] === state.wlPick.card) delete b.slots[k]; b.slots[i] = state.wlPick.card; if (b.textos) delete b.textos[i]; state.wlPick = null; wlSalva(); } else state.wlPick = state.wlPick?.slot === i ? null : { slot: i }; return render(); }
   if ((x = A('[data-vaba]'))) { state.vaba = x.dataset.vaba; return render(); }
