@@ -1405,3 +1405,135 @@ end $f$;
 
 revoke all on function colecao.avaliar(jsonb), colecao.admin_avaliacoes() from public, anon;
 grant execute on function colecao.avaliar(jsonb), colecao.admin_avaliacoes() to authenticated;
+-- ordem manual dos PCs na coleção (12/12/2026)
+alter table colecao.cards add column if not exists ordem double precision;
+-- ===== Catálogo da comunidade: grupos → membros → PCs, com votação (12/12/2026) =====
+create table if not exists colecao.cat_grupos (
+  id uuid primary key default gen_random_uuid(), nome text not null check (length(btrim(nome)) between 1 and 40),
+  criado_por uuid default auth.uid() references auth.users on delete set null, created_at timestamptz default now());
+create unique index if not exists cat_grupos_nome on colecao.cat_grupos (lower(btrim(nome)));
+create table if not exists colecao.cat_membros (
+  id uuid primary key default gen_random_uuid(), grupo_id uuid not null references colecao.cat_grupos on delete cascade,
+  nome text not null check (length(btrim(nome)) between 1 and 40), criado_por uuid default auth.uid() references auth.users on delete set null, created_at timestamptz default now());
+create unique index if not exists cat_membros_nome on colecao.cat_membros (grupo_id, lower(btrim(nome)));
+create table if not exists colecao.cat_itens (
+  id uuid primary key default gen_random_uuid(), grupo_id uuid not null references colecao.cat_grupos on delete cascade,
+  membro_id uuid references colecao.cat_membros on delete cascade, album text not null default '', versao text not null default '', pob text not null default '',
+  img text not null, img_path text, criado_por uuid default auth.uid() references auth.users on delete set null,
+  oculto boolean not null default false, created_at timestamptz default now());
+create index if not exists cat_itens_grupo on colecao.cat_itens (grupo_id) where not oculto;
+create table if not exists colecao.cat_votos (
+  item_id uuid not null references colecao.cat_itens on delete cascade, user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  certo boolean not null, created_at timestamptz default now(), primary key (item_id, user_id));
+alter table colecao.cat_grupos enable row level security; alter table colecao.cat_membros enable row level security;
+alter table colecao.cat_itens enable row level security; alter table colecao.cat_votos enable row level security;
+-- tudo passa pelas funções abaixo
+
+create or replace function colecao.cat_grupos_lista() returns jsonb language sql stable security definer set search_path = '' as $f$
+  select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'nome', g.nome,
+    'pcs', (select count(*) from colecao.cat_itens i where i.grupo_id = g.id and not i.oculto),
+    'membros', (select count(*) from colecao.cat_membros m where m.grupo_id = g.id),
+    'capa', (select i.img from colecao.cat_itens i where i.grupo_id = g.id and not i.oculto order by i.created_at desc limit 1)) order by lower(g.nome)), '[]'::jsonb)
+  from colecao.cat_grupos g where auth.uid() is not null;
+$f$;
+
+create or replace function colecao.cat_grupo(p_grupo uuid) returns jsonb language sql stable security definer set search_path = '' as $f$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'id', g.id, 'nome', g.nome,
+    'membros', coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'nome', m.nome) order by lower(m.nome)) from colecao.cat_membros m where m.grupo_id = g.id), '[]'::jsonb),
+    'itens', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'membro_id', i.membro_id, 'album', i.album, 'versao', i.versao, 'pob', i.pob, 'img', i.img,
+        'meu', i.criado_por = auth.uid(),
+        'sim', (select count(*) from colecao.cat_votos v where v.item_id = i.id and v.certo),
+        'nao', (select count(*) from colecao.cat_votos v where v.item_id = i.id and not v.certo),
+        'voto', (select v.certo from colecao.cat_votos v where v.item_id = i.id and v.user_id = auth.uid())) order by i.album, i.versao, i.created_at)
+      from colecao.cat_itens i where i.grupo_id = g.id and not i.oculto), '[]'::jsonb)) end
+  from colecao.cat_grupos g where g.id = p_grupo;
+$f$;
+
+create or replace function colecao.cat_grupo_add(p_nome text) returns uuid language plpgsql security definer set search_path = '' as $f$
+declare r uuid;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  select id into r from colecao.cat_grupos where lower(btrim(nome)) = lower(btrim(p_nome));
+  if r is null then insert into colecao.cat_grupos (nome) values (left(btrim(p_nome), 40)) returning id into r; end if;
+  return r;
+end $f$;
+
+create or replace function colecao.cat_membro_add(p_grupo uuid, p_nome text) returns uuid language plpgsql security definer set search_path = '' as $f$
+declare r uuid;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  select id into r from colecao.cat_membros where grupo_id = p_grupo and lower(btrim(nome)) = lower(btrim(p_nome));
+  if r is null then insert into colecao.cat_membros (grupo_id, nome) values (p_grupo, left(btrim(p_nome), 40)) returning id into r; end if;
+  return r;
+end $f$;
+
+create or replace function colecao.cat_item_add(p_grupo uuid, p_membro uuid, p_album text, p_versao text, p_pob text, p_img text, p_path text) returns uuid
+language plpgsql security definer set search_path = '' as $f$
+declare r uuid;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  if coalesce(p_img, '') !~ '^https://' then raise exception 'foto'; end if;
+  if p_path is not null and (storage.foldername(p_path))[1] <> auth.uid()::text then raise exception 'foto'; end if;
+  if p_membro is not null and not exists (select 1 from colecao.cat_membros where id = p_membro and grupo_id = p_grupo) then raise exception 'membro'; end if;
+  if (select count(*) from colecao.cat_itens where criado_por = auth.uid() and created_at > now() - interval '1 day') >= 300 then raise exception 'limite'; end if;
+  insert into colecao.cat_itens (grupo_id, membro_id, album, versao, pob, img, img_path)
+    values (p_grupo, p_membro, left(btrim(coalesce(p_album, '')), 80), left(btrim(coalesce(p_versao, '')), 80), left(btrim(coalesce(p_pob, '')), 80), p_img, p_path) returning id into r;
+  return r;
+end $f$;
+
+-- votar: quem enviou não vota no próprio; sai do catálogo com 3 ou mais "errado" e mais "errado" que "certo"
+create or replace function colecao.cat_votar(p_item uuid, p_certo boolean) returns jsonb language plpgsql security definer set search_path = '' as $f$
+declare s int; n int;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  if exists (select 1 from colecao.cat_itens where id = p_item and criado_por = auth.uid()) then raise exception 'proprio'; end if;
+  if p_certo is null then delete from colecao.cat_votos where item_id = p_item and user_id = auth.uid();
+  else insert into colecao.cat_votos (item_id, certo) values (p_item, p_certo) on conflict (item_id, user_id) do update set certo = excluded.certo, created_at = now(); end if;
+  select count(*) filter (where certo), count(*) filter (where not certo) into s, n from colecao.cat_votos where item_id = p_item;
+  if n >= 3 and n > s then update colecao.cat_itens set oculto = true where id = p_item; end if;
+  return jsonb_build_object('sim', s, 'nao', n, 'saiu', n >= 3 and n > s);
+end $f$;
+
+create or replace function colecao.cat_item_apagar(p_item uuid) returns void language plpgsql security definer set search_path = '' as $f$
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  delete from colecao.cat_itens where id = p_item and (criado_por = auth.uid() or colecao.sou_admin_email());
+end $f$;
+
+create or replace function colecao.admin_catalogo() returns jsonb language plpgsql stable security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin_email() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  return jsonb_build_object('grupos', (select count(*) from colecao.cat_grupos), 'membros', (select count(*) from colecao.cat_membros),
+    'pcs', (select count(*) from colecao.cat_itens where not oculto), 'pessoas', (select count(distinct criado_por) from colecao.cat_itens),
+    'votos', (select count(*) from colecao.cat_votos),
+    'removidos', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'img', i.img, 'grupo', g.nome, 'membro', m.nome, 'album', i.album, 'versao', i.versao,
+        'sim', (select count(*) from colecao.cat_votos v where v.item_id = i.id and v.certo), 'nao', (select count(*) from colecao.cat_votos v where v.item_id = i.id and not v.certo)) order by i.created_at desc)
+      from colecao.cat_itens i join colecao.cat_grupos g on g.id = i.grupo_id left join colecao.cat_membros m on m.id = i.membro_id where i.oculto), '[]'::jsonb));
+end $f$;
+
+create or replace function colecao.admin_cat_devolver(p_item uuid) returns void language plpgsql security definer set search_path = '' as $f$
+begin
+  if not colecao.sou_admin_email() then raise exception 'sem permissao' using errcode = '42501'; end if;
+  delete from colecao.cat_votos where item_id = p_item and not certo; update colecao.cat_itens set oculto = false where id = p_item;
+end $f$;
+
+revoke all on function colecao.cat_grupos_lista(), colecao.cat_grupo(uuid), colecao.cat_grupo_add(text), colecao.cat_membro_add(uuid, text),
+  colecao.cat_item_add(uuid, uuid, text, text, text, text, text), colecao.cat_votar(uuid, boolean), colecao.cat_item_apagar(uuid),
+  colecao.admin_catalogo(), colecao.admin_cat_devolver(uuid) from public, anon;
+grant execute on function colecao.cat_grupos_lista(), colecao.cat_grupo(uuid), colecao.cat_grupo_add(text), colecao.cat_membro_add(uuid, text),
+  colecao.cat_item_add(uuid, uuid, text, text, text, text, text), colecao.cat_votar(uuid, boolean), colecao.cat_item_apagar(uuid),
+  colecao.admin_catalogo(), colecao.admin_cat_devolver(uuid) to authenticated;
+
+-- busca no catálogo (caixinha "Em catálogo" ao adicionar PC)
+create or replace function colecao.cat_buscar(p_q text) returns jsonb language sql stable security definer set search_path = '' as $f$
+  select coalesce(jsonb_agg(x), '[]'::jsonb) from (
+    select jsonb_build_object('id', i.id, 'grupo', g.nome, 'membro', m.nome, 'album', i.album, 'versao', i.versao, 'pob', i.pob, 'img', i.img) x
+    from colecao.cat_itens i join colecao.cat_grupos g on g.id = i.grupo_id left join colecao.cat_membros m on m.id = i.membro_id
+    where auth.uid() is not null and not i.oculto
+      and (select coalesce(bool_and(lower(g.nome || ' ' || coalesce(m.nome, '') || ' ' || i.album || ' ' || i.versao || ' ' || i.pob) like '%' || w || '%'), false)
+           from unnest(string_to_array(lower(btrim(p_q)), ' ')) w where w <> '')
+    order by g.nome, m.nome, i.album limit 40) q;
+$f$;
+revoke all on function colecao.cat_buscar(text) from public, anon;
+grant execute on function colecao.cat_buscar(text) to authenticated;
