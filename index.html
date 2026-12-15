@@ -578,9 +578,9 @@ const SITE_NOME = 'My Collection Kpop'; // nome fixo do site
 // ===== Configuração =====
 // Deixe vazio para salvar só neste navegador. Para contas e banco online,
 // preencha com os dados do seu projeto Supabase (Project Settings → API).
-const BUILD = '20261213003953';
+const BUILD = '20261215133936';
 // Novidade desta versão (aparece no sininho de quem ainda está na versão anterior): 'Aba|o que mudou'
-const NOVIDADE = 'Início|Obrigada pelas avaliações 💜 Chegou: catálogo da comunidade, ordem dos PCs, páginas do binder, mesmo frete/taxa na CEG e mais';
+const NOVIDADE = 'Minha coleção|Novidade: campo Grupo nos photocards e binders de 12 (4x3) e 16 (4x4) bolsos 💜';
 const CONFIG = { SUPABASE_URL: 'https://cyehfhwxznxdtcwklsmx.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_Wejlejfe6Sfu3kHT9-eW4w_IzzLnMxS' };
 
 // ===== Utilidades =====
@@ -761,7 +761,7 @@ const KEYS = {
   listas: ['id', 'nome', 'cor', 'ordem', 'created_at'],
   pastas: ['id', 'nome', 'pai', 'cor', 'created_at'],
   tpl_usuario: ['id', 'nome', 'img', 'img_path', 'meta', 'emb', 'col', 'publico', 'ordem', 'created_at'],
-  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'repasse', 'repasse_ceg', 'valor', 'tipo', 'ordem', 'created_at'],
+  cards: ['id', 'membro', 'album', 'versao', 'pob', 'nome', 'tags', 'estado', 'img', 'img_path', 'cat', 'lista_id', 'pasta_id', 'venda', 'troca', 'qtd', 'repasse', 'repasse_ceg', 'valor', 'tipo', 'ordem', 'grupo', 'created_at'],
   binders: ['id', 'nome', 'bolsos', 'paginas', 'slots', 'cor', 'estilo', 'capa', 'capa_path', 'created_at'],
   comunidades: ['id', 'nome', 'goms', 'created_at'],
   cegs: ['id', 'nome', 'gom', 'status', 'prazo', 'notas', 'capa', 'capa_path', 'arquivos', 'comunidade_id', 'created_at'],
@@ -1238,7 +1238,7 @@ function miniItem(i) {
 // ===== Coleção =====
 const membros = () => [...new Set(state.cards.filter(c => c.estado !== 'vitrine').map(c => c.membro).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const distinct = (list, k) => [...new Set(list.map(c => c[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-const textOf = c => norm([c.membro, c.album, c.versao, c.pob, c.tipo, c.nome, c.obs, c.rastreio, (c.tags || []).join(' '), c.lista_id && state.listas.find(l => l.id === c.lista_id)?.nome].join(' '));
+const textOf = c => norm([c.grupo, c.membro, c.album, c.versao, c.pob, c.tipo, c.nome, c.obs, c.rastreio, (c.tags || []).join(' '), c.lista_id && state.listas.find(l => l.id === c.lista_id)?.nome].join(' '));
 function matches(c, q, membro, estado) {
   const ws = norm(q).split(/\s+/).filter(Boolean);
   return (!membro || c.membro === membro) && (!estado || c.estado === estado) && ws.every(w => textOf(c).includes(w));
@@ -1575,7 +1575,7 @@ function openCard(id, preset = {}, presetBlob = null) {
         ${c.tipo === 'album' ? f('album', 'Nome do álbum') + f('membro', 'Grupo / artista') + f('versao', 'Versão') + f('pob', 'Loja')
           : c.tipo === 'lightstick' ? f('album', 'Nome do lightstick') + f('membro', 'Grupo / artista') + f('pob', 'Loja') + `<input type="hidden" id="f-versao" value="${esc(c.versao || '')}">`
           : c.tipo === 'merch' ? f('album', 'Nome do merch') + f('membro', 'Grupo / artista') + f('pob', 'Loja') + `<input type="hidden" id="f-versao" value="${esc(c.versao || '')}">`
-          : f('membro', 'Membro') + f('album', 'Álbum / era') + f('pob', 'POB / loja') + f('versao', 'Versão (opcional)')}
+          : f('grupo', 'Grupo') + f('membro', 'Membro') + f('album', 'Álbum / era') + f('pob', 'POB / loja') + f('versao', 'Versão (opcional)')}
         <label class="full">${c.tipo ? 'Observação' : 'Nome ou descrição'}<input id="f-nome" list="dl-nome" value="${esc(c.nome)}" autocomplete="off">${dl('nome', distinct(state.cards, 'nome'))}</label>
         <label>${c.tipo ? 'Onde está' : 'Estado'}<select id="f-estado"><option value="tenho">${c.tipo ? '🏠 Em mãos' : '⭐ Tenho'}</option><option value="caminho">✈️ A caminho</option><option value="quero">💗 Quero (wishlist)</option><option value="naotenho">😢 Não tenho</option>${isNew ? '<option value="ceg">📦 Em CEG</option>' : ''}${c.estado === 'vitrine' ? '<option value="vitrine">Só na vitrine</option>' : ''}</select></label>
         <div class="full two" id="f-ceg-l">${isNew ? cegPickHtml('f') : ''}</div>
@@ -1594,11 +1594,11 @@ function openCard(id, preset = {}, presetBlob = null) {
   const updLista = () => { if ($('#fc-box')) $('#fc-box').hidden = ['quero', 'ceg'].includes($('#f-estado').value); $('#f-lista-l').hidden = $('#f-estado').value !== 'quero'; $('#f-ceg-l').hidden = $('#f-estado').value !== 'ceg'; $('#f-pasta-l').hidden = !['tenho', 'caminho', 'naotenho'].includes($('#f-estado').value); $('#f-qtd-l').hidden = $('#f-estado').value !== 'tenho'; $('#f-valor-l').hidden = !['tenho', 'caminho'].includes($('#f-estado').value); }; wireListaSelect('f-pasta', 'f-pasta-nova'); $('#f-estado').addEventListener('change', updLista); updLista(); wireListaSelect('f-lista', 'f-lista-nova'); if (isNew) wireCegPick('f'); if ($('#fc-on')) { wireCegPick('fc'); $('#fc-on').onchange = e => $('#fc-pick').hidden = !e.target.checked; }
   let semFoto = false;
   const updFoto = () => { const tem = blobs.length || $('#f-link').value.trim() || (c.img && !semFoto); $('#f-semfoto').hidden = !tem; $('#f-girar').hidden = !tem; $('#f-recortar').hidden = !tem; $('#fscan').hidden = !tem; $('#f-trocar').innerHTML = `${ic('image', 15)} ${tem ? 'Trocar scan' : 'Escolher foto'}`; };
-  const CAMPOS_PC = [['membro', c.tipo ? 'Grupo / artista' : 'Membro'], ['album', c.tipo ? 'Nome' : 'Álbum / era'], ...(c.tipo === 'album' || !c.tipo ? [['versao', 'Versão']] : []), ['pob', c.tipo ? 'Loja' : 'POB / loja'], ['valor', 'Valor']];
+  const CAMPOS_PC = [...(c.tipo ? [] : [['grupo', 'Grupo']]), ['membro', c.tipo ? 'Grupo / artista' : 'Membro'], ['album', c.tipo ? 'Nome' : 'Álbum / era'], ...(c.tipo === 'album' || !c.tipo ? [['versao', 'Versão']] : []), ['pob', c.tipo ? 'Loja' : 'POB / loja'], ['valor', 'Valor']];
   photoPicker($('#drop'), $('#file'), { multiple: isNew, onFiles: b => { blobs = b; semFoto = false; $('#f-link').value = '';
     const mb = $('#multi'), multi = b.length > 1; $('#modal .mbox').classList.toggle('multion', multi);
     $('#fnote').textContent = multi ? `${b.length} fotos: cada uma vira um ${c.tipo ? 'item' : 'PC'}. Preencha cada uma logo abaixo.` : '';
-    if (multi) { const base = Object.fromEntries(['membro', 'album', 'versao', 'pob'].map(k => [k, $('#f-' + k).value.trim()])); base.valor = parseMoney($('#f-valor').value) ? $('#f-valor').value.trim() : ''; base.estado = $('#f-estado').value; base.ceg = '';
+    if (multi) { const base = Object.fromEntries(['membro', 'album', 'versao', 'pob', 'grupo'].map(k => [k, $('#f-' + k)?.value.trim() || ''])); base.valor = parseMoney($('#f-valor').value) ? $('#f-valor').value.trim() : ''; base.estado = $('#f-estado').value; base.ceg = '';
       const doCeg = $('#f-estado').value === 'ceg', op = { estado: [...$('#f-estado').options].filter(o => !['ceg'].includes(o.value)).map(o => [o.value, o.textContent]), ceg: [['', 'Não está em CEG'], ...state.cegs.map(g => [g.id, '📦 ' + cegLabel(g)]), ['__nova', '＋ Nova CEG']] };
       mb.innerHTML = multiHtml(b, doCeg ? CAMPOS_PC : [...CAMPOS_PC, ['estado', c.tipo ? 'Onde está' : 'Estado'], ['ceg', 'Está em CEG?']], base, op); multiLiga(mb); } else mb.innerHTML = '';
     updFoto(); } });
@@ -1626,7 +1626,7 @@ function openCard(id, preset = {}, presetBlob = null) {
       ct = setTimeout(async () => { try { achados = await amRpc('cat_buscar', { p_q: q }); } catch { achados = []; } if (my !== cg) return;
         $('#f-catres').innerHTML = achados.length ? achados.map((i, k) => `<button type="button" class="catopt" data-catpick="${k}"><img src="${esc(i.img)}" alt="" loading="lazy"><span data-noi18n><b>${esc(i.membro || '—')}</b><small>${esc([i.grupo, i.album, i.versao].filter(Boolean).join(' · '))}</small></span></button>`).join('') : '<p class="note">Nada no catálogo com isso ainda. Preencha abaixo normalmente.</p>'; }, 300); };
     $('#f-catres').onclick = e => { const b = e.target.closest('[data-catpick]'); if (!b) return; const i = achados[+b.dataset.catpick];
-      $('#f-membro').value = i.membro || ''; $('#f-album').value = i.album || ''; $('#f-versao').value = i.versao || ''; $('#f-pob').value = i.pob || '';
+      if ($('#f-grupo')) $('#f-grupo').value = i.grupo || ''; $('#f-membro').value = i.membro || ''; $('#f-album').value = i.album || ''; $('#f-versao').value = i.versao || ''; $('#f-pob').value = i.pob || '';
       $('#f-link').value = i.img; $('#f-link').dispatchEvent(new Event('input')); $('#f-catres').innerHTML = `<p class="note catok">✓ Preenchido com o PC do catálogo. Agora complete o resto.</p>`; $('#f-catq').value = ''; };
   }
   $('#f-link').oninput = e => { const v = e.target.value.trim(); if (v) { blobs = []; semFoto = false; $('#drop').innerHTML = `<img referrerpolicy="no-referrer" src="${esc(v)}" alt="">`; } updFoto();
@@ -1640,7 +1640,7 @@ function openCard(id, preset = {}, presetBlob = null) {
     const btn = $('#save'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
       if (linkBusca) { btn.textContent = 'Copiando a foto…'; await linkBusca; btn.textContent = 'Salvando…'; }
-      for (const k of ['membro', 'album', 'versao', 'pob', 'nome']) c[k] = $('#f-' + k).value.trim();
+      for (const k of ['membro', 'album', 'versao', 'pob', 'nome', 'grupo']) { const el = $('#f-' + k); if (el) c[k] = el.value.trim(); }
       c.estado = $('#f-estado').value;
       if (c.estado === 'ceg') {
         const cegId = await cegFromPick('f'), link = $('#f-link').value.trim(), fotos = blobs.length ? blobs : [null];
@@ -1705,7 +1705,7 @@ const BCORES = ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ec4899', '#f472b6', '#fbcfe8'
 const BESTILOS = [['lisa', 'Lisa'], ['bolinhas', 'Bolinhas'], ['listras', 'Listras'], ['xadrez', 'Xadrez'], ['estrelas', 'Estrelinhas'], ['coracoes', 'Coraçõezinhos']];
 const bCor = b => b?.cor || '#8b5cf6';
 const claro = hex => { const h = (hex || '').replace('#', ''); if (h.length < 6) return false; const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 170; };
-const LAYOUT = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3] };
+const LAYOUT = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3], 12: [4, 3], 16: [4, 4] };
 const curBinder = () => state.binders.find(b => b.id === state.binderId) || state.binders[0];
 const perView = () => matchMedia('(max-width:760px)').matches ? 1 : 2;
 const cardById = id => state.cards.find(c => c.id === id);
@@ -1835,7 +1835,7 @@ function openBinder(edit) {
       <div class="full"><p class="note" style="margin:0 0 8px">Cor da capa</p><div class="bcores" id="bcores">${BCORES.map(c => `<button type="button" data-c="${c}" class="${c === b.cor ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="bcor-livre" title="Escolher outra cor">${ic('plus', 15)}<input type="color" id="b-cor" value="${bCor(b)}"></label></div></div>
       <div class="full"><p class="note" style="margin:0 0 8px">Estampa</p><div class="bests" id="bests">${BESTILOS.map(([k, l]) => `<button type="button" data-e="${k}" class="${k === (b.estilo || 'lisa') ? 'on' : ''}"><i class="spread est-${k}" style="--bc:${bCor(b)}"></i>${l}</button>`).join('')}</div></div>
       ${edit ? `<div class="full"><p class="note" style="margin:0 0 8px">Capa (foto)</p><div class="row"><button type="button" class="btn sm soft" id="b-capa">${ic('image', 15)} ${b.capa ? 'Trocar foto da capa' : 'Escolher foto da capa'}</button>${b.capa ? `<img src="${esc(b.capa)}" alt="" style="height:44px;border-radius:6px">` : ''}</div></div>` : ''}
-      <div class="full"><p class="note" style="margin:0 0 8px">Bolsos por página</p><div class="sizes" id="sizes">${[2, 4, 6, 9].map(n => `<button type="button" data-n="${n}" class="${n === bolsos ? 'on' : ''}">${mini(n)}${n} bolsos</button>`).join('')}</div></div>
+      <div class="full"><p class="note" style="margin:0 0 8px">Bolsos por página</p><div class="sizes" id="sizes">${[2, 4, 6, 9, 12, 16].map(n => `<button type="button" data-n="${n}" class="${n === bolsos ? 'on' : ''}">${mini(n)}${n} bolsos</button>`).join('')}</div></div>
       ${edit ? '' : '<label>Páginas para começar<input id="b-pag" type="number" min="1" max="200" value="10"></label>'}
     </div>
     ${edit ? '<p class="note">Se mudar a quantidade de bolsos, os PCs continuam na mesma ordem e só são redistribuídos pelas páginas.</p>' : ''}
@@ -3259,7 +3259,7 @@ document.addEventListener('drop', e => {
 // ===== Boas-vindas =====
 const BV = [
   ['heart', 'Boas-vindas ao My Collection Kpop!', 'Aqui você organiza a sua coleção de photocards do seu jeito: o que você tem, o que procura e o que está comprando.'],
-  ['album', 'Minha coleção e binders', 'Adicione seus PCs com foto (dá para escolher várias de uma vez), organize em pastas e monte binders com 2, 4, 6 ou 9 bolsos.'],
+  ['album', 'Minha coleção e binders', 'Adicione seus PCs com foto (dá para escolher várias de uma vez), organize em pastas e monte binders com 2, 4, 6, 9, 12 ou 16 bolsos.'],
   ['search', 'Busca por foto', 'Em Buscar itens, mande a foto de um PC (ou de uma página do binder) e o site encontra ele nos templates. Você também pode enviar seus próprios templates.'],
   ['bag', 'CEGs e pagamentos', 'Em Minhas CEGs você cria a comunidade, as CEGs (caixas) e os itens, e acompanha o que falta pagar e o que está a caminho.'],
   ['tag', 'Vitrine e personalização', 'Monte imagens de Vendo, Troco e Procuro para postar, e deixe o site com a sua cara em Configurações: tema, fonte, cores e fundo.'],
@@ -3739,7 +3739,7 @@ async function fillAmigoPerfil(box) {
   if (!ok) corpo = `<div class="amvazio"><span>${p.status === 'pendente' ? '⏳' : '🔒'}</span><p>${p.status === 'pendente' ? 'Seu pedido foi enviado. Quando a pessoa aceitar, você vê o que ela liberou.' : p.fechado ? 'Este perfil é fechado. Peça para seguir e, quando a pessoa aceitar, você vê o perfil dela.' : 'Siga para ver o que essa pessoa liberou.'}</p></div>`;
   else if (!sec) corpo = `<div class="amvazio"><span>🙈</span><p>${p.status === 'eu' ? 'Você ainda não liberou nada para os seguidores. Escolha o que mostrar em Privacidade, aqui embaixo.' : 'Essa pessoa ainda não liberou nada para os seguidores.'}</p></div>`;
   else if (sec === 'binders') corpo = (p.binders || []).map(b => { const per = b.bolsos || 9, mp = new Map((b.pcs || []).map(x => [x.i, x])), pags = Math.max(1, Math.ceil(Math.max(b.paginas * per || 0, ...[...mp.keys()].map(i => i + 1)) / per));
-      return `<div class="card ambinder"><h3 style="margin:0 0 8px">${esc(b.nome || 'Binder')}</h3><div class="ampags">${Array.from({ length: Math.min(pags, 40) }, (_, pg) => `<div class="ampag" style="--c:${per === 4 ? 2 : per === 6 ? 3 : per === 16 ? 4 : 3}">${Array.from({ length: per }, (_, i) => { const x = mp.get(pg * per + i); return `<span>${x?.img ? `<img src="${esc(x.img)}" loading="lazy" alt="">` : ''}</span>`; }).join('')}</div>`).join('')}</div></div>`; }).join('') || '<p class="muted">Nenhum binder.</p>';
+      return `<div class="card ambinder"><h3 style="margin:0 0 8px">${esc(b.nome || 'Binder')}</h3><div class="ampags">${Array.from({ length: Math.min(pags, 40) }, (_, pg) => `<div class="ampag" style="--c:${(LAYOUT[per] || [3])[0]}">${Array.from({ length: per }, (_, i) => { const x = mp.get(pg * per + i); return `<span>${x?.img ? `<img src="${esc(x.img)}" loading="lazy" alt="">` : ''}</span>`; }).join('')}</div>`).join('')}</div></div>`; }).join('') || '<p class="muted">Nenhum binder.</p>';
   else { const its = p[sec] || []; corpo = its.length ? `<div class="grid">${its.map(c => pc(c, sec === 'wishlist' && tem.has(c.id) ? '<span class="amselo">Você tem</span>' : sec === 'colecao' && quer.has(c.id) ? '<span class="amselo q">Na sua wishlist</span>' : '')).join('')}</div>` : '<p class="muted">Nada aqui ainda.</p>'; }
   const banner = ok && p.status !== 'eu' && (m.voceTem.length || m.voceQuer.length) ? `<div class="ammatch">💜 ${[m.voceTem.length ? `<span>Você tem ${m.voceTem.length} PC${m.voceTem.length === 1 ? '' : 's'} da wishlist dessa pessoa</span>` : '', m.voceQuer.length ? `<span>Essa pessoa tem ${m.voceQuer.length} PC${m.voceQuer.length === 1 ? '' : 's'} da sua wishlist</span>` : ''].filter(Boolean).join(' · ')}</div>` : '';
   if (p.status === 'eu') setTimeout(async () => { const el = $('#am-bloq'); if (!el) return; try { const bl = await amRpc('amigos_bloqueados'); if (bl && bl.length) el.innerHTML = `<p class="note" style="margin:12px 0 4px"><b>Bloqueados</b></p>${bl.map(x => `<div class="amrow">${amAv(x, 36)}<span class="amn"><b>${esc(x.nome || x.handle || 'Conta')}</b><small>${x.handle ? '@' + esc(x.handle) : ''}</small></span><button class="btn ghost sm" data-amdesbl="${x.id}">Desbloquear</button></div>`).join('')}`; } catch { } }, 0);
@@ -4216,7 +4216,7 @@ document.addEventListener('click', async e => {
   if ((x = A('[data-catdel]'))) { if (!armed(x, 'Tirar?')) return; try { await catRpc('cat_item_apagar', { p_item: x.dataset.catdel }); CAT.g.itens = CAT.g.itens.filter(i => i.id !== x.dataset.catdel); fillCatalogo(false); toast('Tirado do catálogo'); } catch { toast('Não deu certo'); } return; }
   if ((x = A('[data-catcol]'))) {
     const [id, est] = x.dataset.catcol.split(':'), i = CAT.g.itens.find(y => y.id === id), nm = (CAT.g.membros.find(m => m.id === i.membro_id) || {}).nome || '';
-    openCard(null, { membro: nm, album: i.album, versao: i.versao, pob: i.pob, estado: est }); const l = $('#f-link'); if (l) { l.value = i.img; l.dispatchEvent(new Event('input')); } return;
+    openCard(null, { grupo: CAT.g.nome, membro: nm, album: i.album, versao: i.versao, pob: i.pob, estado: est }); const l = $('#f-link'); if (l) { l.value = i.img; l.dispatchEvent(new Event('input')); } return;
   }
 });
 document.addEventListener('input', e => {

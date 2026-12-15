@@ -1537,3 +1537,7 @@ create or replace function colecao.cat_buscar(p_q text) returns jsonb language s
 $f$;
 revoke all on function colecao.cat_buscar(text) from public, anon;
 grant execute on function colecao.cat_buscar(text) to authenticated;
+-- 15/12/2026: grupo nos PCs e binders de 12 (4x3) e 16 (4x4) bolsos
+alter table colecao.cards add column if not exists grupo text;
+alter table colecao.binders drop constraint if exists binders_bolsos_check;
+alter table colecao.binders add constraint binders_bolsos_check check (bolsos in (2, 4, 6, 9, 12, 16));
